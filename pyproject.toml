@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "inferproof"
-version = "0.1.0"
+version = "0.2.0"
 description = "A reproducible lab for measuring LLM inference acceleration techniques."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -17,6 +17,10 @@ mlx = ["mlx-lm>=0.28"]
 
 [project.scripts]
 inferproof = "inferproof.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/guide-me-pls/inferproof"
+Issues = "https://github.com/guide-me-pls/inferproof/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/inferproof"]

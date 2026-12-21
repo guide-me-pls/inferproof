@@ -32,6 +32,10 @@ For deterministic comparisons:
 If correctness cannot be checked automatically, the experiment is exploratory
 and cannot be called an improvement.
 
+Use `inferproof compare` to compare exact output token ids. A performance delta
+is reportable only when the comparison exits successfully and
+`correctness.passed` is true.
+
 ## Reporting
 
 Metrics are reported at three levels:

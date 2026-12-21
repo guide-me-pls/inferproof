@@ -1,5 +1,8 @@
 # InferProof
 
+[![CI](https://github.com/guide-me-pls/inferproof/actions/workflows/ci.yml/badge.svg)](https://github.com/guide-me-pls/inferproof/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 InferProof is an evidence-first lab for learning and validating **LLM inference
 acceleration** techniques across Apple Silicon and NVIDIA backends.
 
@@ -8,9 +11,10 @@ MIT licensed.
 It is intentionally not a training framework. Training, fine-tuning, dataset
 pipelines, and model-architecture research are out of scope.
 
-> Status: `v0.1` defines the cross-backend trace format, metrics, workload
+> Status: `v0.2` defines the cross-backend trace format, metrics, workload
 > contract, a deterministic mock backend, an optional MLX backend, and an
-> optional vLLM OpenAI-compatible streaming backend.
+> optional vLLM OpenAI-compatible streaming backend. It also supports exact
+> token-id comparison between reference and candidate runs.
 
 ## Why
 
@@ -122,6 +126,37 @@ when the first token-bearing chunk reaches the client. For the cleanest TPOT
 measurement, configure the server to stream every token instead of coalescing
 them.
 
+## Compare an optimization
+
+Every performance comparison must first pass correctness:
+
+```bash
+PYTHONPATH=src python3 -m inferproof run \
+  --workload workloads/smoke.json \
+  --backend vllm \
+  --out results/baseline.json
+
+PYTHONPATH=src python3 -m inferproof run \
+  --workload workloads/smoke.json \
+  --backend vllm \
+  --out results/candidate.json
+
+PYTHONPATH=src python3 -m inferproof compare \
+  --reference results/baseline.json \
+  --candidate results/candidate.json \
+  --out results/comparison.json
+```
+
+The comparison passes only when:
+
+- both results use the same versioned workload;
+- every request exists and succeeded in both runs;
+- both runs expose token ids for every request;
+- candidate token ids match the reference exactly.
+
+`compare` exits with status `2` when correctness fails. A faster run with
+different tokens is not an acceleration result.
+
 ## Known limits
 
 - TTFT is client-observed and includes scheduler delay, network delay, and
@@ -131,8 +166,8 @@ them.
   interval percentiles do not.
 - The MLX backend is intentionally limited to one in-flight request until
   mlx-lm concurrency semantics are validated.
-- v0.1 measures behavior; it does not yet prove output correctness against a
-  reference. Deterministic correctness checks are the next required layer.
+- Exact comparison requires `metadata.token_ids`. Text-only runs are reported
+  as unverifiable rather than silently accepted.
 
 ## Repository layout
 
@@ -148,9 +183,10 @@ docs/                 experiment and measurement rules
 
 1. Validate the MLX adapter against a local Qwen model.
 2. Validate the vLLM adapter against a live NVIDIA server.
-3. Introduce baseline and KV-cache experiments with correctness checks.
-4. Add batching, prefix-cache, and scheduling experiments.
-5. Generate a static report containing the before/after evidence.
+3. Add a fixed-output correctness mode for MLX.
+4. Add baseline and KV-cache experiments.
+5. Add batching, prefix-cache, and scheduling experiments.
+6. Generate a static report containing the before/after evidence.
 
 New backends must implement the common trace contract. No backend-specific
 benchmark formulas are allowed in experiments.

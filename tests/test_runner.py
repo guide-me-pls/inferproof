@@ -63,6 +63,14 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(result.metrics.request_count, 2)
         self.assertEqual(result.metrics.output_tokens, 8)
         self.assertAlmostEqual(result.traces[0].started_ns, 0)
+        self.assertEqual(
+            result.traces[0].metadata["token_count_source"],
+            "synthetic",
+        )
+        self.assertEqual(
+            len(result.traces[0].metadata["token_ids"]),
+            self.workload.requests[0].max_new_tokens,
+        )
         self.assertAlmostEqual(result.metrics.ttft_p50_ms or 0, 20)
         self.assertAlmostEqual(result.metrics.tpot_p50_ms or 0, 4)
 

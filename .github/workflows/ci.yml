@@ -27,4 +27,12 @@ jobs:
           python -m inferproof run \
             --workload workloads/smoke.json \
             --backend mock \
-            --out results/ci-smoke.json
+            --out results/ci-reference.json
+          python -m inferproof run \
+            --workload workloads/smoke.json \
+            --backend mock \
+            --out results/ci-candidate.json
+          python -m inferproof compare \
+            --reference results/ci-reference.json \
+            --candidate results/ci-candidate.json \
+            --out results/ci-comparison.json

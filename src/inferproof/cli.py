@@ -10,6 +10,11 @@ from inferproof.backends.mlx import MLXBackend
 from inferproof.backends.mock import MockBackend
 from inferproof.backends.vllm import VLLMBackend
 from inferproof.clock import RealClock, VirtualClock
+from inferproof.comparison import (
+    ComparisonError,
+    compare_result_files,
+    write_comparison,
+)
 from inferproof.runner import run_workload, write_result
 from inferproof.workload import WorkloadError, load_workload
 
@@ -67,6 +72,14 @@ def _build_parser() -> argparse.ArgumentParser:
         default=1,
         help="maximum number of in-flight requests",
     )
+
+    compare_parser = subparsers.add_parser(
+        "compare",
+        help="compare a candidate result against a reference",
+    )
+    compare_parser.add_argument("--reference", required=True, type=Path)
+    compare_parser.add_argument("--candidate", required=True, type=Path)
+    compare_parser.add_argument("--out", required=True, type=Path)
     return parser
 
 
@@ -91,6 +104,33 @@ def _build_backend(name: str, workload_model: str, args: argparse.Namespace) -> 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "compare":
+        try:
+            report = compare_result_files(args.reference, args.candidate)
+        except ComparisonError as exc:
+            parser.error(str(exc))
+        destination = write_comparison(report, args.out)
+        correctness = report["correctness"]
+        performance = report["performance"]
+        throughput = performance["output_tokens_per_second"]
+
+        status = "PASS" if correctness["passed"] else "FAIL"
+        print(
+            f"correctness: {status} "
+            f"({correctness['exact_matches']}/{correctness['request_count']} exact)"
+        )
+        if throughput is not None:
+            message = (
+                "output tok/s: "
+                f"{throughput['reference']:.2f} -> "
+                f"{throughput['candidate']:.2f}"
+            )
+            if throughput["percent_delta"] is not None:
+                message += f" ({throughput['percent_delta']:+.2f}%)"
+            print(message)
+        print(f"report: {destination}")
+        return 0 if correctness["passed"] else 2
 
     try:
         workload = load_workload(args.workload)
