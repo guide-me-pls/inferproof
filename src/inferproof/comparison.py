@@ -77,9 +77,11 @@ def compare_run_documents(
     )
     correctness_passed = (
         workload_same
+        and _execution_config(reference) == _execution_config(candidate)
         and bool(request_comparisons)
         and exact_matches == len(request_comparisons)
     )
+    execution_same = _execution_config(reference) == _execution_config(candidate)
 
     reference_metrics = _require_dict(reference, "metrics", "reference")
     candidate_metrics = _require_dict(candidate, "metrics", "candidate")
@@ -100,6 +102,11 @@ def compare_run_documents(
         "backends": {
             "reference": _backend_name(reference),
             "candidate": _backend_name(candidate),
+        },
+        "execution": {
+            "same": execution_same,
+            "reference": _execution_config(reference),
+            "candidate": _execution_config(candidate),
         },
         "accepted": correctness_passed,
         "correctness": {
@@ -243,6 +250,14 @@ def _backend_name(document: dict[str, Any]) -> str | None:
         return None
     name = backend.get("name")
     return name if isinstance(name, str) else None
+
+
+def _execution_config(document: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "concurrency": document.get("concurrency"),
+        "warmup_runs": document.get("warmup_runs", 0),
+        "clock": document.get("clock"),
+    }
 
 
 def _performance_comparison(

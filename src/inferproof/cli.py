@@ -72,6 +72,12 @@ def _build_parser() -> argparse.ArgumentParser:
         default=1,
         help="maximum number of in-flight requests",
     )
+    run_parser.add_argument(
+        "--warmup-runs",
+        type=int,
+        default=None,
+        help="unmeasured warmup requests; defaults to 1 for real backends",
+    )
 
     compare_parser = subparsers.add_parser(
         "compare",
@@ -89,6 +95,7 @@ def _build_backend(name: str, workload_model: str, args: argparse.Namespace) -> 
     if name == "mlx":
         return MLXBackend(
             model_path=args.model_path or workload_model,
+            model_id=workload_model,
             max_kv_size=args.max_kv_size,
         )
     if name == "vllm":
@@ -153,19 +160,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (RuntimeError, ValueError) as exc:
         parser.error(str(exc))
     try:
+        warmup_runs = args.warmup_runs
+        if warmup_runs is None:
+            warmup_runs = 0 if args.backend == "mock" else 1
         result = run_workload(
             workload,
             backend,
             clock,
             concurrency=args.concurrency,
+            warmup_runs=warmup_runs,
         )
-    except ValueError as exc:
+    except (RuntimeError, ValueError) as exc:
         parser.error(str(exc))
     destination = write_result(result, args.out)
 
     print(json.dumps(result.metrics.to_dict(), indent=2))
     print(f"result: {destination}")
-    if args.clock == "virtual":
+    if isinstance(clock, VirtualClock):
         print("warning: virtual-clock results are synthetic")
     return 0
 

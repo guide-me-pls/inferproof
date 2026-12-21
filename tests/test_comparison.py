@@ -118,6 +118,16 @@ class ComparisonTest(unittest.TestCase):
         self.assertFalse(report["accepted"])
         self.assertFalse(report["workload"]["same"])
 
+    def test_execution_config_mismatch_is_not_accepted(self) -> None:
+        reference = _result(token_ids=[1, 2, 3])
+        candidate = _result(token_ids=[1, 2, 3])
+        candidate["concurrency"] = 2
+
+        report = compare_run_documents(reference, candidate)
+
+        self.assertFalse(report["accepted"])
+        self.assertFalse(report["execution"]["same"])
+
     def test_duplicate_request_ids_are_rejected(self) -> None:
         reference = _result(token_ids=[1, 2, 3])
         reference["requests"].append(copy.deepcopy(reference["requests"][0]))

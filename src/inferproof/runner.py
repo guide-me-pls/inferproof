@@ -23,6 +23,7 @@ class RunResult:
     backend_name: str
     backend_config: dict[str, Any]
     concurrency: int
+    warmup_runs: int
     clock_name: str
     started_ns: int
     finished_ns: int
@@ -43,6 +44,7 @@ class RunResult:
                 "config": self.backend_config,
             },
             "concurrency": self.concurrency,
+            "warmup_runs": self.warmup_runs,
             "clock": self.clock_name,
             "started_ns": self.started_ns,
             "finished_ns": self.finished_ns,
@@ -62,6 +64,7 @@ def run_workload(
     backend: Backend,
     clock: Clock | None = None,
     concurrency: int = 1,
+    warmup_runs: int = 0,
 ) -> RunResult:
     if concurrency < 1:
         raise ValueError("concurrency must be at least 1")
@@ -70,8 +73,30 @@ def run_workload(
         raise ValueError(
             f"{backend.name} supports at most concurrency={backend_limit}"
         )
+    if warmup_runs < 0:
+        raise ValueError("warmup_runs cannot be negative")
 
     active_clock = clock or RealClock()
+    if warmup_runs:
+        source_request = workload.requests[0]
+        for warmup_index in range(warmup_runs):
+            warmup_request = RequestSpec(
+                request_id=f"warmup-{warmup_index + 1}",
+                prompt=f"[warmup {warmup_index + 1}]\n{source_request.prompt}",
+                max_new_tokens=min(source_request.max_new_tokens, 8),
+                metadata={"warmup": True},
+            )
+            try:
+                trace = backend.generate(warmup_request, active_clock)
+            except Exception as exc:
+                raise RuntimeError(
+                    f"{backend.name} warmup failed: {type(exc).__name__}: {exc}"
+                ) from exc
+            if not trace.succeeded:
+                raise RuntimeError(
+                    f"{backend.name} warmup failed: {trace.error or 'unknown error'}"
+                )
+
     started_ns = active_clock.now_ns()
 
     def generate_one(request: RequestSpec) -> RequestTrace:
@@ -101,6 +126,7 @@ def run_workload(
         backend_name=backend.name,
         backend_config=dict(backend.config),
         concurrency=concurrency,
+        warmup_runs=warmup_runs,
         clock_name=type(active_clock).__name__,
         started_ns=started_ns,
         finished_ns=finished_ns,

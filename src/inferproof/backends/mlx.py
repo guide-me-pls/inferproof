@@ -17,6 +17,7 @@ class MLXBackend:
         self,
         model_path: str,
         *,
+        model_id: str | None = None,
         temp: float = 0.0,
         max_kv_size: int | None = None,
     ) -> None:
@@ -36,6 +37,7 @@ class MLXBackend:
             raise ValueError("max_kv_size must be positive")
 
         self._model_path = model_path
+        self._model_id = model_id
         self._temp = temp
         self._max_kv_size = max_kv_size
         self._model, self._tokenizer = load(model_path)
@@ -44,6 +46,7 @@ class MLXBackend:
     def config(self) -> dict[str, Any]:
         return {
             "model_path": self._model_path,
+            "model_id": self._model_id,
             "temp": self._temp,
             "max_kv_size": self._max_kv_size,
             "token_count_source": "stream_generate_yields",
@@ -52,12 +55,13 @@ class MLXBackend:
     def generate(self, request: RequestSpec, clock: Clock) -> RequestTrace:
         try:
             from mlx_lm import stream_generate
+            from mlx_lm.sample_utils import make_sampler
         except ImportError as exc:
             raise RuntimeError("mlx-lm is no longer available") from exc
 
         kwargs: dict[str, Any] = {
             "max_tokens": request.max_new_tokens,
-            "temp": self._temp,
+            "sampler": make_sampler(temp=self._temp),
         }
         if self._max_kv_size is not None:
             kwargs["max_kv_size"] = self._max_kv_size
@@ -65,6 +69,7 @@ class MLXBackend:
         started_ns = clock.now_ns()
         token_timestamps: list[int] = []
         token_ids: list[int] = []
+        finish_reason: str | None = None
         for generated in stream_generate(
             self._model,
             self._tokenizer,
@@ -76,6 +81,7 @@ class MLXBackend:
                 raise RuntimeError("mlx-lm response did not expose a token id")
             token_ids.append(int(token_id))
             token_timestamps.append(clock.now_ns())
+            finish_reason = getattr(generated, "finish_reason", finish_reason)
 
         finished_ns = clock.now_ns()
         if not token_timestamps:
@@ -91,6 +97,7 @@ class MLXBackend:
                 "synthetic": False,
                 "token_ids": token_ids,
                 "token_count_source": "stream_generate_yields",
+                "finish_reason": finish_reason,
             },
         )
 

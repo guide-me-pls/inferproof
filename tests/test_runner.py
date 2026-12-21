@@ -88,6 +88,7 @@ class RunnerTest(unittest.TestCase):
 
         self.assertEqual(document["schema_version"], "0.1")
         self.assertEqual(document["concurrency"], 1)
+        self.assertEqual(document["warmup_runs"], 0)
         self.assertEqual(document["clock"], "VirtualClock")
         self.assertEqual(document["metrics"]["request_count"], 2)
         self.assertEqual(len(document["requests"]), 2)
@@ -115,6 +116,21 @@ class RunnerTest(unittest.TestCase):
                 VirtualClock(),
                 concurrency=3,
             )
+
+    def test_warmup_is_not_in_measured_traces(self) -> None:
+        result = run_workload(
+            self.workload,
+            MockBackend(ttft_ms=20, tpot_ms=4),
+            VirtualClock(),
+            warmup_runs=2,
+        )
+
+        self.assertEqual(result.warmup_runs, 2)
+        self.assertEqual(result.metrics.request_count, 2)
+        self.assertEqual(
+            [trace.request_id for trace in result.traces],
+            ["one", "two"],
+        )
 
 
 if __name__ == "__main__":

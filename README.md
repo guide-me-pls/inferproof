@@ -101,7 +101,7 @@ Run against a local MLX model:
 ```bash
 pip install -e '.[mlx]'
 PYTHONPATH=src python3 -m inferproof run \
-  --workload workloads/smoke.json \
+  --workload workloads/mlx-qwen3-0.6b-4bit.json \
   --backend mlx \
   --model-path /path/to/local/model \
   --out results/mlx-smoke.json
@@ -150,12 +150,18 @@ PYTHONPATH=src python3 -m inferproof compare \
 The comparison passes only when:
 
 - both results use the same versioned workload;
+- both runs use the same concurrency, warmup count, and clock;
 - every request exists and succeeded in both runs;
 - both runs expose token ids for every request;
 - candidate token ids match the reference exactly.
 
 `compare` exits with status `2` when correctness fails. A faster run with
 different tokens is not an acceleration result.
+
+## Evidence
+
+The first real Apple Silicon baseline and its raw result files are recorded in
+[`benchmarks/2026-12-21-mlx-qwen3-0.6b-4bit.md`](benchmarks/2026-12-21-mlx-qwen3-0.6b-4bit.md).
 
 ## Known limits
 
@@ -166,6 +172,8 @@ different tokens is not an acceleration result.
   interval percentiles do not.
 - The MLX backend is intentionally limited to one in-flight request until
   mlx-lm concurrency semantics are validated.
+- Real backends default to one unmeasured warmup request so Metal compilation
+  and connection setup do not masquerade as inference speedups.
 - Exact comparison requires `metadata.token_ids`. Text-only runs are reported
   as unverifiable rather than silently accepted.
 

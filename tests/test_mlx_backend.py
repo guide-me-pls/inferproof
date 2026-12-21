@@ -35,8 +35,16 @@ class MLXBackendTest(unittest.TestCase):
         fake_module = types.ModuleType("mlx_lm")
         fake_module.load = lambda path: (object(), object())
         fake_module.stream_generate = stream_generate
+        sample_utils = types.ModuleType("mlx_lm.sample_utils")
+        sample_utils.make_sampler = lambda temp: f"sampler:{temp}"
 
-        with patch.dict(sys.modules, {"mlx_lm": fake_module}):
+        with patch.dict(
+            sys.modules,
+            {
+                "mlx_lm": fake_module,
+                "mlx_lm.sample_utils": sample_utils,
+            },
+        ):
             backend = MLXBackend("local-model")
             trace = backend.generate(
                 RequestSpec(
@@ -50,7 +58,7 @@ class MLXBackendTest(unittest.TestCase):
         self.assertEqual(trace.output_tokens, 3)
         self.assertEqual(trace.metadata["token_ids"], [11, 12, 13])
         self.assertEqual(calls[0]["max_tokens"], 3)
-        self.assertEqual(calls[0]["temp"], 0.0)
+        self.assertEqual(calls[0]["sampler"], "sampler:0.0")
 
 
 if __name__ == "__main__":
