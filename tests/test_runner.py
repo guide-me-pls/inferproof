@@ -5,6 +5,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 from inferproof.backends.mock import MockBackend
 from inferproof.clock import VirtualClock
@@ -16,7 +17,7 @@ from inferproof.workload import RequestSpec, Workload
 class _BarrierBackend:
     name = "barrier"
     max_concurrency = 2
-    config = {"kind": "test"}
+    config: ClassVar[dict[str, str]] = {"kind": "test"}
 
     def __init__(self) -> None:
         self._barrier = threading.Barrier(2)

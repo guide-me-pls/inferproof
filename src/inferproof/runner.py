@@ -11,7 +11,7 @@ from typing import Any
 from inferproof.backends.base import Backend
 from inferproof.clock import Clock, RealClock
 from inferproof.events import RequestTrace
-from inferproof.metrics import RunMetrics, RequestMetrics, request_metrics, summarize_run
+from inferproof.metrics import RequestMetrics, RunMetrics, request_metrics, summarize_run
 from inferproof.workload import RequestSpec, Workload
 
 RUN_SCHEMA_VERSION = "0.1"

@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Iterable
 from importlib.metadata import PackageNotFoundError, version
-from typing import Any, Iterable
+from typing import Any
 
 from inferproof.clock import Clock, RealClock
 from inferproof.events import RequestTrace
@@ -97,25 +98,24 @@ class VLLMBackend:
         started_ns = clock.now_ns()
         timeout = self._httpx.Timeout(self._timeout_s)
 
-        with self._httpx.Client(timeout=timeout) as client:
-            with client.stream(
-                "POST",
-                f"{self._base_url}{endpoint}",
-                json=payload,
-                headers=headers,
-            ) as response:
-                if response.status_code >= 400:
-                    body = response.read().decode("utf-8", errors="replace")
-                    raise BackendError(
-                        f"vLLM returned HTTP {response.status_code}: {body[:1000]}"
-                    )
-
-                return self._trace_from_sse_lines(
-                    response.iter_lines(),
-                    request=request,
-                    clock=clock,
-                    started_ns=started_ns,
+        with self._httpx.Client(timeout=timeout) as client, client.stream(
+            "POST",
+            f"{self._base_url}{endpoint}",
+            json=payload,
+            headers=headers,
+        ) as response:
+            if response.status_code >= 400:
+                body = response.read().decode("utf-8", errors="replace")
+                raise BackendError(
+                    f"vLLM returned HTTP {response.status_code}: {body[:1000]}"
                 )
+
+            return self._trace_from_sse_lines(
+                response.iter_lines(),
+                request=request,
+                clock=clock,
+                started_ns=started_ns,
+            )
 
         raise AssertionError("unreachable")
 
@@ -180,7 +180,14 @@ class VLLMBackend:
                 and report["chat_stream_ok"]
                 and report["token_ids_ok"]
             )
-        except Exception as exc:
+        except (
+            self._httpx.HTTPError,
+            BackendError,
+            json.JSONDecodeError,
+            KeyError,
+            TypeError,
+            ValueError,
+        ) as exc:
             report["error"] = f"{type(exc).__name__}: {exc}"
 
         report["latency_ms"] = (time.perf_counter() - started) * 1000

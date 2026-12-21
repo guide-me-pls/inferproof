@@ -36,7 +36,7 @@ class MockBackend:
 
         token_timestamps: list[int] = []
         token_seed = zlib.crc32(
-            f"{request.request_id}\0{request.prompt}".encode("utf-8")
+            f"{request.request_id}\0{request.prompt}".encode()
         )
         token_ids: list[int] = []
         for token_index in range(request.max_new_tokens):

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 from inferproof.events import RequestTrace
+
 
 def _tokens_per_second(token_count: int, duration_ns: int) -> float | None:
     if token_count <= 0 or duration_ns <= 0:

@@ -4,6 +4,7 @@ import json
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import ClassVar
 
 from inferproof.backends.vllm import VLLMBackend
 from inferproof.clock import RealClock
@@ -12,7 +13,7 @@ from inferproof.workload import RequestSpec, Workload
 
 
 class _VLLMHandler(BaseHTTPRequestHandler):
-    payloads: list[dict] = []
+    payloads: ClassVar[list[dict]] = []
     lock = threading.Lock()
 
     def do_GET(self) -> None:

@@ -8,8 +8,8 @@ from inferproof.comparison import (
     compare_run_documents,
     load_run_document,
 )
-from inferproof.quality import evaluate_quality_files
 from inferproof.decision import decide_from_files
+from inferproof.quality import evaluate_quality_files
 
 
 class CommittedBenchmarkTest(unittest.TestCase):

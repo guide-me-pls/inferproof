@@ -2,30 +2,30 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
-from inferproof.backends.base import Backend
-from inferproof.backends.mlx import MLXBackend
-from inferproof.backends.mock import MockBackend
-from inferproof.backends.vllm import VLLMBackend
 from inferproof.aggregation import (
     AggregationError,
     aggregate_result_files,
     write_aggregation,
 )
+from inferproof.backends.base import Backend
+from inferproof.backends.mlx import MLXBackend
+from inferproof.backends.mock import MockBackend
+from inferproof.backends.vllm import VLLMBackend
 from inferproof.clock import RealClock, VirtualClock
 from inferproof.comparison import (
     ComparisonError,
     write_comparison,
 )
 from inferproof.decision import decide_from_files
+from inferproof.probe import write_probe
 from inferproof.quality import (
     QualityError,
     evaluate_quality_files,
     write_quality_report,
 )
-from inferproof.probe import write_probe
 from inferproof.runner import run_workload, write_result
 from inferproof.workload import WorkloadError, load_workload
 
