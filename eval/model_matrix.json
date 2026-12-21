@@ -45,6 +45,39 @@
       "min_vram_gb": 10,
       "max_model_len": 4096,
       "notes": "AWQ 4-bit variant for memory-pressure and quantization experiments."
+    },
+    {
+      "id": "qwen3-14b-awq",
+      "hf_id": "Qwen/Qwen3-14B-AWQ",
+      "family": "Qwen3",
+      "parameters_b": 14.8,
+      "tier": "large-dense",
+      "engine": "vllm",
+      "min_vram_gb": 12,
+      "max_model_len": 2048,
+      "notes": "Largest dense AWQ that fits one 16 GB T4 at short context."
+    },
+    {
+      "id": "qwen3-32b-awq",
+      "hf_id": "Qwen/Qwen3-32B-AWQ",
+      "family": "Qwen3",
+      "parameters_b": 32.8,
+      "tier": "large-dense",
+      "engine": "vllm",
+      "min_vram_gb": 20,
+      "max_model_len": 2048,
+      "notes": "Needs both T4s: pass --tensor-parallel-size 2."
+    },
+    {
+      "id": "qwen3-8b-nvfp4",
+      "hf_id": "nvidia/Qwen3-8B-NVFP4",
+      "family": "Qwen3",
+      "parameters_b": 8.19,
+      "tier": "fp4",
+      "engine": "vllm",
+      "min_vram_gb": 16,
+      "max_model_len": 2048,
+      "notes": "NVFP4 checkpoint for Blackwell (SM100+); expected to reject T4 (SM75)."
     }
   ]
 }

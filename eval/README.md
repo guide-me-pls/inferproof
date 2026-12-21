@@ -29,6 +29,33 @@ experiment. They require a different hardware profile.
 the text-only models are the usable T4 targets. See
 [`../benchmarks/2026-12-21-kaggle-t4-vllm-prefix-cache.md`](../benchmarks/2026-12-21-kaggle-t4-vllm-prefix-cache.md).
 
+### Larger models and tensor parallelism
+
+Kaggle's free GPU menu is T4 x2 (2 x 16 GB) or a single P100 (16 GB). vLLM only
+uses one device unless tensor parallelism is requested, so `GPU T4 x2` can run
+models that do not fit on one card:
+
+```bash
+# largest dense AWQ that fits one 16 GB T4 at 2k context
+!python -m eval.kaggle_eval \
+    --model qwen3-14b-awq \
+    --engine vllm \
+    --max-model-len 2048 \
+    --out-dir /kaggle/working/results/qwen3-14b-awq
+
+# 32B AWQ across both T4s over PCIe
+!python -m eval.kaggle_eval \
+    --model qwen3-32b-awq \
+    --engine vllm \
+    --tensor-parallel-size 2 \
+    --max-model-len 2048 \
+    --out-dir /kaggle/working/results/qwen3-32b-awq
+```
+
+FP4 is different: NVFP4 kernels require Blackwell (SM100/SM120). A T4 is SM75,
+so an NVFP4 checkpoint cannot execute natively. Use AWQ/GPTQ 4-bit on T4, and
+rent a Blackwell GPU when the exercise is specifically about FP4.
+
 ## Run from a Kaggle notebook
 
 Enable **Phone verification** first. Kaggle disables GPU/TPU and Internet until

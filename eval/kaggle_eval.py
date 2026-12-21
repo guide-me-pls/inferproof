@@ -273,6 +273,7 @@ def run_vllm(
     enforce_eager: bool,
     enable_prefix_caching: bool,
     gpu_memory_utilization: float,
+    tensor_parallel_size: int,
 ) -> dict[str, Any]:
     from transformers import AutoTokenizer
     from vllm import EngineArgs, LLMEngine, SamplingParams
@@ -291,6 +292,7 @@ def run_vllm(
             gpu_memory_utilization=gpu_memory_utilization,
             enforce_eager=enforce_eager,
             enable_prefix_caching=enable_prefix_caching,
+            tensor_parallel_size=tensor_parallel_size,
         )
     )
     load_s = time.perf_counter() - load_started
@@ -388,6 +390,7 @@ def run_vllm(
             "enforce_eager": enforce_eager,
             "enable_prefix_caching": enable_prefix_caching,
             "gpu_memory_utilization": gpu_memory_utilization,
+            "tensor_parallel_size": tensor_parallel_size,
         },
         "tasks": results,
     }
@@ -403,6 +406,7 @@ def evaluate(
     enforce_eager: bool,
     enable_prefix_caching: bool,
     gpu_memory_utilization: float,
+    tensor_parallel_size: int,
 ) -> dict[str, Any]:
     if engine == "transformers":
         result = run_transformers(
@@ -420,6 +424,7 @@ def evaluate(
             enforce_eager=enforce_eager,
             enable_prefix_caching=enable_prefix_caching,
             gpu_memory_utilization=gpu_memory_utilization,
+            tensor_parallel_size=tensor_parallel_size,
         )
     else:
         raise ValueError(f"unknown engine: {engine}")
@@ -471,9 +476,10 @@ def _build_parser() -> argparse.ArgumentParser:
         default="auto",
     )
     parser.add_argument("--out-dir", type=Path, default=EVAL_DIR / "results")
-    parser.add_argument("--max-model-len", type=int, default=4096)
+    parser.add_argument("--max-model-len", type=int)
     parser.add_argument("--max-new-tokens", type=int)
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.85)
+    parser.add_argument("--tensor-parallel-size", type=int, default=1)
     parser.add_argument("--enforce-eager", action="store_true")
     parser.add_argument("--enable-prefix-caching", action="store_true")
     parser.add_argument("--list-models", action="store_true")
@@ -528,11 +534,13 @@ def main() -> int:
         model,
         tasks,
         engine=engine,
-        max_model_len=args.max_model_len,
+        max_model_len=args.max_model_len
+        or int(model.get("max_model_len", 4096)),
         max_new_tokens=args.max_new_tokens,
         enforce_eager=args.enforce_eager,
         enable_prefix_caching=args.enable_prefix_caching,
         gpu_memory_utilization=args.gpu_memory_utilization,
+        tensor_parallel_size=args.tensor_parallel_size,
     )
     args.out_dir.mkdir(parents=True, exist_ok=True)
     output = args.out_dir / f"{model['id']}-{engine}.json"
