@@ -198,6 +198,9 @@ different tokens is not an acceleration result.
 For approximate optimizations, the report also includes token agreement
 (`matching_token_positions / compared_token_positions`) as a diagnostic. Token
 agreement never changes the exact-output acceptance gate.
+Backends also retain decoded output text alongside token ids so future
+task-quality evaluators can inspect the actual completion rather than only its
+token sequence.
 
 For noisy microbenchmarks, aggregate multiple runs:
 

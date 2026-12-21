@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.9
+
+- Record decoded output text alongside token ids for MLX and vLLM results.
+- Cover text accumulation in MLX unit tests, vLLM SSE tests, and the real HTTP
+  integration test.
+
 ## 0.3.8
 
 - Add per-request and aggregate token-agreement diagnostics for approximate

@@ -39,9 +39,9 @@ class VLLMBackendTest(unittest.TestCase):
         backend = VLLMBackend(timeout_s=5)
         clock = VirtualClock()
         lines = [
-            'data: {"choices":[{"token_ids":[101]}]}',
+            'data: {"choices":[{"token_ids":[101],"text":"A"}]}',
             "",
-            'data: {"choices":[{"token_ids":[102,103]}]}',
+            'data: {"choices":[{"token_ids":[102,103],"delta":{"content":"BC"}}]}',
             "",
             "data: [DONE]",
             "",
@@ -58,6 +58,7 @@ class VLLMBackendTest(unittest.TestCase):
 
         self.assertEqual(trace.output_tokens, 3)
         self.assertEqual(trace.metadata["token_ids"], [101, 102, 103])
+        self.assertEqual(trace.metadata["text"], "ABC")
         self.assertEqual(trace.metadata["coalesced_chunks"], 1)
         self.assertTrue(trace.metadata["saw_done"])
 

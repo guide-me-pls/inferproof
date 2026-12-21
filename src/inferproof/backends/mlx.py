@@ -176,6 +176,7 @@ class MLXBackend:
 
         token_timestamps: list[int] = []
         token_ids: list[int] = []
+        text_parts: list[str] = []
         finish_reason: str | None = None
         prompt_tokens: int | None = None
         generation_tps: float | None = None
@@ -191,6 +192,9 @@ class MLXBackend:
                 raise RuntimeError("mlx-lm response did not expose a token id")
             token_ids.append(int(token_id))
             token_timestamps.append(clock.now_ns())
+            text_part = getattr(generated, "text", "")
+            if text_part:
+                text_parts.append(str(text_part))
             finish_reason = getattr(generated, "finish_reason", finish_reason)
             prompt_tokens = getattr(generated, "prompt_tokens", prompt_tokens)
             generation_tps = getattr(generated, "generation_tps", generation_tps)
@@ -217,6 +221,7 @@ class MLXBackend:
                 **request.metadata,
                 "synthetic": False,
                 "token_ids": token_ids,
+                "text": "".join(text_parts),
                 "token_count_source": "stream_generate_yields",
                 "finish_reason": finish_reason,
                 "eos_blocked": bool(self._ignore_eos and eos_token_ids),

@@ -145,6 +145,7 @@ class VLLMBackend:
     ) -> RequestTrace:
         token_timestamps: list[int] = []
         token_ids: list[int] = []
+        text_parts: list[str] = []
         coalesced_chunks = 0
         saw_done = False
 
@@ -158,6 +159,9 @@ class VLLMBackend:
                 raise BackendError(f"invalid SSE JSON: {data[:200]}") from exc
 
             chunk_token_ids = self._extract_token_ids(chunk)
+            chunk_text = self._extract_text(chunk)
+            if chunk_text:
+                text_parts.append(chunk_text)
             if not chunk_token_ids:
                 continue
             if len(chunk_token_ids) > 1:
@@ -177,6 +181,7 @@ class VLLMBackend:
             **request.metadata,
             "synthetic": False,
             "token_ids": token_ids,
+            "text": "".join(text_parts),
             "token_count_source": "return_token_ids",
             "coalesced_chunks": coalesced_chunks,
             "saw_done": saw_done,
@@ -211,6 +216,24 @@ class VLLMBackend:
                 if isinstance(token_id, int):
                     token_ids.append(token_id)
         return token_ids
+
+    @staticmethod
+    def _extract_text(chunk: dict[str, Any]) -> str:
+        choices = chunk.get("choices")
+        if not isinstance(choices, list):
+            return ""
+
+        parts: list[str] = []
+        for choice in choices:
+            if not isinstance(choice, dict):
+                continue
+            text = choice.get("text")
+            if isinstance(text, str):
+                parts.append(text)
+            delta = choice.get("delta")
+            if isinstance(delta, dict) and isinstance(delta.get("content"), str):
+                parts.append(delta["content"])
+        return "".join(parts)
 
 
 def _package_version(package: str) -> str | None:

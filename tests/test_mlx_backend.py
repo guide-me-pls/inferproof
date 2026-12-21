@@ -26,9 +26,9 @@ class MLXBackendTest(unittest.TestCase):
             )
             return iter(
                 [
-                    SimpleNamespace(token=11),
-                    SimpleNamespace(token=12),
-                    SimpleNamespace(token=13),
+                    SimpleNamespace(token=11, text="A"),
+                    SimpleNamespace(token=12, text="B"),
+                    SimpleNamespace(token=13, text="C"),
                 ]
             )
 
@@ -57,6 +57,7 @@ class MLXBackendTest(unittest.TestCase):
 
         self.assertEqual(trace.output_tokens, 3)
         self.assertEqual(trace.metadata["token_ids"], [11, 12, 13])
+        self.assertEqual(trace.metadata["text"], "ABC")
         self.assertEqual(calls[0]["max_tokens"], 3)
         self.assertEqual(calls[0]["sampler"], "sampler:0.0")
 

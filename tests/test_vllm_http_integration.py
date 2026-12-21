@@ -42,8 +42,15 @@ class _VLLMHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache")
         self.end_headers()
         events = [
-            {"choices": [{"token_ids": [101]}]},
-            {"choices": [{"token_ids": [102, 103]}]},
+            {"choices": [{"token_ids": [101], "text": "A"}]},
+            {
+                "choices": [
+                    {
+                        "token_ids": [102, 103],
+                        "delta": {"content": "BC"},
+                    }
+                ]
+            },
         ]
         for event in events:
             self.wfile.write(f"data: {json.dumps(event)}\n\n".encode())
@@ -111,6 +118,10 @@ class VLLMHTTPIntegrationTest(unittest.TestCase):
         self.assertEqual(
             [trace.metadata["token_ids"] for trace in result.traces],
             [[101, 102, 103], [101, 102, 103]],
+        )
+        self.assertEqual(
+            [trace.metadata["text"] for trace in result.traces],
+            ["ABC", "ABC"],
         )
 
 
