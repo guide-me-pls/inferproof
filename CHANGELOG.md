@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- Add a real HTTP integration test for the vLLM chat/SSE adapter, including
+  concurrent requests and token-id accounting.
+
 ## 0.3.2
 
 - Add `inferproof aggregate` for correctness-checked repeated-run summaries.

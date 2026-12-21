@@ -127,6 +127,11 @@ when the first token-bearing chunk reaches the client. For the cleanest TPOT
 measurement, configure the server to stream every token instead of coalescing
 them.
 
+The test suite includes an optional real HTTP integration test using a local
+OpenAI-compatible SSE server. It exercises the chat payload, concurrent
+requests, `return_token_ids`, chunk coalescing, and trace construction. The test
+skips automatically when the sandbox forbids local socket binding.
+
 Both real backends apply the model chat template by default and disable model
 thinking for reproducible benchmark outputs. Use `--raw-prompt` for raw
 completion input or `--enable-thinking` to preserve thinking behavior.
