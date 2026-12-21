@@ -17,9 +17,9 @@ from inferproof.aggregation import (
 from inferproof.clock import RealClock, VirtualClock
 from inferproof.comparison import (
     ComparisonError,
-    compare_result_files,
     write_comparison,
 )
+from inferproof.decision import decide_from_files
 from inferproof.quality import (
     QualityError,
     evaluate_quality_files,
@@ -145,6 +145,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     compare_parser.add_argument("--reference", required=True, type=Path)
     compare_parser.add_argument("--candidate", required=True, type=Path)
+    compare_parser.add_argument("--quality-suite", type=Path)
     compare_parser.add_argument("--out", required=True, type=Path)
 
     aggregate_parser = subparsers.add_parser(
@@ -201,14 +202,21 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "compare":
         try:
-            report = compare_result_files(args.reference, args.candidate)
+            report = decide_from_files(
+                args.reference,
+                args.candidate,
+                args.quality_suite,
+            )
         except ComparisonError as exc:
+            parser.error(str(exc))
+        except QualityError as exc:
             parser.error(str(exc))
         destination = write_comparison(report, args.out)
         correctness = report["correctness"]
         performance = report["performance"]
         throughput = performance["output_tokens_per_second"]
 
+        print(f"decision: {report['decision']}")
         status = "PASS" if correctness["passed"] else "FAIL"
         print(
             f"correctness: {status} "
@@ -224,7 +232,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 message += f" ({throughput['percent_delta']:+.2f}%)"
             print(message)
         print(f"report: {destination}")
-        return 0 if correctness["passed"] else 2
+        return 0 if report["exact_accepted"] else 2
 
     if args.command == "aggregate":
         try:

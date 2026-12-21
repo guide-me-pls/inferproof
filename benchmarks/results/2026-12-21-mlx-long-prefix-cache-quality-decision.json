@@ -1,0 +1,236 @@
+{
+  "schema_version": "0.1",
+  "reference_run_id": "mlx-long-prefix-cache-18f32e9f1bdb1fd8",
+  "candidate_run_id": "mlx-long-prefix-cache-18f32e9fabd2bb00",
+  "workload": {
+    "name": "mlx-long-prefix-cache",
+    "model": "mlx-community/Qwen3-0.6B-4bit",
+    "same": true
+  },
+  "backends": {
+    "reference": "mlx",
+    "candidate": "mlx"
+  },
+  "environment": {
+    "reference": {
+      "python": "3.12.10",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "processor": "arm"
+    },
+    "candidate": {
+      "python": "3.12.10",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "processor": "arm"
+    }
+  },
+  "execution": {
+    "same": true,
+    "identical": false,
+    "optimization_diff": {
+      "prefix_cache": {
+        "reference": false,
+        "candidate": true
+      }
+    },
+    "reference": {
+      "concurrency": 1,
+      "warmup_runs": 1,
+      "reset_after_warmup": true,
+      "clock": "RealClock",
+      "behavior": {
+        "ignore_eos": true,
+        "chat_template": true,
+        "enable_thinking": false,
+        "temp": 0.0,
+        "model_id": "mlx-community/Qwen3-0.6B-4bit"
+      }
+    },
+    "candidate": {
+      "concurrency": 1,
+      "warmup_runs": 1,
+      "reset_after_warmup": true,
+      "clock": "RealClock",
+      "behavior": {
+        "ignore_eos": true,
+        "chat_template": true,
+        "enable_thinking": false,
+        "temp": 0.0,
+        "model_id": "mlx-community/Qwen3-0.6B-4bit"
+      }
+    }
+  },
+  "accepted": false,
+  "correctness": {
+    "passed": false,
+    "request_count": 3,
+    "exact_matches": 2,
+    "mismatches": 1,
+    "unverifiable": 0,
+    "missing_requests": 0,
+    "matching_token_positions": 45,
+    "compared_token_positions": 48,
+    "token_agreement": 0.9375,
+    "requests": [
+      {
+        "request_id": "long-prefix-question-1",
+        "status": "match",
+        "output_tokens": 16,
+        "matching_token_positions": 16,
+        "compared_token_positions": 16
+      },
+      {
+        "request_id": "long-prefix-question-2",
+        "status": "match",
+        "output_tokens": 16,
+        "matching_token_positions": 16,
+        "compared_token_positions": 16
+      },
+      {
+        "request_id": "long-prefix-question-3",
+        "status": "mismatch",
+        "reference_tokens": 16,
+        "candidate_tokens": 16,
+        "first_divergence_index": 13,
+        "reference_token_id": 1265,
+        "candidate_token_id": 525,
+        "matching_token_positions": 13,
+        "compared_token_positions": 16
+      }
+    ]
+  },
+  "performance": {
+    "wall_time_ms": {
+      "reference": 277.853458,
+      "candidate": 263.131,
+      "absolute_delta": -14.722458000000017,
+      "percent_delta": -5.298641271543944,
+      "direction": "lower_is_better"
+    },
+    "output_tokens_per_second": {
+      "reference": 172.75293367052498,
+      "candidate": 182.41864318533354,
+      "absolute_delta": 9.665709514808555,
+      "percent_delta": 5.595105859818873,
+      "direction": "higher_is_better"
+    },
+    "ttft_p50_ms": {
+      "reference": 41.013709,
+      "candidate": 24.791625,
+      "absolute_delta": -16.222084,
+      "percent_delta": -39.552833419674386,
+      "direction": "lower_is_better"
+    },
+    "ttft_p95_ms": {
+      "reference": 41.322834,
+      "candidate": 42.149916,
+      "absolute_delta": 0.8270819999999972,
+      "percent_delta": 2.001513255359004,
+      "direction": "lower_is_better"
+    },
+    "tpot_p50_ms": {
+      "reference": 3.445138866666667,
+      "candidate": 3.8233056000000003,
+      "absolute_delta": 0.3781667333333334,
+      "percent_delta": 10.976821195577159,
+      "direction": "lower_is_better"
+    },
+    "tpot_p95_ms": {
+      "reference": 3.7539610666666667,
+      "candidate": 3.9703166666666667,
+      "absolute_delta": 0.21635559999999998,
+      "percent_delta": 5.763394882305296,
+      "direction": "lower_is_better"
+    },
+    "end_to_end_p50_ms": {
+      "reference": 91.16925,
+      "candidate": 84.346375,
+      "absolute_delta": -6.8228750000000105,
+      "percent_delta": -7.483745890198734,
+      "direction": "lower_is_better"
+    },
+    "end_to_end_p95_ms": {
+      "reference": 97.63225,
+      "candidate": 99.4995,
+      "absolute_delta": 1.8672499999999985,
+      "percent_delta": 1.9125340243618254,
+      "direction": "lower_is_better"
+    },
+    "peak_memory_gb_max": {
+      "reference": 0.95784384,
+      "candidate": 0.95784384,
+      "absolute_delta": 0.0,
+      "percent_delta": 0.0,
+      "direction": "lower_is_better"
+    }
+  },
+  "decision_schema_version": "0.1",
+  "decision": "quality_compatible",
+  "exact_accepted": false,
+  "quality_compatible": true,
+  "quality": {
+    "suite": "long-prefix-answer-quality",
+    "compatible": true,
+    "reference": {
+      "schema_version": "0.1",
+      "kind": "quality",
+      "suite": "long-prefix-answer-quality",
+      "run_id": "mlx-long-prefix-cache-18f32e9f1bdb1fd8",
+      "passed": true,
+      "case_count": 3,
+      "passed_count": 3,
+      "failed_count": 0,
+      "cases": [
+        {
+          "request_id": "long-prefix-question-1",
+          "passed": true,
+          "failures": [],
+          "text": "When a long identical prefix is reused in a production environment, the **most significant"
+        },
+        {
+          "request_id": "long-prefix-question-2",
+          "passed": true,
+          "failures": [],
+          "text": "Aggregate throughput is measured as **total generated tokens divided by wall-clock execution time**,"
+        },
+        {
+          "request_id": "long-prefix-question-3",
+          "passed": true,
+          "failures": [],
+          "text": "To make an optimization claim credible, the following fields and correctness areas should be included"
+        }
+      ]
+    },
+    "candidate": {
+      "schema_version": "0.1",
+      "kind": "quality",
+      "suite": "long-prefix-answer-quality",
+      "run_id": "mlx-long-prefix-cache-18f32e9fabd2bb00",
+      "passed": true,
+      "case_count": 3,
+      "passed_count": 3,
+      "failed_count": 0,
+      "cases": [
+        {
+          "request_id": "long-prefix-question-1",
+          "passed": true,
+          "failures": [],
+          "text": "When a long identical prefix is reused in a production environment, the **most significant"
+        },
+        {
+          "request_id": "long-prefix-question-2",
+          "passed": true,
+          "failures": [],
+          "text": "Aggregate throughput is measured as **total generated tokens divided by wall-clock execution time**,"
+        },
+        {
+          "request_id": "long-prefix-question-3",
+          "passed": true,
+          "failures": [],
+          "text": "To make an optimization claim credible, the following fields and correctness areas are required:\n\n"
+        }
+      ]
+    }
+  }
+}

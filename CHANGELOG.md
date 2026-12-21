@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.11
+
+- Add exact/quality/rejected experiment decisions to `inferproof compare`.
+- Accept an optional quality suite and evaluate both reference and candidate.
+- Keep `accepted_exact` as the only successful compare exit state.
+
 ## 0.3.10
 
 - Add deterministic task-quality suites and an `inferproof quality` command.

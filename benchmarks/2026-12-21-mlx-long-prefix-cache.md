@@ -42,6 +42,8 @@ baseline and the prefix-cache candidate pass `3/3` cases.
 
 This supports the interpretation that the divergence changed the final wording
 rather than the core answer. It does not change the exact-output decision.
+The combined report classifies this candidate as `quality_compatible`, not
+`accepted_exact`.
 
 ## Decision
 

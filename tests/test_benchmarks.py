@@ -9,6 +9,7 @@ from inferproof.comparison import (
     load_run_document,
 )
 from inferproof.quality import evaluate_quality_files
+from inferproof.decision import decide_from_files
 
 
 class CommittedBenchmarkTest(unittest.TestCase):
@@ -160,6 +161,20 @@ class CommittedBenchmarkTest(unittest.TestCase):
             )
             self.assertTrue(report["passed"], msg=side)
             self.assertEqual(report["passed_count"], 3)
+
+    def test_long_prefix_decision_is_quality_compatible_not_exact(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        results = root / "benchmarks" / "results"
+
+        report = decide_from_files(
+            results / "2026-12-21-mlx-long-prefix-cache-quality-baseline.json",
+            results / "2026-12-21-mlx-long-prefix-cache-quality-candidate.json",
+            root / "quality" / "long-prefix-quality.json",
+        )
+
+        self.assertEqual(report["decision"], "quality_compatible")
+        self.assertFalse(report["exact_accepted"])
+        self.assertTrue(report["quality_compatible"])
 
 
 if __name__ == "__main__":

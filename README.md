@@ -182,6 +182,7 @@ PYTHONPATH=src python3 -m inferproof run \
 PYTHONPATH=src python3 -m inferproof compare \
   --reference results/baseline.json \
   --candidate results/candidate.json \
+  --quality-suite quality/long-prefix-quality.json \
   --out results/comparison.json
 ```
 
@@ -198,6 +199,10 @@ different tokens is not an acceleration result.
 For approximate optimizations, the report also includes token agreement
 (`matching_token_positions / compared_token_positions`) as a diagnostic. Token
 agreement never changes the exact-output acceptance gate.
+With `--quality-suite`, the report also emits one of three decisions:
+`accepted_exact`, `quality_compatible`, or `rejected`. Only
+`accepted_exact` exits successfully; `quality_compatible` means the token change
+still satisfies the declared task rules but is not an exact replacement.
 Backends also retain decoded output text alongside token ids so future
 task-quality evaluators can inspect the actual completion rather than only its
 token sequence.
