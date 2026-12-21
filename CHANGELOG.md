@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.3.17
 
+- Add a Kaggle-oriented model evaluation matrix and runner for T4-class GPUs.
+- Cover Qwen3-0.6B, Qwen3-4B, Qwen3.5-4B, and Qwen3-8B-AWQ with
+  latency, throughput, memory, and quality checks.
+- Add a ready-to-run Kaggle notebook for the evaluation workflow.
 - Add a release workflow that builds, validates, and attaches wheel/sdist
   assets whenever a GitHub Release is published.
 

@@ -1,0 +1,50 @@
+{
+  "schema_version": "0.1",
+  "profile": "kaggle-t4x2",
+  "models": [
+    {
+      "id": "qwen3-0.6b",
+      "hf_id": "Qwen/Qwen3-0.6B",
+      "family": "Qwen3",
+      "parameters_b": 0.75,
+      "tier": "smoke",
+      "engine": "transformers",
+      "min_vram_gb": 4,
+      "max_model_len": 4096,
+      "notes": "Fast pipeline and correctness smoke test."
+    },
+    {
+      "id": "qwen3-4b-instruct-2507",
+      "hf_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "family": "Qwen3",
+      "parameters_b": 4.02,
+      "tier": "core",
+      "engine": "vllm",
+      "min_vram_gb": 12,
+      "max_model_len": 4096,
+      "notes": "Strong text baseline that fits a single T4 in FP16."
+    },
+    {
+      "id": "qwen3.5-4b",
+      "hf_id": "Qwen/Qwen3.5-4B",
+      "family": "Qwen3.5",
+      "parameters_b": 4.66,
+      "tier": "core",
+      "engine": "vllm",
+      "min_vram_gb": 12,
+      "max_model_len": 4096,
+      "notes": "Newer small model; use text-only prompts for the first comparison."
+    },
+    {
+      "id": "qwen3-8b-awq",
+      "hf_id": "Qwen/Qwen3-8B-AWQ",
+      "family": "Qwen3",
+      "parameters_b": 8.19,
+      "tier": "quantization",
+      "engine": "vllm",
+      "min_vram_gb": 10,
+      "max_model_len": 4096,
+      "notes": "AWQ 4-bit variant for memory-pressure and quantization experiments."
+    }
+  ]
+}
