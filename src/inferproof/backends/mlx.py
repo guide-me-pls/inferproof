@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
 from inferproof.clock import Clock
@@ -74,6 +75,13 @@ class MLXBackend:
 
             self._prompt_cache = LRUPromptCache(max_size=prefix_cache_size)
         self._model, self._tokenizer = load(model_path)
+        try:
+            import mlx.core as mx
+
+            device_info = dict(mx.device_info())
+        except (ImportError, RuntimeError):
+            device_info = None
+        self._device_info = device_info
 
     @property
     def config(self) -> dict[str, Any]:
@@ -92,6 +100,11 @@ class MLXBackend:
             "prefix_cache_size": self._prefix_cache_size,
             "prefix_cache_recompute_tokens": self._prefix_cache_recompute_tokens,
             "token_count_source": "stream_generate_yields",
+            "device": self._device_info,
+            "libraries": {
+                package: _package_version(package)
+                for package in ("mlx", "mlx-lm", "transformers")
+            },
         }
 
     def generate(self, request: RequestSpec, clock: Clock) -> RequestTrace:
@@ -256,4 +269,11 @@ def _eos_token_ids(tokenizer: Any) -> list[int]:
         return sorted({int(token_id) for token_id in raw_ids})
     raw_id = getattr(tokenizer, "eos_token_id", None)
     return [] if raw_id is None else [int(raw_id)]
+
+
+def _package_version(package: str) -> str | None:
+    try:
+        return version(package)
+    except PackageNotFoundError:
+        return None
 

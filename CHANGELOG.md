@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4
+
+- Record Python, OS, architecture, backend library versions, and MLX device
+  metadata in every result and aggregate.
+
 ## 0.3.3
 
 - Add a real HTTP integration test for the vLLM chat/SSE adapter, including

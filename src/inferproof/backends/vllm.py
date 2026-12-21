@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from importlib.metadata import PackageNotFoundError, version
 from typing import Any, Iterable
 
 from inferproof.clock import Clock
@@ -76,6 +77,9 @@ class VLLMBackend:
             "chat_template": self._chat_template,
             "enable_thinking": self._enable_thinking,
             "token_count_source": "return_token_ids",
+            "libraries": {
+                "httpx": _package_version("httpx"),
+            },
         }
 
     def generate(self, request: RequestSpec, clock: Clock) -> RequestTrace:
@@ -207,4 +211,11 @@ class VLLMBackend:
                 if isinstance(token_id, int):
                     token_ids.append(token_id)
         return token_ids
+
+
+def _package_version(package: str) -> str | None:
+    try:
+        return version(package)
+    except PackageNotFoundError:
+        return None
 

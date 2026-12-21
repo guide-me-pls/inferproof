@@ -100,6 +100,8 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(document["warmup_runs"], 0)
         self.assertFalse(document["reset_after_warmup"])
         self.assertEqual(document["clock"], "VirtualClock")
+        self.assertIn("python", document["environment"])
+        self.assertIn("platform", document["environment"])
         self.assertEqual(document["metrics"]["request_count"], 2)
         self.assertEqual(len(document["requests"]), 2)
         self.assertEqual(document["backend"]["name"], "mock")

@@ -111,6 +111,10 @@ def compare_run_documents(
             "reference": _backend_name(reference),
             "candidate": _backend_name(candidate),
         },
+        "environment": {
+            "reference": reference.get("environment"),
+            "candidate": candidate.get("environment"),
+        },
         "execution": {
             "same": invariants_same,
             "identical": not optimization_diff,

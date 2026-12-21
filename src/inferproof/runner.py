@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import platform
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -16,6 +17,15 @@ from inferproof.workload import RequestSpec, Workload
 RUN_SCHEMA_VERSION = "0.1"
 
 
+def _environment() -> dict[str, str]:
+    return {
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+        "machine": platform.machine(),
+        "processor": platform.processor(),
+    }
+
+
 @dataclass(frozen=True)
 class RunResult:
     run_id: str
@@ -26,6 +36,7 @@ class RunResult:
     warmup_runs: int
     reset_after_warmup: bool
     clock_name: str
+    environment: dict[str, str]
     started_ns: int
     finished_ns: int
     traces: tuple[RequestTrace, ...]
@@ -48,6 +59,7 @@ class RunResult:
             "warmup_runs": self.warmup_runs,
             "reset_after_warmup": self.reset_after_warmup,
             "clock": self.clock_name,
+            "environment": self.environment,
             "started_ns": self.started_ns,
             "finished_ns": self.finished_ns,
             "metrics": self.metrics.to_dict(),
@@ -135,6 +147,7 @@ def run_workload(
         warmup_runs=warmup_runs,
         reset_after_warmup=reset_after_warmup,
         clock_name=type(active_clock).__name__,
+        environment=_environment(),
         started_ns=started_ns,
         finished_ns=finished_ns,
         traces=tuple(traces),

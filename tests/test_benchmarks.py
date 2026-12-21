@@ -92,6 +92,22 @@ class CommittedBenchmarkTest(unittest.TestCase):
             285.0377054138475,
         )
 
+    def test_environment_metadata_is_recorded(self) -> None:
+        results = Path(__file__).resolve().parents[1] / "benchmarks" / "results"
+        document = load_run_document(
+            results / "2026-12-21-mlx-environment-check.json"
+        )
+
+        self.assertEqual(document["environment"]["machine"], "arm64")
+        self.assertEqual(
+            document["backend"]["config"]["device"]["device_name"],
+            "Apple M5 Pro",
+        )
+        self.assertEqual(
+            document["backend"]["config"]["libraries"]["mlx-lm"],
+            "0.32.2",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

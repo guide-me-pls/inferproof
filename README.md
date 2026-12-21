@@ -76,6 +76,8 @@ The core metrics are derived only from these timestamps:
 
 The metric layer does not trust backend-reported totals. It derives values from
 the event trace so every backend is measured consistently.
+Results also record Python, OS, CPU architecture, backend library versions, and
+MLX device metadata when available.
 
 ## Quick start
 

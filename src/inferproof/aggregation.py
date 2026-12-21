@@ -82,6 +82,7 @@ def aggregate_run_documents(documents: list[dict[str, Any]]) -> dict[str, Any]:
             "name": backend.get("name"),
             "config": backend.get("config"),
         },
+        "environment": reference.get("environment"),
         "execution": {
             "concurrency": reference.get("concurrency"),
             "warmup_runs": reference.get("warmup_runs", 0),
