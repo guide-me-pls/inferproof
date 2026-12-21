@@ -111,6 +111,23 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="preserve model thinking behavior when a chat template is used",
     )
+    run_parser.add_argument(
+        "--prefix-cache",
+        action="store_true",
+        help="reuse MLX prompt caches across requests with shared prefixes",
+    )
+    run_parser.add_argument(
+        "--prefix-cache-size",
+        type=int,
+        default=4,
+        help="maximum number of MLX prompt-cache entries",
+    )
+    run_parser.add_argument(
+        "--prefix-cache-recompute-tokens",
+        type=int,
+        default=32,
+        help="recompute this many cached suffix tokens to protect correctness",
+    )
 
     compare_parser = subparsers.add_parser(
         "compare",
@@ -136,6 +153,9 @@ def _build_backend(name: str, workload_model: str, args: argparse.Namespace) -> 
             ignore_eos=not args.respect_eos,
             chat_template=not args.raw_prompt,
             enable_thinking=args.enable_thinking,
+            prefix_cache=args.prefix_cache,
+            prefix_cache_size=args.prefix_cache_size,
+            prefix_cache_recompute_tokens=args.prefix_cache_recompute_tokens,
         )
     if name == "vllm":
         return VLLMBackend(

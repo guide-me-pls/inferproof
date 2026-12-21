@@ -26,6 +26,9 @@ class MLXBackend:
         ignore_eos: bool = True,
         chat_template: bool = True,
         enable_thinking: bool = False,
+        prefix_cache: bool = False,
+        prefix_cache_size: int = 4,
+        prefix_cache_recompute_tokens: int = 32,
     ) -> None:
         try:
             from mlx_lm import load
@@ -47,6 +50,10 @@ class MLXBackend:
             raise ValueError("kv_group_size must be positive")
         if quantized_kv_start < 0:
             raise ValueError("quantized_kv_start cannot be negative")
+        if prefix_cache_size <= 0:
+            raise ValueError("prefix_cache_size must be positive")
+        if prefix_cache_recompute_tokens < 0:
+            raise ValueError("prefix_cache_recompute_tokens cannot be negative")
 
         self._model_path = model_path
         self._model_id = model_id
@@ -58,6 +65,14 @@ class MLXBackend:
         self._ignore_eos = ignore_eos
         self._chat_template = chat_template
         self._enable_thinking = enable_thinking
+        self._prefix_cache_size = prefix_cache_size
+        self._prefix_cache_recompute_tokens = prefix_cache_recompute_tokens
+        self._model_key = model_id or model_path
+        self._prompt_cache = None
+        if prefix_cache:
+            from mlx_lm.models.cache import LRUPromptCache
+
+            self._prompt_cache = LRUPromptCache(max_size=prefix_cache_size)
         self._model, self._tokenizer = load(model_path)
 
     @property
@@ -73,10 +88,14 @@ class MLXBackend:
             "ignore_eos": self._ignore_eos,
             "chat_template": self._chat_template,
             "enable_thinking": self._enable_thinking,
+            "prefix_cache": self._prompt_cache is not None,
+            "prefix_cache_size": self._prefix_cache_size,
+            "prefix_cache_recompute_tokens": self._prefix_cache_recompute_tokens,
             "token_count_source": "stream_generate_yields",
         }
 
     def generate(self, request: RequestSpec, clock: Clock) -> RequestTrace:
+        started_ns = clock.now_ns()
         try:
             from mlx_lm import stream_generate
             from mlx_lm.sample_utils import make_sampler
@@ -106,7 +125,42 @@ class MLXBackend:
             kwargs["logits_processors"] = [suppress_eos]
 
         prompt, prompt_format = self._format_prompt(request.prompt)
-        started_ns = clock.now_ns()
+        prompt_ids: list[int] | None = None
+        cache_reused_tokens = 0
+        cache = None
+        if self._prompt_cache is not None:
+            from mlx_lm.models.cache import (
+                can_trim_prompt_cache,
+                make_prompt_cache,
+                trim_prompt_cache,
+            )
+
+            prompt_ids = self._encode_prompt(prompt)
+            cache, rest = self._prompt_cache.fetch_nearest_cache(
+                self._model_key,
+                prompt_ids,
+            )
+            cache_reused_tokens = len(prompt_ids) - len(rest)
+            if (
+                cache is not None
+                and cache_reused_tokens
+                and self._prefix_cache_recompute_tokens
+                and can_trim_prompt_cache(cache)
+            ):
+                recompute_tokens = min(
+                    cache_reused_tokens,
+                    self._prefix_cache_recompute_tokens,
+                )
+                trim_prompt_cache(cache, recompute_tokens)
+                cache_reused_tokens -= recompute_tokens
+                rest = prompt_ids[cache_reused_tokens:]
+            if cache is None:
+                cache = make_prompt_cache(self._model, self._max_kv_size)
+            kwargs["prompt_cache"] = cache
+            generation_prompt: str | list[int] = rest
+        else:
+            generation_prompt = prompt
+
         token_timestamps: list[int] = []
         token_ids: list[int] = []
         finish_reason: str | None = None
@@ -116,7 +170,7 @@ class MLXBackend:
         for generated in stream_generate(
             self._model,
             self._tokenizer,
-            prompt,
+            generation_prompt,
             **kwargs,
         ):
             token_id = getattr(generated, "token", None)
@@ -132,6 +186,14 @@ class MLXBackend:
         finished_ns = clock.now_ns()
         if not token_timestamps:
             raise RuntimeError("mlx-lm generated no tokens")
+        if prompt_ids is not None:
+            prompt_tokens = len(prompt_ids)
+        if self._prompt_cache is not None and prompt_ids is not None and cache is not None:
+            self._prompt_cache.insert_cache(
+                self._model_key,
+                prompt_ids + token_ids,
+                cache,
+            )
 
         return RequestTrace(
             request_id=request.request_id,
@@ -148,6 +210,9 @@ class MLXBackend:
                 "prompt_format": prompt_format,
                 "thinking_disabled": self._chat_template
                 and not self._enable_thinking,
+                "prefix_cache": self._prompt_cache is not None,
+                "prefix_cache_hit_tokens": cache_reused_tokens,
+                "prefix_cache_recompute_tokens": self._prefix_cache_recompute_tokens,
                 "prompt_tokens": prompt_tokens,
                 "generation_tps": generation_tps,
                 "peak_memory_gb": peak_memory_gb,
@@ -164,6 +229,17 @@ class MLXBackend:
             )
             return str(formatted), "chat_template"
         return prompt, "raw"
+
+    def _encode_prompt(self, prompt: str) -> list[int]:
+        add_special_tokens = self._tokenizer.bos_token is None or not prompt.startswith(
+            self._tokenizer.bos_token
+        )
+        return list(
+            self._tokenizer.encode(
+                prompt,
+                add_special_tokens=add_special_tokens,
+            )
+        )
 
 
 def _eos_token_ids(tokenizer: Any) -> list[int]:

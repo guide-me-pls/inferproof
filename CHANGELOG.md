@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Add optional MLX LRU prefix caching with per-request reused-token counts.
+- Add configurable prefix-cache suffix recomputation for correctness protection.
+- Default prefix-cache suffix recomputation to 32 tokens after 0/1/8/16 failed
+  exact-output checks on the reference workload.
+- Allow optimization variables to differ in comparisons while reporting the
+  exact configuration diff; execution and prompt invariants must still match.
+
 ## 0.2.0
 
 - Add exact token-id comparison between reference and candidate runs.

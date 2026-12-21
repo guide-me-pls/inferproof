@@ -51,6 +51,28 @@ class CommittedBenchmarkTest(unittest.TestCase):
             {"reference": None, "candidate": 8},
         )
 
+    def test_prefix_cache_evidence_stays_correct_across_runs(self) -> None:
+        results = Path(__file__).resolve().parents[1] / "benchmarks" / "results"
+        reference = load_run_document(
+            results / "2026-12-21-mlx-prefix-cache-baseline-1.json"
+        )
+
+        for run in range(1, 5):
+            candidate = load_run_document(
+                results
+                / f"2026-12-21-mlx-prefix-cache-candidate-{run}.json"
+            )
+            report = compare_run_documents(reference, candidate)
+            self.assertTrue(report["accepted"], msg=f"candidate run {run}")
+            self.assertEqual(report["correctness"]["exact_matches"], 3)
+            self.assertEqual(
+                [
+                    request["metadata"]["prefix_cache_hit_tokens"]
+                    for request in candidate["requests"]
+                ],
+                [0, 102, 103],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -137,6 +137,15 @@ match between repeatability runs. During an optimization comparison these are
 reported as explicit `optimization_diff` entries, while concurrency, warmup,
 clock, model identity, and prompt behavior remain mandatory invariants.
 
+`--prefix-cache` enables MLX's LRU prompt cache for repeated prefixes.
+`--prefix-cache-size` controls the number of retained entries. Cache-hit token
+counts are recorded per request, and the cache setting is reported as an
+optimization variable.
+`--prefix-cache-recompute-tokens` trims cached suffix tokens and recomputes them
+to test whether exact output can be recovered without discarding the full
+prefix benefit. It defaults to `32` because zero-token recomputation changed
+greedy outputs on the project's Apple Silicon workload.
+
 ## Compare an optimization
 
 Every performance comparison must first pass correctness:
@@ -175,6 +184,9 @@ The first real Apple Silicon baseline and its raw result files are recorded in
 [`benchmarks/2026-12-21-mlx-qwen3-0.6b-4bit.md`](benchmarks/2026-12-21-mlx-qwen3-0.6b-4bit.md).
 The first rejected optimization, 8-bit KV-cache quantization, is recorded in
 [`benchmarks/2026-12-21-mlx-kv8-negative.md`](benchmarks/2026-12-21-mlx-kv8-negative.md).
+The first accepted optimization, guarded MLX prefix caching, is recorded in
+[`benchmarks/2026-12-21-mlx-prefix-cache.md`](benchmarks/2026-12-21-mlx-prefix-cache.md)
+and summarized in [`docs/optimization-results.md`](docs/optimization-results.md).
 
 ## Known limits
 

@@ -298,6 +298,9 @@ def _optimization_config(document: dict[str, Any]) -> dict[str, Any]:
         "quantized_kv_start",
         "max_kv_size",
         "model_path",
+        "prefix_cache",
+        "prefix_cache_size",
+        "prefix_cache_recompute_tokens",
     )
     return {
         key: backend_config[key]

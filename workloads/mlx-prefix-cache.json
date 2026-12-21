@@ -1,0 +1,23 @@
+{
+  "schema_version": "0.1",
+  "name": "mlx-prefix-cache",
+  "model": "mlx-community/Qwen3-0.6B-4bit",
+  "seed": 42,
+  "requests": [
+    {
+      "id": "shared-prefix-question-1",
+      "prompt": "A production language-model service receives requests with different questions but a large shared system document. The runtime tokenizes each request, performs prefill over every prompt token, and stores keys and values in a KV cache for decoding. When many requests begin with the same document, recomputing that prefix wastes accelerator work and increases time to first token. A prefix cache can retain the KV state for an already processed prefix and resume prefill only from the first token that differs. This optimization is most useful when prefixes are long, repeated frequently, and numerically identical. It is not useful when every request has a unique prefix or when cache reuse changes the model output. Explain the main condition under which this optimization is likely to reduce TTFT.",
+      "max_new_tokens": 16
+    },
+    {
+      "id": "shared-prefix-question-2",
+      "prompt": "A production language-model service receives requests with different questions but a large shared system document. The runtime tokenizes each request, performs prefill over every prompt token, and stores keys and values in a KV cache for decoding. When many requests begin with the same document, recomputing that prefix wastes accelerator work and increases time to first token. A prefix cache can retain the KV state for an already processed prefix and resume prefill only from the first token that differs. This optimization is most useful when prefixes are long, repeated frequently, and numerically identical. It is not useful when every request has a unique prefix or when cache reuse changes the model output. State one workload property that makes prefix caching ineffective.",
+      "max_new_tokens": 16
+    },
+    {
+      "id": "shared-prefix-question-3",
+      "prompt": "A production language-model service receives requests with different questions but a large shared system document. The runtime tokenizes each request, performs prefill over every prompt token, and stores keys and values in a KV cache for decoding. When many requests begin with the same document, recomputing that prefix wastes accelerator work and increases time to first token. A prefix cache can retain the KV state for an already processed prefix and resume prefill only from the first token that differs. This optimization is most useful when prefixes are long, repeated frequently, and numerically identical. It is not useful when every request has a unique prefix or when cache reuse changes the model output. Explain why correctness must be checked when prefix caching is enabled.",
+      "max_new_tokens": 16
+    }
+  ]
+}
