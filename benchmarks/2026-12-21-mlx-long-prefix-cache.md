@@ -34,6 +34,15 @@ Median comparison:
 The third request diverged at output token 13. Increasing suffix recomputation
 to 64, 128, or 256 tokens still produced `2/3` exact matches.
 
+## Task-quality check
+
+The deterministic suite `quality/long-prefix-quality.json` checks required
+answer concepts, answer length, and absence of error text. Both the uncached
+baseline and the prefix-cache candidate pass `3/3` cases.
+
+This supports the interpretation that the divergence changed the final wording
+rather than the core answer. It does not change the exact-output decision.
+
 ## Decision
 
 Do not enable this long-prefix configuration under the exact-output policy. The

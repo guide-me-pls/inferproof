@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.10
+
+- Add deterministic task-quality suites and an `inferproof quality` command.
+- Support required, any-of, forbidden, length, and regex checks over decoded
+  output text.
+- Keep task-quality evaluation independent from exact token-id acceptance.
+
 ## 0.3.9
 
 - Record decoded output text alongside token ids for MLX and vLLM results.

@@ -20,6 +20,11 @@ from inferproof.comparison import (
     compare_result_files,
     write_comparison,
 )
+from inferproof.quality import (
+    QualityError,
+    evaluate_quality_files,
+    write_quality_report,
+)
 from inferproof.runner import run_workload, write_result
 from inferproof.workload import WorkloadError, load_workload
 
@@ -148,6 +153,14 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     aggregate_parser.add_argument("--results", nargs="+", required=True, type=Path)
     aggregate_parser.add_argument("--out", required=True, type=Path)
+
+    quality_parser = subparsers.add_parser(
+        "quality",
+        help="evaluate deterministic task-quality rules against a result",
+    )
+    quality_parser.add_argument("--result", required=True, type=Path)
+    quality_parser.add_argument("--suite", required=True, type=Path)
+    quality_parser.add_argument("--out", required=True, type=Path)
     return parser
 
 
@@ -232,6 +245,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         print(f"report: {destination}")
         return 0
+
+    if args.command == "quality":
+        try:
+            report = evaluate_quality_files(args.result, args.suite)
+        except QualityError as exc:
+            parser.error(str(exc))
+        destination = write_quality_report(report, args.out)
+        status = "PASS" if report["passed"] else "FAIL"
+        print(
+            f"quality: {status} "
+            f"({report['passed_count']}/{report['case_count']} cases)"
+        )
+        print(f"report: {destination}")
+        return 0 if report["passed"] else 2
 
     try:
         workload = load_workload(args.workload)

@@ -1,0 +1,48 @@
+{
+  "schema_version": "0.1",
+  "name": "long-prefix-answer-quality",
+  "case_sensitive": false,
+  "requests": [
+    {
+      "request_id": "long-prefix-question-1",
+      "must_contain_all": [
+        "most significant"
+      ],
+      "must_contain_any": [
+        "prefix"
+      ],
+      "must_not_contain": [
+        "error"
+      ],
+      "min_chars": 20
+    },
+    {
+      "request_id": "long-prefix-question-2",
+      "must_contain_all": [
+        "total generated tokens",
+        "wall-clock"
+      ],
+      "must_contain_any": [
+        "aggregate"
+      ],
+      "must_not_contain": [
+        "error"
+      ],
+      "min_chars": 20
+    },
+    {
+      "request_id": "long-prefix-question-3",
+      "must_contain_all": [
+        "optimization claim credible"
+      ],
+      "must_contain_any": [
+        "fields",
+        "required"
+      ],
+      "must_not_contain": [
+        "error"
+      ],
+      "min_chars": 20
+    }
+  ]
+}

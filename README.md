@@ -202,6 +202,19 @@ Backends also retain decoded output text alongside token ids so future
 task-quality evaluators can inspect the actual completion rather than only its
 token sequence.
 
+Deterministic task-quality rules can be applied with a separate suite:
+
+```bash
+PYTHONPATH=src python3 -m inferproof quality \
+  --result results/candidate.json \
+  --suite quality/long-prefix-quality.json \
+  --out results/quality.json
+```
+
+Supported rules are required text, any-of text, forbidden text, length bounds,
+and regular expressions. The quality report is independent of exact token
+equality and exits with status `2` when any case fails.
+
 For noisy microbenchmarks, aggregate multiple runs:
 
 ```bash
@@ -228,6 +241,9 @@ Its unique-prefix negative control is recorded in
 A long-context experiment showing a large TTFT reduction but an exact-output
 failure is recorded in
 [`benchmarks/2026-12-21-mlx-long-prefix-cache.md`](benchmarks/2026-12-21-mlx-long-prefix-cache.md).
+Its baseline and candidate both pass the deterministic
+[`quality/long-prefix-quality.json`](quality/long-prefix-quality.json) rubric,
+but the candidate remains rejected by the exact gate.
 
 ## Known limits
 

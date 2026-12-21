@@ -8,6 +8,7 @@ from inferproof.comparison import (
     compare_run_documents,
     load_run_document,
 )
+from inferproof.quality import evaluate_quality_files
 
 
 class CommittedBenchmarkTest(unittest.TestCase):
@@ -145,6 +146,20 @@ class CommittedBenchmarkTest(unittest.TestCase):
             ],
             [0, 457, 457],
         )
+
+    def test_long_prefix_quality_reports_pass_both_sides(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        results = root / "benchmarks" / "results"
+        suite = root / "quality" / "long-prefix-quality.json"
+
+        for side in ("baseline", "candidate"):
+            report = evaluate_quality_files(
+                results
+                / f"2026-12-21-mlx-long-prefix-cache-quality-{side}.json",
+                suite,
+            )
+            self.assertTrue(report["passed"], msg=side)
+            self.assertEqual(report["passed_count"], 3)
 
 
 if __name__ == "__main__":
