@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -17,7 +18,8 @@ class QualityError(ValueError):
 def load_quality_suite(path: str | Path) -> dict[str, Any]:
     source = Path(path)
     try:
-        suite = json.loads(source.read_text(encoding="utf-8"))
+        raw = source.read_text(encoding="utf-8")
+        suite = json.loads(raw)
     except OSError as exc:
         raise QualityError(f"cannot read quality suite {source}: {exc}") from exc
     except json.JSONDecodeError as exc:
@@ -30,6 +32,7 @@ def load_quality_suite(path: str | Path) -> dict[str, Any]:
         )
     if not isinstance(suite.get("requests"), list) or not suite["requests"]:
         raise QualityError("quality suite requests must be a non-empty array")
+    suite["_suite_digest"] = hashlib.sha256(raw.encode("utf-8")).hexdigest()
     return suite
 
 
@@ -84,6 +87,7 @@ def evaluate_quality(
         "schema_version": QUALITY_SCHEMA_VERSION,
         "kind": "quality",
         "suite": suite.get("name"),
+        "suite_digest": suite.get("_suite_digest"),
         "run_id": result.get("run_id"),
         "passed": passed_count == len(case_results),
         "case_count": len(case_results),

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -93,7 +94,10 @@ def _build_parser() -> argparse.ArgumentParser:
         "--model",
         help="vLLM model name; defaults to the workload model",
     )
-    run_parser.add_argument("--api-key", help="vLLM bearer token")
+    run_parser.add_argument(
+        "--api-key",
+        help="vLLM bearer token; prefer the INFERPROOF_API_KEY environment variable",
+    )
     run_parser.add_argument("--timeout-s", type=float, default=600.0)
     run_parser.add_argument(
         "--concurrency",
@@ -170,7 +174,10 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     probe_parser.add_argument("--base-url", default="http://127.0.0.1:8000")
     probe_parser.add_argument("--model", required=True)
-    probe_parser.add_argument("--api-key")
+    probe_parser.add_argument(
+        "--api-key",
+        help="vLLM bearer token; prefer the INFERPROOF_API_KEY environment variable",
+    )
     probe_parser.add_argument("--timeout-s", type=float, default=30.0)
     probe_parser.add_argument("--out", required=True, type=Path)
     return parser
@@ -197,7 +204,7 @@ def _build_backend(name: str, workload_model: str, args: argparse.Namespace) -> 
     if name == "vllm":
         return VLLMBackend(
             base_url=args.base_url,
-            api_key=args.api_key,
+            api_key=_resolve_api_key(args.api_key),
             timeout_s=args.timeout_s,
             model=args.model or workload_model,
             ignore_eos=not args.respect_eos,
@@ -205,6 +212,10 @@ def _build_backend(name: str, workload_model: str, args: argparse.Namespace) -> 
             enable_thinking=args.enable_thinking,
         )
     raise ValueError(f"unknown backend: {name}")
+
+
+def _resolve_api_key(explicit: str | None) -> str | None:
+    return explicit or os.environ.get("INFERPROOF_API_KEY")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -283,7 +294,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             backend = VLLMBackend(
                 base_url=args.base_url,
-                api_key=args.api_key,
+                api_key=_resolve_api_key(args.api_key),
                 timeout_s=args.timeout_s,
                 model=args.model,
             )

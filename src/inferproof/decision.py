@@ -51,6 +51,7 @@ def decide_run_documents(
         )
         quality = {
             "suite": quality_suite.get("name"),
+            "suite_digest": quality_suite.get("_suite_digest"),
             "compatible": quality_compatible,
             "reference": reference_quality,
             "candidate": candidate_quality,

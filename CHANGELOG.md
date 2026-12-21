@@ -5,6 +5,8 @@
 - Add contributor setup, experiment requirements, and backend contracts.
 - Add a step-by-step NVIDIA vLLM live-validation runbook.
 - Add bug, benchmark-proposal, and pull-request templates.
+- Record a SHA-256 digest for every quality suite.
+- Support `INFERPROOF_API_KEY` to avoid exposing bearer tokens in process arguments.
 
 ## 0.3.14
 

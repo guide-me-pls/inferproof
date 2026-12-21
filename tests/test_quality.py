@@ -1,8 +1,15 @@
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
-from inferproof.quality import QualityError, evaluate_quality
+from inferproof.quality import (
+    QualityError,
+    evaluate_quality,
+    load_quality_suite,
+)
 
 
 def _result(text: str) -> dict:
@@ -72,6 +79,19 @@ class QualityEvaluationTest(unittest.TestCase):
                     "requests": [{"request_id": "other", "min_chars": 1}],
                 },
             )
+
+    def test_loads_stable_suite_digest(self) -> None:
+        suite = _suite(min_chars=1)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "suite.json"
+            path.write_text(json.dumps(suite), encoding="utf-8")
+            loaded = load_quality_suite(path)
+
+        self.assertEqual(len(loaded["_suite_digest"]), 64)
+        self.assertEqual(
+            evaluate_quality(_result("text"), loaded)["suite_digest"],
+            loaded["_suite_digest"],
+        )
 
 
 if __name__ == "__main__":

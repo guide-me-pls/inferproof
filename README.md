@@ -156,6 +156,8 @@ PYTHONPATH=src python3 -m inferproof probe-vllm \
 
 The probe checks `/v1/models`, model presence, chat streaming, and
 `return_token_ids`.
+For authenticated servers, set `INFERPROOF_API_KEY` instead of passing the token
+on the command line.
 
 Both real backends apply the model chat template by default and disable model
 thinking for reproducible benchmark outputs. Use `--raw-prompt` for raw
@@ -231,6 +233,7 @@ PYTHONPATH=src python3 -m inferproof quality \
 Supported rules are required text, any-of text, forbidden text, length bounds,
 and regular expressions. The quality report is independent of exact token
 equality and exits with status `2` when any case fails.
+Quality reports record a SHA-256 digest of the suite file.
 
 For noisy microbenchmarks, aggregate multiple runs:
 
