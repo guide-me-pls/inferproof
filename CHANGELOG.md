@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add contributor setup, experiment requirements, and backend contracts.
+- Add a step-by-step NVIDIA vLLM live-validation runbook.
+
 ## 0.3.14
 
 - Add Ruff linting, fix import/style issues, and run lint in CI.

@@ -258,6 +258,11 @@ Its unique-prefix negative control is recorded in
 A long-context experiment showing a large TTFT reduction but an exact-output
 failure is recorded in
 [`benchmarks/2026-12-21-mlx-long-prefix-cache.md`](benchmarks/2026-12-21-mlx-long-prefix-cache.md).
+
+For a GPU host, follow
+[`docs/vllm-live-validation.md`](docs/vllm-live-validation.md) to probe the
+endpoint, collect repeated runs, and publish comparable evidence. Contribution
+rules are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 Its baseline and candidate both pass the deterministic
 [`quality/long-prefix-quality.json`](quality/long-prefix-quality.json) rubric,
 but the candidate remains rejected by the exact gate.
