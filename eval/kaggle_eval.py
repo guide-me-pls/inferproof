@@ -274,6 +274,8 @@ def run_vllm(
     enable_prefix_caching: bool,
     gpu_memory_utilization: float,
     tensor_parallel_size: int,
+    skip_mm_profiling: bool,
+    mm_encoder_attn_backend: str | None,
 ) -> dict[str, Any]:
     from transformers import AutoTokenizer
     from vllm import EngineArgs, LLMEngine, SamplingParams
@@ -293,6 +295,8 @@ def run_vllm(
             enforce_eager=enforce_eager,
             enable_prefix_caching=enable_prefix_caching,
             tensor_parallel_size=tensor_parallel_size,
+            skip_mm_profiling=skip_mm_profiling,
+            mm_encoder_attn_backend=mm_encoder_attn_backend,
         )
     )
     load_s = time.perf_counter() - load_started
@@ -391,6 +395,8 @@ def run_vllm(
             "enable_prefix_caching": enable_prefix_caching,
             "gpu_memory_utilization": gpu_memory_utilization,
             "tensor_parallel_size": tensor_parallel_size,
+            "skip_mm_profiling": skip_mm_profiling,
+            "mm_encoder_attn_backend": mm_encoder_attn_backend,
         },
         "tasks": results,
     }
@@ -407,6 +413,8 @@ def evaluate(
     enable_prefix_caching: bool,
     gpu_memory_utilization: float,
     tensor_parallel_size: int,
+    skip_mm_profiling: bool,
+    mm_encoder_attn_backend: str | None,
 ) -> dict[str, Any]:
     if engine == "transformers":
         result = run_transformers(
@@ -425,6 +433,8 @@ def evaluate(
             enable_prefix_caching=enable_prefix_caching,
             gpu_memory_utilization=gpu_memory_utilization,
             tensor_parallel_size=tensor_parallel_size,
+            skip_mm_profiling=skip_mm_profiling,
+            mm_encoder_attn_backend=mm_encoder_attn_backend,
         )
     else:
         raise ValueError(f"unknown engine: {engine}")
@@ -480,6 +490,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-new-tokens", type=int)
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.85)
     parser.add_argument("--tensor-parallel-size", type=int, default=1)
+    parser.add_argument("--skip-mm-profiling", action="store_true")
+    parser.add_argument("--mm-encoder-attn-backend")
     parser.add_argument("--enforce-eager", action="store_true")
     parser.add_argument("--enable-prefix-caching", action="store_true")
     parser.add_argument("--list-models", action="store_true")
@@ -541,6 +553,8 @@ def main() -> int:
         enable_prefix_caching=args.enable_prefix_caching,
         gpu_memory_utilization=args.gpu_memory_utilization,
         tensor_parallel_size=args.tensor_parallel_size,
+        skip_mm_profiling=args.skip_mm_profiling,
+        mm_encoder_attn_backend=args.mm_encoder_attn_backend,
     )
     args.out_dir.mkdir(parents=True, exist_ok=True)
     output = args.out_dir / f"{model['id']}-{engine}.json"
