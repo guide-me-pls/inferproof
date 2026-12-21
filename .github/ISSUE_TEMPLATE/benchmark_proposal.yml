@@ -1,0 +1,39 @@
+name: Benchmark or optimization proposal
+description: Propose a measured inference optimization or workload
+labels: ["benchmark"]
+body:
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Hypothesis
+      description: What should improve, for which workload, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: workload
+    attributes:
+      label: Workload and environment
+      description: Model, prompts, output lengths, concurrency, device, backend.
+    validations:
+      required: true
+  - type: textarea
+    id: correctness
+    attributes:
+      label: Correctness plan
+      description: Exact token ids, quality suite, or both.
+    validations:
+      required: true
+  - type: textarea
+    id: metrics
+    attributes:
+      label: Metrics and repetitions
+      description: TTFT, TPOT, throughput, wall time, memory, run count.
+    validations:
+      required: true
+  - type: textarea
+    id: reversal
+    attributes:
+      label: Reversal condition
+      description: When should this optimization be rejected or reverted?
+    validations:
+      required: true

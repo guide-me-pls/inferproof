@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a correctness, measurement, or backend defect
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include API keys, private model paths, or proprietary prompts.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python, device, backend/library versions, model revision.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Exact command
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and evidence
+      description: Paste errors or attach sanitized result JSON.
+    validations:
+      required: true

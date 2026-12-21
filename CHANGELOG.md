@@ -4,6 +4,7 @@
 
 - Add contributor setup, experiment requirements, and backend contracts.
 - Add a step-by-step NVIDIA vLLM live-validation runbook.
+- Add bug, benchmark-proposal, and pull-request templates.
 
 ## 0.3.14
 
