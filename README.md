@@ -11,10 +11,10 @@ MIT licensed.
 It is intentionally not a training framework. Training, fine-tuning, dataset
 pipelines, and model-architecture research are out of scope.
 
-> Status: `v0.2` defines the cross-backend trace format, metrics, workload
-> contract, a deterministic mock backend, an optional MLX backend, and an
-> optional vLLM OpenAI-compatible streaming backend. It also supports exact
-> token-id comparison between reference and candidate runs.
+> Status: `v0.3` includes the cross-backend trace and metrics contract,
+> deterministic mock, MLX and vLLM streaming backends, warmup and concurrency
+> controls, repeated-run aggregation, exact and task-quality decisions, and a
+> vLLM readiness probe.
 
 ## Why
 

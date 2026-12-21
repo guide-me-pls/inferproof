@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.13
+
+- Fix stale README release status.
+- Add a CI package job that builds wheel/sdist, runs `twine check`, installs the
+  wheel in a non-editable environment, and runs the installed CLI.
+
 ## 0.3.12
 
 - Add `inferproof probe-vllm` for endpoint, model, chat streaming, and
