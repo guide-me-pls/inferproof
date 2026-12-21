@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.5
+
+- Add a unique-prefix negative control for MLX prefix caching.
+- Commit two baseline and two candidate runs plus aggregate evidence showing
+  zero cache hits, unchanged TTFT, and exact token-id matches.
+
 ## 0.3.4
 
 - Record Python, OS, architecture, backend library versions, and MLX device

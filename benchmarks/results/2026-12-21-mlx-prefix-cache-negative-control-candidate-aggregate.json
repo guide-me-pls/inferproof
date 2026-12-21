@@ -1,0 +1,163 @@
+{
+  "schema_version": "0.1",
+  "kind": "aggregate",
+  "run_count": 2,
+  "run_ids": [
+    "mlx-unique-prefix-18f32d33aa8a6f08",
+    "mlx-unique-prefix-18f32d345fec0708"
+  ],
+  "workload": {
+    "name": "mlx-unique-prefix",
+    "model": "mlx-community/Qwen3-0.6B-4bit"
+  },
+  "backend": {
+    "name": "mlx",
+    "config": {
+      "model_path": ".models/Qwen3-0.6B-4bit",
+      "model_id": "mlx-community/Qwen3-0.6B-4bit",
+      "temp": 0.0,
+      "max_kv_size": null,
+      "kv_bits": null,
+      "kv_group_size": 64,
+      "quantized_kv_start": 0,
+      "ignore_eos": true,
+      "chat_template": true,
+      "enable_thinking": false,
+      "prefix_cache": true,
+      "prefix_cache_size": 4,
+      "prefix_cache_recompute_tokens": 32,
+      "token_count_source": "stream_generate_yields",
+      "device": {
+        "device_name": "Apple M5 Pro",
+        "max_recommended_working_set_size": 19069665280,
+        "memory_size": 25769803776,
+        "architecture": "applegpu_g17s",
+        "max_buffer_length": 14302248960,
+        "resource_limit": 499000
+      },
+      "libraries": {
+        "mlx": "0.33.0",
+        "mlx-lm": "0.32.2",
+        "transformers": "5.27.1"
+      }
+    }
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm"
+  },
+  "execution": {
+    "concurrency": 1,
+    "warmup_runs": 1,
+    "reset_after_warmup": true,
+    "clock": "RealClock"
+  },
+  "correctness": {
+    "passed": true,
+    "exact_matches": 2
+  },
+  "metrics": {
+    "wall_time_ms": {
+      "n": 2,
+      "median": 180.9776875,
+      "mean": 180.9776875,
+      "min": 175.475667,
+      "max": 186.479708,
+      "values": [
+        186.479708,
+        175.475667
+      ]
+    },
+    "output_tokens_per_second": {
+      "n": 2,
+      "median": 265.4714302324458,
+      "mean": 265.4714302324458,
+      "min": 257.4006604514846,
+      "max": 273.542200013407,
+      "values": [
+        257.4006604514846,
+        273.542200013407
+      ]
+    },
+    "peak_memory_gb_max": {
+      "n": 2,
+      "median": 0.585417516,
+      "mean": 0.585417516,
+      "min": 0.585417516,
+      "max": 0.585417516,
+      "values": [
+        0.585417516,
+        0.585417516
+      ]
+    },
+    "ttft_p50_ms": {
+      "n": 2,
+      "median": 16.311208,
+      "mean": 16.311208,
+      "min": 16.209416,
+      "max": 16.413,
+      "values": [
+        16.209416,
+        16.413
+      ]
+    },
+    "ttft_p95_ms": {
+      "n": 2,
+      "median": 16.915958500000002,
+      "mean": 16.915958500000002,
+      "min": 16.58275,
+      "max": 17.249167,
+      "values": [
+        17.249167,
+        16.58275
+      ]
+    },
+    "tpot_p50_ms": {
+      "n": 2,
+      "median": 2.9402236,
+      "mean": 2.9402236,
+      "min": 2.8126694,
+      "max": 3.0677778,
+      "values": [
+        3.0677778,
+        2.8126694
+      ]
+    },
+    "tpot_p95_ms": {
+      "n": 2,
+      "median": 2.977940266666667,
+      "mean": 2.977940266666667,
+      "min": 2.8697333333333335,
+      "max": 3.0861472,
+      "values": [
+        3.0861472,
+        2.8697333333333335
+      ]
+    },
+    "end_to_end_p50_ms": {
+      "n": 2,
+      "median": 60.293625,
+      "mean": 60.293625,
+      "min": 58.534167,
+      "max": 62.053083,
+      "values": [
+        62.053083,
+        58.534167
+      ]
+    },
+    "end_to_end_p95_ms": {
+      "n": 2,
+      "median": 61.5001875,
+      "mean": 61.5001875,
+      "min": 59.459,
+      "max": 63.541375,
+      "values": [
+        63.541375,
+        59.459
+      ]
+    }
+  },
+  "output_tokens": 48
+}

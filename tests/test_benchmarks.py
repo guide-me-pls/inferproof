@@ -108,6 +108,21 @@ class CommittedBenchmarkTest(unittest.TestCase):
             "0.32.2",
         )
 
+    def test_prefix_cache_unique_prefix_control_has_no_hits(self) -> None:
+        results = Path(__file__).resolve().parents[1] / "benchmarks" / "results"
+        for run in range(1, 3):
+            document = load_run_document(
+                results
+                / f"2026-12-21-mlx-prefix-cache-negative-control-candidate-{run}.json"
+            )
+            self.assertEqual(
+                [
+                    request["metadata"]["prefix_cache_hit_tokens"]
+                    for request in document["requests"]
+                ],
+                [0, 0, 0],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

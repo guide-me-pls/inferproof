@@ -206,6 +206,8 @@ The first rejected optimization, 8-bit KV-cache quantization, is recorded in
 The first accepted optimization, guarded MLX prefix caching, is recorded in
 [`benchmarks/2026-12-21-mlx-prefix-cache.md`](benchmarks/2026-12-21-mlx-prefix-cache.md)
 and summarized in [`docs/optimization-results.md`](docs/optimization-results.md).
+Its unique-prefix negative control is recorded in
+[`benchmarks/2026-12-21-mlx-prefix-cache-negative-control.md`](benchmarks/2026-12-21-mlx-prefix-cache-negative-control.md).
 
 ## Known limits
 

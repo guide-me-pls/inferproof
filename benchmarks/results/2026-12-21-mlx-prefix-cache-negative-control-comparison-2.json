@@ -1,0 +1,155 @@
+{
+  "schema_version": "0.1",
+  "reference_run_id": "mlx-unique-prefix-18f32d334f064990",
+  "candidate_run_id": "mlx-unique-prefix-18f32d345fec0708",
+  "workload": {
+    "name": "mlx-unique-prefix",
+    "model": "mlx-community/Qwen3-0.6B-4bit",
+    "same": true
+  },
+  "backends": {
+    "reference": "mlx",
+    "candidate": "mlx"
+  },
+  "environment": {
+    "reference": {
+      "python": "3.12.10",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "processor": "arm"
+    },
+    "candidate": {
+      "python": "3.12.10",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "processor": "arm"
+    }
+  },
+  "execution": {
+    "same": true,
+    "identical": false,
+    "optimization_diff": {
+      "prefix_cache": {
+        "reference": false,
+        "candidate": true
+      }
+    },
+    "reference": {
+      "concurrency": 1,
+      "warmup_runs": 1,
+      "reset_after_warmup": true,
+      "clock": "RealClock",
+      "behavior": {
+        "ignore_eos": true,
+        "chat_template": true,
+        "enable_thinking": false,
+        "temp": 0.0,
+        "model_id": "mlx-community/Qwen3-0.6B-4bit"
+      }
+    },
+    "candidate": {
+      "concurrency": 1,
+      "warmup_runs": 1,
+      "reset_after_warmup": true,
+      "clock": "RealClock",
+      "behavior": {
+        "ignore_eos": true,
+        "chat_template": true,
+        "enable_thinking": false,
+        "temp": 0.0,
+        "model_id": "mlx-community/Qwen3-0.6B-4bit"
+      }
+    }
+  },
+  "accepted": true,
+  "correctness": {
+    "passed": true,
+    "request_count": 3,
+    "exact_matches": 3,
+    "mismatches": 0,
+    "unverifiable": 0,
+    "missing_requests": 0,
+    "requests": [
+      {
+        "request_id": "unique-prefix-1",
+        "status": "match",
+        "output_tokens": 16
+      },
+      {
+        "request_id": "unique-prefix-2",
+        "status": "match",
+        "output_tokens": 16
+      },
+      {
+        "request_id": "unique-prefix-3",
+        "status": "match",
+        "output_tokens": 16
+      }
+    ]
+  },
+  "performance": {
+    "wall_time_ms": {
+      "reference": 184.751708,
+      "candidate": 175.475667,
+      "absolute_delta": -9.27604100000002,
+      "percent_delta": -5.020814746676129,
+      "direction": "lower_is_better"
+    },
+    "output_tokens_per_second": {
+      "reference": 259.8081528967516,
+      "candidate": 273.542200013407,
+      "absolute_delta": 13.734047116655404,
+      "percent_delta": 5.2862263803220015,
+      "direction": "higher_is_better"
+    },
+    "ttft_p50_ms": {
+      "reference": 16.423958,
+      "candidate": 16.413,
+      "absolute_delta": -0.010957999999998691,
+      "percent_delta": -0.0667196055908003,
+      "direction": "lower_is_better"
+    },
+    "ttft_p95_ms": {
+      "reference": 17.747333,
+      "candidate": 16.58275,
+      "absolute_delta": -1.1645830000000004,
+      "percent_delta": -6.5620169520682365,
+      "direction": "lower_is_better"
+    },
+    "tpot_p50_ms": {
+      "reference": 2.872238933333333,
+      "candidate": 2.8126694,
+      "absolute_delta": -0.05956953333333326,
+      "percent_delta": -2.0739755541228857,
+      "direction": "lower_is_better"
+    },
+    "tpot_p95_ms": {
+      "reference": 3.2915028,
+      "candidate": 2.8697333333333335,
+      "absolute_delta": -0.4217694666666665,
+      "percent_delta": -12.813887524770342,
+      "direction": "lower_is_better"
+    },
+    "end_to_end_p50_ms": {
+      "reference": 59.507542,
+      "candidate": 58.534167,
+      "absolute_delta": -0.9733750000000043,
+      "percent_delta": -1.6357170323049206,
+      "direction": "lower_is_better"
+    },
+    "end_to_end_p95_ms": {
+      "reference": 67.119875,
+      "candidate": 59.459,
+      "absolute_delta": -7.66087499999999,
+      "percent_delta": -11.413720600641748,
+      "direction": "lower_is_better"
+    },
+    "peak_memory_gb_max": {
+      "reference": 0.584762132,
+      "candidate": 0.585417516,
+      "absolute_delta": 0.0006553839999999811,
+      "percent_delta": 0.11207702485084671,
+      "direction": "lower_is_better"
+    }
+  }
+}

@@ -1,0 +1,306 @@
+{
+  "schema_version": "0.1",
+  "run_id": "mlx-unique-prefix-18f32d334f064990",
+  "workload": {
+    "schema_version": "0.1",
+    "name": "mlx-unique-prefix",
+    "model": "mlx-community/Qwen3-0.6B-4bit",
+    "seed": 42,
+    "requests": [
+      {
+        "id": "unique-prefix-1",
+        "prompt": "Request identifier alpha-7f3c. A batch inference runtime must process unrelated prompts that do not share a token prefix. Each request begins with a unique identifier, then carries its own narrative, syntax, examples, and requested explanation. A reusable KV prefix cannot be applied because the first meaningful tokens already differ. The scheduler still has to perform prefill for every request and allocate a separate decode cache. Measure whether prefix caching can reduce time to first token for this request. Explain why cache reuse is expected or not expected here.",
+        "max_new_tokens": 16,
+        "metadata": {}
+      },
+      {
+        "id": "unique-prefix-2",
+        "prompt": "Request identifier beta-91d2. Consider three completions submitted simultaneously with no common system message. Their vocabulary, sentence structure, instructions, and examples are intentionally different. The runtime stores no reusable prefix after tokenization, and the LRU index cannot return a useful cached suffix. Any measured difference should come from cache lookup overhead or ordinary timing noise rather than saved prefill work. State what the trace should show for cached prompt tokens in this scenario.",
+        "max_new_tokens": 16,
+        "metadata": {}
+      },
+      {
+        "id": "unique-prefix-3",
+        "prompt": "Request identifier gamma-4a8e. This prompt discusses a serving queue with heterogeneous requests whose first tokens are all distinct. Prefix caching may still store completed caches, but future prompts are not expected to match their prefixes. The experiment should treat this as a negative control and verify exact output while checking that prompt-cache hits remain at zero. Describe the expected TTFT relationship between cached and uncached execution.",
+        "max_new_tokens": 16,
+        "metadata": {}
+      }
+    ]
+  },
+  "backend": {
+    "name": "mlx",
+    "config": {
+      "model_path": ".models/Qwen3-0.6B-4bit",
+      "model_id": "mlx-community/Qwen3-0.6B-4bit",
+      "temp": 0.0,
+      "max_kv_size": null,
+      "kv_bits": null,
+      "kv_group_size": 64,
+      "quantized_kv_start": 0,
+      "ignore_eos": true,
+      "chat_template": true,
+      "enable_thinking": false,
+      "prefix_cache": false,
+      "prefix_cache_size": 4,
+      "prefix_cache_recompute_tokens": 32,
+      "token_count_source": "stream_generate_yields",
+      "device": {
+        "device_name": "Apple M5 Pro",
+        "max_recommended_working_set_size": 19069665280,
+        "memory_size": 25769803776,
+        "architecture": "applegpu_g17s",
+        "max_buffer_length": 14302248960,
+        "resource_limit": 499000
+      },
+      "libraries": {
+        "mlx": "0.33.0",
+        "mlx-lm": "0.32.2",
+        "transformers": "5.27.1"
+      }
+    }
+  },
+  "concurrency": 1,
+  "warmup_runs": 1,
+  "reset_after_warmup": true,
+  "clock": "RealClock",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm"
+  },
+  "started_ns": 90521222898250,
+  "finished_ns": 90521407649958,
+  "metrics": {
+    "request_count": 3,
+    "success_count": 3,
+    "error_count": 0,
+    "output_tokens": 48,
+    "wall_time_ms": 184.751708,
+    "output_tokens_per_second": 259.8081528967516,
+    "peak_memory_gb_max": 0.584762132,
+    "latency_ms": {
+      "ttft": {
+        "p50": 16.423958,
+        "p95": 17.747333
+      },
+      "tpot": {
+        "p50": 2.872238933333333,
+        "p95": 3.2915028
+      },
+      "end_to_end": {
+        "p50": 59.507542,
+        "p95": 67.119875
+      }
+    }
+  },
+  "requests": [
+    {
+      "request_id": "unique-prefix-1",
+      "started_ns": 90521222900458,
+      "first_token_ns": 90521240647791,
+      "finished_ns": 90521290020333,
+      "token_timestamps_ns": [
+        90521240647791,
+        90521244177958,
+        90521247518833,
+        90521250670625,
+        90521253686791,
+        90521256687250,
+        90521259919333,
+        90521263282083,
+        90521266759041,
+        90521269905708,
+        90521272921083,
+        90521275865625,
+        90521278972416,
+        90521282450041,
+        90521285682583,
+        90521289167875
+      ],
+      "output_tokens": 16,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          785,
+          15048,
+          498,
+          7481,
+          374,
+          264,
+          2699,
+          8115,
+          323,
+          1231,
+          537,
+          5285,
+          448,
+          5297,
+          12378,
+          304
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prefix_cache": false,
+        "prefix_cache_hit_tokens": 0,
+        "prefix_cache_recompute_tokens": 32,
+        "prompt_tokens": 117,
+        "generation_tps": 329.71788736745685,
+        "peak_memory_gb": 0.584762132
+      },
+      "metrics": {
+        "request_id": "unique-prefix-1",
+        "status": "ok",
+        "output_tokens": 16,
+        "ttft_ms": 17.747333,
+        "tpot_ms": 3.2915028,
+        "end_to_end_ms": 67.119875,
+        "output_tokens_per_second": 238.37946658869674,
+        "peak_memory_gb": 0.584762132
+      }
+    },
+    {
+      "request_id": "unique-prefix-2",
+      "started_ns": 90521290035958,
+      "first_token_ns": 90521306459916,
+      "finished_ns": 90521349543500,
+      "token_timestamps_ns": [
+        90521306459916,
+        90521309744791,
+        90521312435291,
+        90521315430166,
+        90521318017333,
+        90521320630375,
+        90521323611125,
+        90521326477125,
+        90521329325625,
+        90521332041083,
+        90521334757833,
+        90521337350583,
+        90521340256708,
+        90521343058208,
+        90521345698291,
+        90521348648958
+      ],
+      "output_tokens": 16,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          641,
+          419,
+          15048,
+          11,
+          279,
+          11655,
+          369,
+          20579,
+          9934,
+          11211,
+          1035,
+          1473,
+          279,
+          2701,
+          1447,
+          13874
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prefix_cache": false,
+        "prefix_cache_hit_tokens": 0,
+        "prefix_cache_recompute_tokens": 32,
+        "prompt_tokens": 103,
+        "generation_tps": 379.2214247692154,
+        "peak_memory_gb": 0.584762132
+      },
+      "metrics": {
+        "request_id": "unique-prefix-2",
+        "status": "ok",
+        "output_tokens": 16,
+        "ttft_ms": 16.423958,
+        "tpot_ms": 2.872238933333333,
+        "end_to_end_ms": 59.507542,
+        "output_tokens_per_second": 268.8734816168344,
+        "peak_memory_gb": 0.584762132
+      }
+    },
+    {
+      "request_id": "unique-prefix-3",
+      "started_ns": 90521349557791,
+      "first_token_ns": 90521364646875,
+      "finished_ns": 90521407636000,
+      "token_timestamps_ns": [
+        90521364646875,
+        90521367896125,
+        90521370312666,
+        90521373174625,
+        90521376115666,
+        90521378957041,
+        90521381849500,
+        90521384535958,
+        90521386971000,
+        90521389911750,
+        90521392862333,
+        90521395559916,
+        90521398384458,
+        90521401285750,
+        90521404064583,
+        90521406736750
+      ],
+      "output_tokens": 16,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          10061,
+          594,
+          1438,
+          1495,
+          279,
+          3601,
+          32744,
+          3994,
+          5025,
+          304,
+          419,
+          2266,
+          1447,
+          16,
+          13,
+          3070
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prefix_cache": false,
+        "prefix_cache_hit_tokens": 0,
+        "prefix_cache_recompute_tokens": 32,
+        "prompt_tokens": 92,
+        "generation_tps": 380.0753480004985,
+        "peak_memory_gb": 0.584762132
+      },
+      "metrics": {
+        "request_id": "unique-prefix-3",
+        "status": "ok",
+        "output_tokens": 16,
+        "ttft_ms": 15.089084,
+        "tpot_ms": 2.8659416666666666,
+        "end_to_end_ms": 58.078209,
+        "output_tokens_per_second": 275.4905889057288,
+        "peak_memory_gb": 0.584762132
+      }
+    }
+  ]
+}

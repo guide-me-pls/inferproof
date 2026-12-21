@@ -1,0 +1,23 @@
+{
+  "schema_version": "0.1",
+  "name": "mlx-unique-prefix",
+  "model": "mlx-community/Qwen3-0.6B-4bit",
+  "seed": 42,
+  "requests": [
+    {
+      "id": "unique-prefix-1",
+      "prompt": "Request identifier alpha-7f3c. A batch inference runtime must process unrelated prompts that do not share a token prefix. Each request begins with a unique identifier, then carries its own narrative, syntax, examples, and requested explanation. A reusable KV prefix cannot be applied because the first meaningful tokens already differ. The scheduler still has to perform prefill for every request and allocate a separate decode cache. Measure whether prefix caching can reduce time to first token for this request. Explain why cache reuse is expected or not expected here.",
+      "max_new_tokens": 16
+    },
+    {
+      "id": "unique-prefix-2",
+      "prompt": "Request identifier beta-91d2. Consider three completions submitted simultaneously with no common system message. Their vocabulary, sentence structure, instructions, and examples are intentionally different. The runtime stores no reusable prefix after tokenization, and the LRU index cannot return a useful cached suffix. Any measured difference should come from cache lookup overhead or ordinary timing noise rather than saved prefill work. State what the trace should show for cached prompt tokens in this scenario.",
+      "max_new_tokens": 16
+    },
+    {
+      "id": "unique-prefix-3",
+      "prompt": "Request identifier gamma-4a8e. This prompt discusses a serving queue with heterogeneous requests whose first tokens are all distinct. Prefix caching may still store completed caches, but future prompts are not expected to match their prefixes. The experiment should treat this as a negative control and verify exact output while checking that prompt-cache hits remain at zero. Describe the expected TTFT relationship between cached and uncached execution.",
+      "max_new_tokens": 16
+    }
+  ]
+}
