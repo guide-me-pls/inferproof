@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Time vLLM TTFT from `LLMEngine.step()` token events instead of
+  `RequestOutput.metrics`, which is `None` in vLLM 0.35.
+- Add `eval/prefix_eval.py`: a shared-prefix A/B with exact token-id
+  correctness, `num_cached_tokens`, and NVML device-memory sampling.
+- Add `eval/vllm_api_probe.py` to check the vLLM API surface after upgrades.
+
 ## 0.3.17
 
 - Add a Kaggle-oriented model evaluation matrix and runner for T4-class GPUs.

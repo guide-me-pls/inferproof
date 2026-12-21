@@ -59,6 +59,38 @@ Then compare the same tasks with vLLM and prefix caching:
     --out-dir /kaggle/working/results/prefix
 ```
 
+## Prefix-cache experiment
+
+The task matrix above has almost no shared prefix, so it cannot show what a
+prefix cache is for. `prefix_eval.py` builds a long shared system document and
+asks different questions about it, then runs the same six requests twice:
+once with `enable_prefix_caching=False`, once with it enabled.
+
+```bash
+!python -m eval.prefix_eval \
+    --model Qwen/Qwen3-4B-Instruct-2507 \
+    --prefix-tokens 1536 \
+    --max-new-tokens 32 \
+    --out-dir /kaggle/working/results/prefix-cache
+```
+
+The run records, per request, TTFT, TPOT, end-to-end latency, output tokens,
+`num_cached_tokens`, and device memory sampled through NVML. Correctness is an
+exact token-id comparison against the no-cache run; a faster run with different
+tokens is rejected as a regression, not reported as a win.
+
+## Checking a vLLM upgrade
+
+vLLM moves its timing hooks between releases. Before trusting a new release,
+run the import-only probe and confirm the APIs the runner uses still exist:
+
+```bash
+!python -m eval.vllm_api_probe
+```
+
+InferProof times TTFT from the first `LLMEngine.step()` that returns a token,
+not from vendor metrics; `RequestOutput.metrics` is `None` in vLLM 0.35.
+
 ## Output
 
 Each run writes a JSON file containing:

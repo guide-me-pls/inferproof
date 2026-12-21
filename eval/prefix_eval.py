@@ -109,7 +109,6 @@ def _summary(values: list[float | None]) -> dict[str, float | None]:
 
 def run_once(
     engine: Any,
-    tokenizer: Any,
     prompts: list[str],
     *,
     max_new_tokens: int,
@@ -117,43 +116,82 @@ def run_once(
 ) -> dict[str, Any]:
     from vllm import SamplingParams
 
-    warmup = SamplingParams(temperature=0.0, max_tokens=8, ignore_eos=True)
-    engine.generate([warmup_prompt], warmup, use_tqdm=False)
+    def device_memory_gb() -> float | None:
+        try:
+            import pynvml
 
-    sampling = SamplingParams(
-        temperature=0.0,
-        max_tokens=max_new_tokens,
-        ignore_eos=True,
+            pynvml.nvmlInit()
+            handle = pynvml.nvmlDeviceGetHandleByIndex(0)
+            return pynvml.nvmlDeviceGetMemoryInfo(handle).used / 1_000_000_000
+        except Exception:
+            return None
+
+    def generate(request_id: str, prompt: str, sampling: Any) -> dict[str, Any]:
+        peak = device_memory_gb()
+        started = time.perf_counter()
+        engine.add_request(request_id, prompt, sampling)
+        first: float | None = None
+        finished: float | None = None
+        token_ids: list[int] = []
+        text = ""
+        cached: int | None = None
+        prompt_tokens = 0
+        while engine.has_unfinished_requests():
+            outputs = engine.step()
+            now = time.perf_counter()
+            sample = device_memory_gb()
+            if sample is not None:
+                peak = max(peak or 0.0, sample)
+            for output in outputs:
+                if output.request_id != request_id:
+                    continue
+                prompt_tokens = len(output.prompt_token_ids or [])
+                cached = getattr(output, "num_cached_tokens", cached)
+                if not output.outputs or not output.outputs[0].token_ids:
+                    continue
+                if first is None:
+                    first = now - started
+                if output.finished:
+                    finished = now - started
+                    token_ids = list(output.outputs[0].token_ids)
+                    text = output.outputs[0].text
+        if finished is None:
+            finished = time.perf_counter() - started
+        return {
+            "ttft_s": first,
+            "total_s": finished,
+            "token_ids": token_ids,
+            "text": text,
+            "prompt_tokens": prompt_tokens,
+            "cached_tokens": cached,
+            "peak_memory_gb": peak,
+        }
+
+    generate(
+        "warmup",
+        warmup_prompt,
+        SamplingParams(temperature=0.0, max_tokens=8, ignore_eos=True),
     )
+
     requests: list[dict[str, Any]] = []
     for index, prompt in enumerate(prompts):
-        started = time.perf_counter()
-        output = engine.generate([prompt], sampling, use_tqdm=False)[0]
-        finished = time.perf_counter()
-        generated = output.outputs[0]
-        metrics = getattr(output, "metrics", None)
-        arrival = getattr(metrics, "arrival_time", None)
-        first_token = getattr(metrics, "first_token_time", None)
-        metric_finished = getattr(metrics, "finished_time", None)
-        ttft = (
-            max(0.0, first_token - arrival)
-            if isinstance(arrival, (int, float)) and isinstance(first_token, (int, float))
-            else None
+        sampling = SamplingParams(
+            temperature=0.0,
+            max_tokens=max_new_tokens,
+            ignore_eos=True,
         )
-        total = (
-            max(0.0, metric_finished - arrival)
-            if isinstance(arrival, (int, float)) and isinstance(metric_finished, (int, float))
-            else finished - started
-        )
-        token_ids = list(generated.token_ids)
+        output = generate(f"request-{index}", prompt, sampling)
+        ttft = output["ttft_s"]
+        total = output["total_s"]
+        token_ids = output["token_ids"]
         requests.append(
             {
                 "index": index,
-                "prompt_tokens": len(output.prompt_token_ids or []),
-                "num_cached_tokens": getattr(output, "num_cached_tokens", None),
+                "prompt_tokens": output["prompt_tokens"],
+                "num_cached_tokens": output["cached_tokens"],
                 "output_tokens": len(token_ids),
                 "token_ids": token_ids,
-                "text": generated.text,
+                "text": output["text"],
                 "ttft_s": ttft,
                 "total_s": total,
                 "tpot_s": (
@@ -164,6 +202,7 @@ def run_once(
                 "output_tokens_per_second": (
                     len(token_ids) / total if total > 0 else None
                 ),
+                "peak_memory_gb": output["peak_memory_gb"],
             }
         )
     ttfts = [item["ttft_s"] for item in requests]
@@ -244,7 +283,7 @@ def main() -> int:
 
     import torch
     from transformers import AutoTokenizer
-    from vllm import LLM
+    from vllm import EngineArgs, LLMEngine
 
     tokenizer = AutoTokenizer.from_pretrained(
         args.model,
@@ -269,27 +308,38 @@ def main() -> int:
         torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()
         load_started = time.perf_counter()
-        engine = LLM(
-            model=args.model,
-            revision=args.revision,
-            dtype="float16",
-            max_model_len=args.max_model_len,
-            gpu_memory_utilization=args.gpu_memory_utilization,
-            enforce_eager=args.enforce_eager,
-            enable_prefix_caching=enabled,
-            trust_remote_code=True,
+        engine = LLMEngine.from_engine_args(
+            EngineArgs(
+                model=args.model,
+                revision=args.revision,
+                dtype="float16",
+                max_model_len=args.max_model_len,
+                gpu_memory_utilization=args.gpu_memory_utilization,
+                enforce_eager=args.enforce_eager,
+                enable_prefix_caching=enabled,
+                trust_remote_code=True,
+            )
         )
         load_s = time.perf_counter() - load_started
         result = run_once(
             engine,
-            tokenizer,
             prompts,
             max_new_tokens=args.max_new_tokens,
             warmup_prompt=warmup_prompt,
         )
         result["model_load_s"] = load_s
-        result["peak_memory_gb"] = torch.cuda.max_memory_allocated() / 1_000_000_000
+        result["peak_memory_gb"] = max(
+            (
+                item["peak_memory_gb"]
+                for item in result["requests"]
+                if item["peak_memory_gb"] is not None
+            ),
+            default=None,
+        )
         runs[label] = result
+        shutdown = getattr(engine, "shutdown", None)
+        if callable(shutdown):
+            shutdown()
         del engine
         torch.cuda.empty_cache()
 

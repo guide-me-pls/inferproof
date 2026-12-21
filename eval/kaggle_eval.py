@@ -274,63 +274,109 @@ def run_vllm(
     enable_prefix_caching: bool,
     gpu_memory_utilization: float,
 ) -> dict[str, Any]:
-    import torch
     from transformers import AutoTokenizer
-    from vllm import LLM, SamplingParams
+    from vllm import EngineArgs, LLMEngine, SamplingParams
 
     tokenizer = AutoTokenizer.from_pretrained(
         model["hf_id"],
         trust_remote_code=True,
     )
     load_started = time.perf_counter()
-    engine = LLM(
-        model=model["hf_id"],
-        dtype="float16",
-        max_model_len=max_model_len,
-        trust_remote_code=True,
-        gpu_memory_utilization=gpu_memory_utilization,
-        enforce_eager=enforce_eager,
-        enable_prefix_caching=enable_prefix_caching,
+    engine = LLMEngine.from_engine_args(
+        EngineArgs(
+            model=model["hf_id"],
+            dtype="float16",
+            max_model_len=max_model_len,
+            trust_remote_code=True,
+            gpu_memory_utilization=gpu_memory_utilization,
+            enforce_eager=enforce_eager,
+            enable_prefix_caching=enable_prefix_caching,
+        )
     )
     load_s = time.perf_counter() - load_started
     results: list[dict[str, Any]] = []
 
-    for task in tasks:
-        prompt = _format_prompt(tokenizer, task["prompt"])
-        sampling = SamplingParams(
-            temperature=0.0,
-            max_tokens=max_new_tokens or task.get("max_new_tokens", 64),
-        )
-        torch.cuda.reset_peak_memory_stats()
-        torch.cuda.synchronize()
+    def device_memory_gb() -> float | None:
+        try:
+            import pynvml
+
+            pynvml.nvmlInit()
+            handle = pynvml.nvmlDeviceGetHandleByIndex(0)
+            info = pynvml.nvmlDeviceGetMemoryInfo(handle)
+            return info.used / 1_000_000_000
+        except Exception:
+            return None
+
+    def generate(request_id: str, prompt: str, max_tokens: int) -> dict[str, Any]:
+        sampling = SamplingParams(temperature=0.0, max_tokens=max_tokens)
+        peak_memory = device_memory_gb()
         started = time.perf_counter()
-        output = engine.generate([prompt], sampling, use_tqdm=False)[0]
-        torch.cuda.synchronize()
-        finished = time.perf_counter()
-        generated = output.outputs[0]
-        token_ids = list(generated.token_ids)
-        metrics = getattr(output, "metrics", None)
-        arrival = getattr(metrics, "arrival_time", None)
-        first_token = getattr(metrics, "first_token_time", None)
-        metric_finished = getattr(metrics, "finished_time", None)
-        ttft_s = None
-        total_s = finished - started
-        if isinstance(arrival, (int, float)) and isinstance(first_token, (int, float)):
-            ttft_s = max(0.0, first_token - arrival)
-        if isinstance(arrival, (int, float)) and isinstance(
-            metric_finished, (int, float)
-        ):
-            total_s = max(0.0, metric_finished - arrival)
-        results.append(
-            _task_result(
-                task,
-                generated.text,
-                token_ids,
-                ttft_s=ttft_s,
-                total_s=total_s,
-                peak_memory_gb=torch.cuda.max_memory_allocated() / 1_000_000_000,
-            )
+        engine.add_request(request_id, prompt, sampling)
+        first_token_s: float | None = None
+        finished_s: float | None = None
+        token_ids: list[int] = []
+        text = ""
+        cached_tokens: int | None = None
+        prompt_tokens = 0
+        while engine.has_unfinished_requests():
+            outputs = engine.step()
+            now = time.perf_counter()
+            sample = device_memory_gb()
+            if sample is not None:
+                peak_memory = max(peak_memory or 0.0, sample)
+            for output in outputs:
+                if output.request_id != request_id:
+                    continue
+                prompt_tokens = len(output.prompt_token_ids or [])
+                cached_tokens = getattr(output, "num_cached_tokens", cached_tokens)
+                if not output.outputs or not output.outputs[0].token_ids:
+                    continue
+                if first_token_s is None:
+                    first_token_s = now - started
+                if output.finished:
+                    finished_s = now - started
+                    token_ids = list(output.outputs[0].token_ids)
+                    text = output.outputs[0].text
+        if finished_s is None:
+            finished_s = time.perf_counter() - started
+        return {
+            "ttft_s": first_token_s,
+            "total_s": finished_s,
+            "token_ids": token_ids,
+            "text": text,
+            "prompt_tokens": prompt_tokens,
+            "cached_tokens": cached_tokens,
+            "peak_memory_gb": peak_memory,
+        }
+
+    generate(
+        "warmup",
+        _format_prompt(tokenizer, "Reply with the single word ready."),
+        4,
+    )
+
+    for index, task in enumerate(tasks):
+        prompt = _format_prompt(tokenizer, task["prompt"])
+        output = generate(
+            f"task-{index}",
+            prompt,
+            max_new_tokens or task.get("max_new_tokens", 64),
         )
+        result = _task_result(
+            task,
+            output["text"],
+            output["token_ids"],
+            ttft_s=output["ttft_s"],
+            total_s=output["total_s"],
+            peak_memory_gb=output["peak_memory_gb"],
+        )
+        result["prompt_tokens"] = output["prompt_tokens"]
+        result["cached_tokens"] = output["cached_tokens"]
+        results.append(result)
+
+    shutdown = getattr(engine, "shutdown", None)
+    if callable(shutdown):
+        shutdown()
 
     return {
         "engine": "vllm",
