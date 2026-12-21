@@ -1,14 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.3.16
 
+- Add self-contained HTML evidence reports for comparison and quality decisions.
 - Add contributor setup, experiment requirements, and backend contracts.
 - Add a step-by-step NVIDIA vLLM live-validation runbook.
 - Add bug, benchmark-proposal, and pull-request templates.
-- Record a SHA-256 digest for every quality suite.
-- Support `INFERPROOF_API_KEY` to avoid exposing bearer tokens in process arguments.
 - Verify the vLLM probe sends authorization headers without writing the token
   into its report.
+
+## 0.3.15
+
+- Record a SHA-256 digest for every quality suite.
+- Support `INFERPROOF_API_KEY` to avoid exposing bearer tokens in process arguments.
 
 ## 0.3.14
 

@@ -176,6 +176,26 @@ class CommittedBenchmarkTest(unittest.TestCase):
         self.assertFalse(report["exact_accepted"])
         self.assertTrue(report["quality_compatible"])
 
+    def test_committed_decision_report_matches_quality_suite_digest(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        decision = load_run_document(
+            root
+            / "benchmarks"
+            / "results"
+            / "2026-12-21-mlx-long-prefix-cache-quality-decision.json"
+        )
+        rendered = (
+            root
+            / "benchmarks"
+            / "reports"
+            / "2026-12-21-mlx-long-prefix-cache-quality-decision.html"
+        ).read_text(encoding="utf-8")
+
+        digest = decision["quality"]["suite_digest"]
+        self.assertEqual(len(digest), 64)
+        self.assertIn(digest[:12], rendered)
+        self.assertIn("quality_compatible", rendered)
+
 
 if __name__ == "__main__":
     unittest.main()

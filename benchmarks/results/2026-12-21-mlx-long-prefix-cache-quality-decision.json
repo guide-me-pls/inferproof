@@ -171,11 +171,13 @@
   "quality_compatible": true,
   "quality": {
     "suite": "long-prefix-answer-quality",
+    "suite_digest": "7518c343ae8507d0067c3887a2711aeab957c132a3b8c491d85ba68ad7b6406f",
     "compatible": true,
     "reference": {
       "schema_version": "0.1",
       "kind": "quality",
       "suite": "long-prefix-answer-quality",
+      "suite_digest": "7518c343ae8507d0067c3887a2711aeab957c132a3b8c491d85ba68ad7b6406f",
       "run_id": "mlx-long-prefix-cache-18f32e9f1bdb1fd8",
       "passed": true,
       "case_count": 3,
@@ -206,6 +208,7 @@
       "schema_version": "0.1",
       "kind": "quality",
       "suite": "long-prefix-answer-quality",
+      "suite_digest": "7518c343ae8507d0067c3887a2711aeab957c132a3b8c491d85ba68ad7b6406f",
       "run_id": "mlx-long-prefix-cache-18f32e9fabd2bb00",
       "passed": true,
       "case_count": 3,

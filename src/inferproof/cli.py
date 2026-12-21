@@ -27,6 +27,7 @@ from inferproof.quality import (
     evaluate_quality_files,
     write_quality_report,
 )
+from inferproof.report import load_comparison, write_report
 from inferproof.runner import run_workload, write_result
 from inferproof.workload import WorkloadError, load_workload
 
@@ -180,6 +181,13 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     probe_parser.add_argument("--timeout-s", type=float, default=30.0)
     probe_parser.add_argument("--out", required=True, type=Path)
+
+    report_parser = subparsers.add_parser(
+        "report",
+        help="render a self-contained HTML evidence report",
+    )
+    report_parser.add_argument("--comparison", required=True, type=Path)
+    report_parser.add_argument("--out", required=True, type=Path)
     return parser
 
 
@@ -313,6 +321,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"error: {report['error']}")
         print(f"report: {destination}")
         return 0 if report["passed"] else 2
+
+    if args.command == "report":
+        try:
+            comparison = load_comparison(args.comparison)
+        except (TypeError, ValueError) as exc:
+            parser.error(str(exc))
+        destination = write_report(comparison, args.out)
+        print(f"decision: {comparison['decision']}")
+        print(f"report: {destination}")
+        return 0
 
     try:
         workload = load_workload(args.workload)

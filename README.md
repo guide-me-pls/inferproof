@@ -247,6 +247,18 @@ Aggregation rejects inputs whose workload, execution, optimization
 configuration, or token ids differ. Accepted inputs produce median, mean, min,
 max, and raw values for latency, throughput, wall time, and peak memory.
 
+Render a self-contained HTML report:
+
+```bash
+PYTHONPATH=src python3 -m inferproof report \
+  --comparison results/comparison.json \
+  --out results/report.html
+```
+
+The report requires no server or external assets and includes the decision,
+correctness, token agreement, task quality, performance deltas, and optimization
+configuration changes.
+
 ## Evidence
 
 The first real Apple Silicon baseline and its raw result files are recorded in
@@ -266,6 +278,8 @@ For a GPU host, follow
 [`docs/vllm-live-validation.md`](docs/vllm-live-validation.md) to probe the
 endpoint, collect repeated runs, and publish comparable evidence. Contribution
 rules are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+A real generated report is available at
+[`benchmarks/reports/2026-12-21-mlx-long-prefix-cache-quality-decision.html`](benchmarks/reports/2026-12-21-mlx-long-prefix-cache-quality-decision.html).
 Its baseline and candidate both pass the deterministic
 [`quality/long-prefix-quality.json`](quality/long-prefix-quality.json) rubric,
 but the candidate remains rejected by the exact gate.
