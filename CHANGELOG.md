@@ -1,11 +1,14 @@
 # Changelog
 
+## 0.3.14
+
+- Add Ruff linting, fix import/style issues, and run lint in CI.
+
 ## 0.3.13
 
 - Fix stale README release status.
 - Add a CI package job that builds wheel/sdist, runs `twine check`, installs the
   wheel in a non-editable environment, and runs the installed CLI.
-- Add Ruff linting, fix import/style issues, and run lint in CI.
 
 ## 0.3.12
 
