@@ -1,0 +1,184 @@
+from __future__ import annotations
+
+import json
+from typing import Any, Iterable
+
+from inferproof.clock import Clock
+from inferproof.events import RequestTrace
+from inferproof.workload import RequestSpec
+
+
+class BackendError(RuntimeError):
+    pass
+
+
+def _iter_sse_data(lines: Iterable[str]) -> Iterable[str]:
+    for line in lines:
+        if not line.startswith("data:"):
+            continue
+        payload = line.removeprefix("data:").strip()
+        if not payload:
+            continue
+        yield payload
+
+
+class VLLMBackend:
+    """vLLM OpenAI-compatible streaming backend.
+
+    The backend requires vLLM's ``return_token_ids`` extension. Counting SSE
+    chunks as tokens is forbidden because a server may coalesce several tokens
+    into one network chunk.
+    """
+
+    name = "vllm"
+    max_concurrency = 1024
+
+    def __init__(
+        self,
+        base_url: str = "http://127.0.0.1:8000",
+        *,
+        api_key: str | None = None,
+        timeout_s: float = 600.0,
+        model: str | None = None,
+    ) -> None:
+        try:
+            import httpx
+        except ImportError as exc:
+            raise RuntimeError(
+                "vLLM backend requires httpx; install with "
+                "`pip install -e '.[vllm-client]'`"
+            ) from exc
+
+        if not base_url.startswith(("http://", "https://")):
+            raise ValueError("base_url must start with http:// or https://")
+        if timeout_s <= 0:
+            raise ValueError("timeout_s must be positive")
+
+        self._httpx = httpx
+        self._base_url = base_url.rstrip("/")
+        self._api_key = api_key
+        self._timeout_s = timeout_s
+        self._model = model
+
+    @property
+    def config(self) -> dict[str, Any]:
+        return {
+            "base_url": self._base_url,
+            "model_override": self._model,
+            "timeout_s": self._timeout_s,
+            "token_count_source": "return_token_ids",
+        }
+
+    def generate(self, request: RequestSpec, clock: Clock) -> RequestTrace:
+        payload = {
+            "model": self._model or "default",
+            "prompt": request.prompt,
+            "max_tokens": request.max_new_tokens,
+            "temperature": 0,
+            "ignore_eos": True,
+            "stream": True,
+            "return_token_ids": True,
+        }
+        headers = {"Content-Type": "application/json"}
+        if self._api_key:
+            headers["Authorization"] = f"Bearer {self._api_key}"
+
+        started_ns = clock.now_ns()
+        timeout = self._httpx.Timeout(self._timeout_s)
+
+        with self._httpx.Client(timeout=timeout) as client:
+            with client.stream(
+                "POST",
+                f"{self._base_url}/v1/completions",
+                json=payload,
+                headers=headers,
+            ) as response:
+                if response.status_code >= 400:
+                    body = response.read().decode("utf-8", errors="replace")
+                    raise BackendError(
+                        f"vLLM returned HTTP {response.status_code}: {body[:1000]}"
+                    )
+
+                return self._trace_from_sse_lines(
+                    response.iter_lines(),
+                    request=request,
+                    clock=clock,
+                    started_ns=started_ns,
+                )
+
+        raise AssertionError("unreachable")
+
+    def _trace_from_sse_lines(
+        self,
+        lines: Iterable[str],
+        *,
+        request: RequestSpec,
+        clock: Clock,
+        started_ns: int,
+    ) -> RequestTrace:
+        token_timestamps: list[int] = []
+        token_ids: list[int] = []
+        coalesced_chunks = 0
+        saw_done = False
+
+        for data in _iter_sse_data(lines):
+            if data == "[DONE]":
+                saw_done = True
+                break
+            try:
+                chunk = json.loads(data)
+            except json.JSONDecodeError as exc:
+                raise BackendError(f"invalid SSE JSON: {data[:200]}") from exc
+
+            chunk_token_ids = self._extract_token_ids(chunk)
+            if not chunk_token_ids:
+                continue
+            if len(chunk_token_ids) > 1:
+                coalesced_chunks += 1
+            arrived_ns = clock.now_ns()
+            token_ids.extend(chunk_token_ids)
+            token_timestamps.extend([arrived_ns] * len(chunk_token_ids))
+
+        finished_ns = clock.now_ns()
+        if not token_timestamps:
+            raise BackendError(
+                "vLLM returned no token ids; start vLLM with a version that "
+                "supports return_token_ids"
+            )
+
+        metadata = {
+            **request.metadata,
+            "synthetic": False,
+            "token_ids": token_ids,
+            "token_count_source": "return_token_ids",
+            "coalesced_chunks": coalesced_chunks,
+            "saw_done": saw_done,
+        }
+        return RequestTrace(
+            request_id=request.request_id,
+            started_ns=started_ns,
+            token_timestamps_ns=tuple(token_timestamps),
+            finished_ns=finished_ns,
+            metadata=metadata,
+        )
+
+    @staticmethod
+    def _extract_token_ids(chunk: dict[str, Any]) -> list[int]:
+        choices = chunk.get("choices")
+        if not isinstance(choices, list) or not choices:
+            return []
+
+        token_ids: list[int] = []
+        for choice in choices:
+            if not isinstance(choice, dict):
+                continue
+            raw_ids = choice.get("token_ids")
+            if raw_ids is None and isinstance(choice.get("delta"), dict):
+                raw_ids = choice["delta"].get("token_ids")
+            if not isinstance(raw_ids, list):
+                continue
+            for token_id in raw_ids:
+                if isinstance(token_id, int):
+                    token_ids.append(token_id)
+        return token_ids
+

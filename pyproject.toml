@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "inferproof"
+version = "0.1.0"
+description = "A reproducible lab for measuring LLM inference acceleration techniques."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+vllm-client = ["httpx>=0.27"]
+mlx = ["mlx-lm>=0.28"]
+
+[project.scripts]
+inferproof = "inferproof.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/inferproof"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+

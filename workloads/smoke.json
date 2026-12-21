@@ -1,0 +1,24 @@
+{
+  "schema_version": "0.1",
+  "name": "smoke",
+  "model": "Qwen/Qwen3-0.6B",
+  "seed": 42,
+  "requests": [
+    {
+      "id": "short",
+      "prompt": "Explain KV cache in one sentence.",
+      "max_new_tokens": 8
+    },
+    {
+      "id": "medium",
+      "prompt": "Why does continuous batching improve GPU utilization?",
+      "max_new_tokens": 16
+    },
+    {
+      "id": "long",
+      "prompt": "Compare TTFT and TPOT for interactive and batch workloads.",
+      "max_new_tokens": 32
+    }
+  ]
+}
+

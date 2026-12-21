@@ -1,0 +1,114 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+from inferproof.backends.mock import MockBackend
+from inferproof.clock import VirtualClock
+from inferproof.events import RequestTrace
+from inferproof.runner import run_workload, write_result
+from inferproof.workload import RequestSpec, Workload
+
+
+class _BarrierBackend:
+    name = "barrier"
+    max_concurrency = 2
+    config = {"kind": "test"}
+
+    def __init__(self) -> None:
+        self._barrier = threading.Barrier(2)
+
+    def generate(self, request: RequestSpec, clock) -> RequestTrace:
+        started_ns = clock.now_ns()
+        self._barrier.wait(timeout=1)
+        finished_ns = clock.now_ns()
+        return RequestTrace(
+            request_id=request.request_id,
+            started_ns=started_ns,
+            token_timestamps_ns=(finished_ns,),
+            finished_ns=finished_ns,
+        )
+
+
+class RunnerTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.workload = Workload(
+            name="unit",
+            model="Qwen/Qwen3-0.6B",
+            seed=1,
+            requests=(
+                RequestSpec(
+                    request_id="one",
+                    prompt="hello",
+                    max_new_tokens=3,
+                ),
+                RequestSpec(
+                    request_id="two",
+                    prompt="world",
+                    max_new_tokens=5,
+                ),
+            ),
+        )
+
+    def test_runs_all_requests_with_shared_clock(self) -> None:
+        result = run_workload(
+            self.workload,
+            MockBackend(ttft_ms=20, tpot_ms=4),
+            VirtualClock(),
+        )
+
+        self.assertEqual(result.metrics.request_count, 2)
+        self.assertEqual(result.metrics.output_tokens, 8)
+        self.assertAlmostEqual(result.traces[0].started_ns, 0)
+        self.assertAlmostEqual(result.metrics.ttft_p50_ms or 0, 20)
+        self.assertAlmostEqual(result.metrics.tpot_p50_ms or 0, 4)
+
+    def test_result_is_json_serializable(self) -> None:
+        result = run_workload(
+            self.workload,
+            MockBackend(ttft_ms=20, tpot_ms=4),
+            VirtualClock(),
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "nested" / "result.json"
+            write_result(result, path)
+            document = json.loads(path.read_text(encoding="utf-8"))
+
+        self.assertEqual(document["schema_version"], "0.1")
+        self.assertEqual(document["concurrency"], 1)
+        self.assertEqual(document["clock"], "VirtualClock")
+        self.assertEqual(document["metrics"]["request_count"], 2)
+        self.assertEqual(len(document["requests"]), 2)
+        self.assertEqual(document["backend"]["name"], "mock")
+
+    def test_concurrent_requests_are_in_flight_together(self) -> None:
+        result = run_workload(
+            self.workload,
+            _BarrierBackend(),
+            VirtualClock(),
+            concurrency=2,
+        )
+
+        self.assertEqual(result.metrics.success_count, 2)
+        self.assertEqual(
+            [trace.request_id for trace in result.traces],
+            ["one", "two"],
+        )
+
+    def test_rejects_concurrency_above_backend_limit(self) -> None:
+        with self.assertRaisesRegex(ValueError, "at most concurrency=2"):
+            run_workload(
+                self.workload,
+                _BarrierBackend(),
+                VirtualClock(),
+                concurrency=3,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
+

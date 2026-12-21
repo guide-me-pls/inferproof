@@ -1,0 +1,120 @@
+from __future__ import annotations
+
+import json
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from inferproof.backends.base import Backend
+from inferproof.clock import Clock, RealClock
+from inferproof.events import RequestTrace
+from inferproof.metrics import RunMetrics, RequestMetrics, request_metrics, summarize_run
+from inferproof.workload import RequestSpec, Workload
+
+RUN_SCHEMA_VERSION = "0.1"
+
+
+@dataclass(frozen=True)
+class RunResult:
+    run_id: str
+    workload: Workload
+    backend_name: str
+    backend_config: dict[str, Any]
+    concurrency: int
+    clock_name: str
+    started_ns: int
+    finished_ns: int
+    traces: tuple[RequestTrace, ...]
+    metrics: RunMetrics
+
+    @property
+    def request_metrics(self) -> tuple[RequestMetrics, ...]:
+        return tuple(request_metrics(trace) for trace in self.traces)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema_version": RUN_SCHEMA_VERSION,
+            "run_id": self.run_id,
+            "workload": self.workload.to_dict(),
+            "backend": {
+                "name": self.backend_name,
+                "config": self.backend_config,
+            },
+            "concurrency": self.concurrency,
+            "clock": self.clock_name,
+            "started_ns": self.started_ns,
+            "finished_ns": self.finished_ns,
+            "metrics": self.metrics.to_dict(),
+            "requests": [
+                {
+                    **trace.to_dict(),
+                    "metrics": metrics.to_dict(),
+                }
+                for trace, metrics in zip(self.traces, self.request_metrics)
+            ],
+        }
+
+
+def run_workload(
+    workload: Workload,
+    backend: Backend,
+    clock: Clock | None = None,
+    concurrency: int = 1,
+) -> RunResult:
+    if concurrency < 1:
+        raise ValueError("concurrency must be at least 1")
+    backend_limit = getattr(backend, "max_concurrency", concurrency)
+    if concurrency > backend_limit:
+        raise ValueError(
+            f"{backend.name} supports at most concurrency={backend_limit}"
+        )
+
+    active_clock = clock or RealClock()
+    started_ns = active_clock.now_ns()
+
+    def generate_one(request: RequestSpec) -> RequestTrace:
+        try:
+            return backend.generate(request, active_clock)
+        except Exception as exc:
+            now_ns = active_clock.now_ns()
+            return RequestTrace(
+                request_id=request.request_id,
+                started_ns=now_ns,
+                token_timestamps_ns=(),
+                finished_ns=now_ns,
+                error=f"{type(exc).__name__}: {exc}",
+            )
+
+    if concurrency == 1:
+        traces = [generate_one(request) for request in workload.requests]
+    else:
+        with ThreadPoolExecutor(max_workers=concurrency) as executor:
+            traces = list(executor.map(generate_one, workload.requests))
+
+    finished_ns = active_clock.now_ns()
+    run_id = f"{workload.name}-{time.time_ns():x}"
+    return RunResult(
+        run_id=run_id,
+        workload=workload,
+        backend_name=backend.name,
+        backend_config=dict(backend.config),
+        concurrency=concurrency,
+        clock_name=type(active_clock).__name__,
+        started_ns=started_ns,
+        finished_ns=finished_ns,
+        traces=tuple(traces),
+        metrics=summarize_run(traces, started_ns, finished_ns),
+    )
+
+
+def write_result(result: RunResult, path: str | Path) -> Path:
+    destination = Path(path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(
+        json.dumps(result.to_dict(), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return destination
+

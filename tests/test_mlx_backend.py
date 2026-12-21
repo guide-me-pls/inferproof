@@ -1,0 +1,58 @@
+from __future__ import annotations
+
+import sys
+import types
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from inferproof.backends.mlx import MLXBackend
+from inferproof.clock import VirtualClock
+from inferproof.workload import RequestSpec
+
+
+class MLXBackendTest(unittest.TestCase):
+    def test_timestamps_each_streamed_token(self) -> None:
+        calls: list[dict[str, object]] = []
+
+        def stream_generate(model, tokenizer, prompt, **kwargs):
+            calls.append(
+                {
+                    "model": model,
+                    "tokenizer": tokenizer,
+                    "prompt": prompt,
+                    **kwargs,
+                }
+            )
+            return iter(
+                [
+                    SimpleNamespace(token=11),
+                    SimpleNamespace(token=12),
+                    SimpleNamespace(token=13),
+                ]
+            )
+
+        fake_module = types.ModuleType("mlx_lm")
+        fake_module.load = lambda path: (object(), object())
+        fake_module.stream_generate = stream_generate
+
+        with patch.dict(sys.modules, {"mlx_lm": fake_module}):
+            backend = MLXBackend("local-model")
+            trace = backend.generate(
+                RequestSpec(
+                    request_id="one",
+                    prompt="hello",
+                    max_new_tokens=3,
+                ),
+                VirtualClock(),
+            )
+
+        self.assertEqual(trace.output_tokens, 3)
+        self.assertEqual(trace.metadata["token_ids"], [11, 12, 13])
+        self.assertEqual(calls[0]["max_tokens"], 3)
+        self.assertEqual(calls[0]["temp"], 0.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
+

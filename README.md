@@ -1,0 +1,157 @@
+# InferProof
+
+InferProof is an evidence-first lab for learning and validating **LLM inference
+acceleration** techniques across Apple Silicon and NVIDIA backends.
+
+MIT licensed.
+
+It is intentionally not a training framework. Training, fine-tuning, dataset
+pipelines, and model-architecture research are out of scope.
+
+> Status: `v0.1` defines the cross-backend trace format, metrics, workload
+> contract, a deterministic mock backend, an optional MLX backend, and an
+> optional vLLM OpenAI-compatible streaming backend.
+
+## Why
+
+Inference optimizations are easy to benchmark badly:
+
+- TTFT is confused with total request latency.
+- Batched throughput is reported as per-request latency.
+- Output lengths differ between runs because EOS is ignored.
+- A speedup is claimed without checking that generated output stayed correct.
+- Results omit the exact workload, backend, model, and device.
+
+InferProof makes the evidence part of the repository. Every optimization must
+produce the same things:
+
+1. a fixed, versioned workload;
+2. a correctness comparison against a reference;
+3. a before/after performance result;
+4. a machine-readable result file;
+5. a note explaining when the optimization should be reverted.
+
+## Scope
+
+In scope:
+
+- KV cache and attention-memory behavior;
+- continuous and static batching;
+- prefill/decode scheduling;
+- prefix reuse and paged KV allocation;
+- quantization and speculative decoding;
+- cross-backend latency and throughput measurement.
+
+Out of scope:
+
+- pretraining, post-training, or fine-tuning;
+- data curation and training pipelines;
+- model-architecture research;
+- an application gateway or agent runtime.
+
+## v0.1 contract
+
+All backends emit the same `RequestTrace`:
+
+```text
+request_started
+token[0]
+token[1]
+...
+token[n-1]
+request_finished
+```
+
+The core metrics are derived only from these timestamps:
+
+- **TTFT**: first token time minus request start time.
+- **TPOT**: mean interval between generated tokens.
+- **End-to-end latency**: request finish time minus request start time.
+- **Output throughput**: generated tokens divided by wall-clock run time.
+
+The metric layer does not trust backend-reported totals. It derives values from
+the event trace so every backend is measured consistently.
+
+## Quick start
+
+The mock backend validates the harness without a model or accelerator:
+
+```bash
+PYTHONPATH=src python3 -m inferproof run \
+  --workload workloads/smoke.json \
+  --backend mock \
+  --out results/smoke.json
+```
+
+Run the tests:
+
+```bash
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
+
+The quick-start result is synthetic and must never be presented as a real
+inference benchmark.
+
+Run against a local MLX model:
+
+```bash
+pip install -e '.[mlx]'
+PYTHONPATH=src python3 -m inferproof run \
+  --workload workloads/smoke.json \
+  --backend mlx \
+  --model-path /path/to/local/model \
+  --out results/mlx-smoke.json
+```
+
+Run against an OpenAI-compatible vLLM server:
+
+```bash
+pip install -e '.[vllm-client]'
+PYTHONPATH=src python3 -m inferproof run \
+  --workload workloads/smoke.json \
+  --backend vllm \
+  --base-url http://127.0.0.1:8000 \
+  --concurrency 4 \
+  --out results/vllm-smoke.json
+```
+
+The vLLM adapter requires the server to support vLLM's
+`return_token_ids` extension. This is deliberate: one SSE chunk can contain
+multiple tokens, so chunk count is not a valid token count. TTFT is measured
+when the first token-bearing chunk reaches the client. For the cleanest TPOT
+measurement, configure the server to stream every token instead of coalescing
+them.
+
+## Known limits
+
+- TTFT is client-observed and includes scheduler delay, network delay, and
+  server-side stream buffering. It is not an engine-internal prefill timer.
+- When a stream coalesces multiple tokens into one chunk, those tokens share an
+  arrival timestamp. Aggregate decode time remains measurable, but per-token
+  interval percentiles do not.
+- The MLX backend is intentionally limited to one in-flight request until
+  mlx-lm concurrency semantics are validated.
+- v0.1 measures behavior; it does not yet prove output correctness against a
+  reference. Deterministic correctness checks are the next required layer.
+
+## Repository layout
+
+```text
+src/inferproof/       core event, workload, metric, and runner contracts
+src/inferproof/backends/
+tests/                contract and metric tests
+workloads/            versioned request workloads
+docs/                 experiment and measurement rules
+```
+
+## Roadmap
+
+1. Validate the MLX adapter against a local Qwen model.
+2. Validate the vLLM adapter against a live NVIDIA server.
+3. Introduce baseline and KV-cache experiments with correctness checks.
+4. Add batching, prefix-cache, and scheduling experiments.
+5. Generate a static report containing the before/after evidence.
+
+New backends must implement the common trace contract. No backend-specific
+benchmark formulas are allowed in experiments.
+

@@ -1,0 +1,135 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Sequence
+
+from inferproof.backends.base import Backend
+from inferproof.backends.mlx import MLXBackend
+from inferproof.backends.mock import MockBackend
+from inferproof.backends.vllm import VLLMBackend
+from inferproof.clock import RealClock, VirtualClock
+from inferproof.runner import run_workload, write_result
+from inferproof.workload import WorkloadError, load_workload
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="inferproof",
+        description="Reproducible LLM inference acceleration experiments.",
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    validate_parser = subparsers.add_parser("validate", help="validate a workload")
+    validate_parser.add_argument("--workload", required=True, type=Path)
+
+    run_parser = subparsers.add_parser("run", help="run a workload")
+    run_parser.add_argument("--workload", required=True, type=Path)
+    run_parser.add_argument(
+        "--backend",
+        required=True,
+        choices=("mock", "mlx", "vllm"),
+        help="inference backend",
+    )
+    run_parser.add_argument("--out", required=True, type=Path)
+    run_parser.add_argument(
+        "--clock",
+        choices=("virtual", "real"),
+        default="virtual",
+        help="virtual is deterministic and synthetic; real uses wall-clock sleeps",
+    )
+    run_parser.add_argument("--ttft-ms", type=float, default=40.0)
+    run_parser.add_argument("--tpot-ms", type=float, default=8.0)
+    run_parser.add_argument(
+        "--model-path",
+        help="local MLX model path; defaults to workload.model",
+    )
+    run_parser.add_argument(
+        "--max-kv-size",
+        type=int,
+        help="optional mlx-lm rotating KV cache size",
+    )
+    run_parser.add_argument(
+        "--base-url",
+        default="http://127.0.0.1:8000",
+        help="vLLM server base URL",
+    )
+    run_parser.add_argument(
+        "--model",
+        help="vLLM model name; defaults to the workload model",
+    )
+    run_parser.add_argument("--api-key", help="vLLM bearer token")
+    run_parser.add_argument("--timeout-s", type=float, default=600.0)
+    run_parser.add_argument(
+        "--concurrency",
+        type=int,
+        default=1,
+        help="maximum number of in-flight requests",
+    )
+    return parser
+
+
+def _build_backend(name: str, workload_model: str, args: argparse.Namespace) -> Backend:
+    if name == "mock":
+        return MockBackend(ttft_ms=args.ttft_ms, tpot_ms=args.tpot_ms)
+    if name == "mlx":
+        return MLXBackend(
+            model_path=args.model_path or workload_model,
+            max_kv_size=args.max_kv_size,
+        )
+    if name == "vllm":
+        return VLLMBackend(
+            base_url=args.base_url,
+            api_key=args.api_key,
+            timeout_s=args.timeout_s,
+            model=args.model or workload_model,
+        )
+    raise ValueError(f"unknown backend: {name}")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+
+    try:
+        workload = load_workload(args.workload)
+    except WorkloadError as exc:
+        parser.error(str(exc))
+
+    if args.command == "validate":
+        print(
+            f"valid workload: {workload.name} "
+            f"({len(workload.requests)} requests, model={workload.model})"
+        )
+        return 0
+
+    if args.backend == "mock":
+        clock = VirtualClock() if args.clock == "virtual" else RealClock()
+    else:
+        clock = RealClock()
+    try:
+        backend = _build_backend(args.backend, workload.model, args)
+    except (RuntimeError, ValueError) as exc:
+        parser.error(str(exc))
+    try:
+        result = run_workload(
+            workload,
+            backend,
+            clock,
+            concurrency=args.concurrency,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
+    destination = write_result(result, args.out)
+
+    print(json.dumps(result.metrics.to_dict(), indent=2))
+    print(f"result: {destination}")
+    if args.clock == "virtual":
+        print("warning: virtual-clock results are synthetic")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
