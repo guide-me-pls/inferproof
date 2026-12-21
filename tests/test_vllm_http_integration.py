@@ -15,6 +15,17 @@ class _VLLMHandler(BaseHTTPRequestHandler):
     payloads: list[dict] = []
     lock = threading.Lock()
 
+    def do_GET(self) -> None:
+        if self.path != "/v1/models":
+            self.send_error(404)
+            return
+        body = json.dumps({"data": [{"id": "test-model"}]}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_POST(self) -> None:
         content_length = int(self.headers.get("Content-Length", "0"))
         payload = json.loads(self.rfile.read(content_length))
@@ -41,17 +52,18 @@ class _VLLMHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Cache-Control", "no-cache")
         self.end_headers()
-        events = [
-            {"choices": [{"token_ids": [101], "text": "A"}]},
-            {
-                "choices": [
-                    {
-                        "token_ids": [102, 103],
-                        "delta": {"content": "BC"},
-                    }
-                ]
-            },
-        ]
+        events = [{"choices": [{"token_ids": [101], "text": "A"}]}]
+        if payload.get("max_tokens", 0) > 1:
+            events.append(
+                {
+                    "choices": [
+                        {
+                            "token_ids": [102, 103],
+                            "delta": {"content": "BC"},
+                        }
+                    ]
+                }
+            )
         for event in events:
             self.wfile.write(f"data: {json.dumps(event)}\n\n".encode())
             self.wfile.flush()
@@ -123,6 +135,35 @@ class VLLMHTTPIntegrationTest(unittest.TestCase):
             [trace.metadata["text"] for trace in result.traces],
             ["ABC", "ABC"],
         )
+
+    def test_probe_reports_ready_endpoint(self) -> None:
+        base_url = f"http://127.0.0.1:{self.server.server_port}"
+        backend = VLLMBackend(
+            base_url=base_url,
+            model="test-model",
+            timeout_s=5,
+        )
+
+        report = backend.probe()
+
+        self.assertTrue(report["passed"])
+        self.assertEqual(report["models"], ["test-model"])
+        self.assertTrue(report["model_present"])
+        self.assertTrue(report["chat_stream_ok"])
+        self.assertTrue(report["token_ids_ok"])
+
+    def test_probe_reports_missing_model(self) -> None:
+        base_url = f"http://127.0.0.1:{self.server.server_port}"
+        backend = VLLMBackend(
+            base_url=base_url,
+            model="other-model",
+            timeout_s=5,
+        )
+
+        report = backend.probe()
+
+        self.assertFalse(report["passed"])
+        self.assertFalse(report["model_present"])
 
 
 if __name__ == "__main__":

@@ -145,6 +145,18 @@ OpenAI-compatible SSE server. It exercises the chat payload, concurrent
 requests, `return_token_ids`, chunk coalescing, and trace construction. The test
 skips automatically when the sandbox forbids local socket binding.
 
+Before benchmarking a new server, run the readiness probe:
+
+```bash
+PYTHONPATH=src python3 -m inferproof probe-vllm \
+  --base-url http://127.0.0.1:8000 \
+  --model Qwen/Qwen3-0.6B \
+  --out results/vllm-probe.json
+```
+
+The probe checks `/v1/models`, model presence, chat streaming, and
+`return_token_ids`.
+
 Both real backends apply the model chat template by default and disable model
 thinking for reproducible benchmark outputs. Use `--raw-prompt` for raw
 completion input or `--enable-thinking` to preserve thinking behavior.

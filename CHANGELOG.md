@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.12
+
+- Add `inferproof probe-vllm` for endpoint, model, chat streaming, and
+  `return_token_ids` readiness checks.
+- Add a real local-HTTP probe test alongside the existing vLLM integration test.
+
 ## 0.3.11
 
 - Add exact/quality/rejected experiment decisions to `inferproof compare`.

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import json
+import time
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any, Iterable
 
-from inferproof.clock import Clock
+from inferproof.clock import Clock, RealClock
 from inferproof.events import RequestTrace
 from inferproof.workload import RequestSpec
 
@@ -117,6 +118,73 @@ class VLLMBackend:
                 )
 
         raise AssertionError("unreachable")
+
+    def probe(self) -> dict[str, Any]:
+        started = time.perf_counter()
+        headers = {"Content-Type": "application/json"}
+        if self._api_key:
+            headers["Authorization"] = f"Bearer {self._api_key}"
+        timeout = self._httpx.Timeout(self._timeout_s)
+        report: dict[str, Any] = {
+            "schema_version": "0.1",
+            "kind": "vllm_probe",
+            "base_url": self._base_url,
+            "model": self._model or "default",
+            "passed": False,
+            "models_ok": False,
+            "model_present": False,
+            "chat_stream_ok": False,
+            "token_ids_ok": False,
+            "models": [],
+            "latency_ms": None,
+            "error": None,
+        }
+
+        try:
+            with self._httpx.Client(timeout=timeout) as client:
+                response = client.get(
+                    f"{self._base_url}/v1/models",
+                    headers=headers,
+                )
+                response.raise_for_status()
+                body = response.json()
+            raw_models = body.get("data") if isinstance(body, dict) else None
+            models = [
+                item["id"]
+                for item in raw_models or []
+                if isinstance(item, dict) and isinstance(item.get("id"), str)
+            ]
+            report["models_ok"] = True
+            report["models"] = models
+            report["model_present"] = report["model"] in models
+
+            trace = self.generate(
+                RequestSpec(
+                    request_id="probe",
+                    prompt="Reply with the single token OK.",
+                    max_new_tokens=1,
+                ),
+                RealClock(),
+            )
+            report["chat_stream_ok"] = trace.succeeded
+            report["token_ids_ok"] = bool(
+                trace.metadata and trace.metadata.get("token_ids")
+            )
+            report["token_ids"] = (
+                trace.metadata.get("token_ids") if trace.metadata else None
+            )
+            report["text"] = trace.metadata.get("text") if trace.metadata else None
+            report["passed"] = bool(
+                report["models_ok"]
+                and report["model_present"]
+                and report["chat_stream_ok"]
+                and report["token_ids_ok"]
+            )
+        except Exception as exc:
+            report["error"] = f"{type(exc).__name__}: {exc}"
+
+        report["latency_ms"] = (time.perf_counter() - started) * 1000
+        return report
 
     def _request_payload(self, request: RequestSpec) -> dict[str, Any]:
         payload: dict[str, Any] = {

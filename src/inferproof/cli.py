@@ -25,6 +25,7 @@ from inferproof.quality import (
     evaluate_quality_files,
     write_quality_report,
 )
+from inferproof.probe import write_probe
 from inferproof.runner import run_workload, write_result
 from inferproof.workload import WorkloadError, load_workload
 
@@ -162,6 +163,16 @@ def _build_parser() -> argparse.ArgumentParser:
     quality_parser.add_argument("--result", required=True, type=Path)
     quality_parser.add_argument("--suite", required=True, type=Path)
     quality_parser.add_argument("--out", required=True, type=Path)
+
+    probe_parser = subparsers.add_parser(
+        "probe-vllm",
+        help="check a vLLM endpoint and its streaming token-id extension",
+    )
+    probe_parser.add_argument("--base-url", default="http://127.0.0.1:8000")
+    probe_parser.add_argument("--model", required=True)
+    probe_parser.add_argument("--api-key")
+    probe_parser.add_argument("--timeout-s", type=float, default=30.0)
+    probe_parser.add_argument("--out", required=True, type=Path)
     return parser
 
 
@@ -265,6 +276,30 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"quality: {status} "
             f"({report['passed_count']}/{report['case_count']} cases)"
         )
+        print(f"report: {destination}")
+        return 0 if report["passed"] else 2
+
+    if args.command == "probe-vllm":
+        try:
+            backend = VLLMBackend(
+                base_url=args.base_url,
+                api_key=args.api_key,
+                timeout_s=args.timeout_s,
+                model=args.model,
+            )
+        except (RuntimeError, ValueError) as exc:
+            parser.error(str(exc))
+        report = backend.probe()
+        destination = write_probe(report, args.out)
+        print(f"probe: {'PASS' if report['passed'] else 'FAIL'}")
+        print(
+            "models_ok="
+            f"{report['models_ok']} model_present={report['model_present']} "
+            f"chat_stream_ok={report['chat_stream_ok']} "
+            f"token_ids_ok={report['token_ids_ok']}"
+        )
+        if report["error"]:
+            print(f"error: {report['error']}")
         print(f"report: {destination}")
         return 0 if report["passed"] else 2
 
