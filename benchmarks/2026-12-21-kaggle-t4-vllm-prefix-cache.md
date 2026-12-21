@@ -87,6 +87,30 @@ which the task forbids. The failure is reported, not hidden.
 
 raw: [`results/2026-12-21-kaggle-t4/qwen3-4b-instruct-2507-vllm.json`](results/2026-12-21-kaggle-t4/qwen3-4b-instruct-2507-vllm.json)
 
+## Quantization: Qwen3-8B-AWQ on the same T4
+
+```bash
+python -m eval.kaggle_eval \
+  --model qwen3-8b-awq \
+  --engine vllm \
+  --out-dir /kaggle/working/results/qwen3-8b-awq
+```
+
+| Model | Weights | TTFT median | TPOT median | Output tok/s | Peak device memory | Quality |
+|---|---|---:|---:|---:|---:|---:|
+| `Qwen3-4B-Instruct-2507` | FP16 | 86.9 ms | 35.6 ms | 25.4 | 13.10 GB | 5 / 6 |
+| `Qwen3-8B-AWQ` | AWQ 4-bit | 72.5 ms | 24.2 ms | 35.9 | 12.65 GB | 5 / 6 |
+
+AWQ runs on Turing (SM 7.5) with vLLM 0.35 and leaves headroom on a 16 GB
+card. The 8B AWQ model decodes about 1.41× faster than the 4B FP16 model on
+this workload and uses slightly less device memory.
+
+This is a deployment-choice comparison, not an acceleration claim for one
+model: the two rows are different models. Both fail the same `code` task
+because both wrap the answer in Markdown fences.
+
+raw: [`results/2026-12-21-kaggle-t4/qwen3-8b-awq-vllm.json`](results/2026-12-21-kaggle-t4/qwen3-8b-awq-vllm.json)
+
 ## Limits
 
 - one T4, one repetition, six requests; this is a mechanism check, not a

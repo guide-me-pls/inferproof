@@ -1,0 +1,322 @@
+{
+  "engine": "vllm",
+  "model_load_s": 126.51932810000017,
+  "config": {
+    "dtype": "float16",
+    "max_model_len": 4096,
+    "max_new_tokens": null,
+    "enforce_eager": false,
+    "enable_prefix_caching": false,
+    "gpu_memory_utilization": 0.85
+  },
+  "tasks": [
+    {
+      "id": "arithmetic",
+      "category": "math",
+      "text": "703",
+      "token_ids": [
+        22,
+        15,
+        18,
+        151645
+      ],
+      "output_tokens": 4,
+      "ttft_s": 0.07783759599988116,
+      "tpot_s": 0.02666919499991612,
+      "total_s": 0.15784518099962952,
+      "output_tokens_per_second": 25.341286789169626,
+      "peak_memory_gb": 12.651266048,
+      "quality": {
+        "passed": true,
+        "failures": []
+      },
+      "prompt_tokens": 27,
+      "cached_tokens": 0
+    },
+    {
+      "id": "code",
+      "category": "code",
+      "text": "```python\ndef is_palindrome(s):\n    import re\n    cleaned = re.sub(r'[^a-z0-9]', '', s.lower())\n    return cleaned == cleaned[::-1]\n```",
+      "token_ids": [
+        73594,
+        12669,
+        198,
+        750,
+        374,
+        73310,
+        36058,
+        1141,
+        982,
+        262,
+        1159,
+        312,
+        198,
+        262,
+        27722,
+        284,
+        312,
+        4309,
+        2601,
+        6,
+        38813,
+        64,
+        9141,
+        15,
+        12,
+        24,
+        27838,
+        8981,
+        274,
+        18073,
+        2398,
+        262,
+        470,
+        27722,
+        621,
+        27722,
+        62154,
+        16,
+        921,
+        73594,
+        151645
+      ],
+      "output_tokens": 41,
+      "ttft_s": 0.0761035720001928,
+      "tpot_s": 0.024113975524994658,
+      "total_s": 1.040662592999979,
+      "output_tokens_per_second": 39.39797613154029,
+      "peak_memory_gb": 12.651266048,
+      "quality": {
+        "passed": false,
+        "failures": [
+          "found forbidden text: '```'"
+        ]
+      },
+      "prompt_tokens": 35,
+      "cached_tokens": 0
+    },
+    {
+      "id": "json-extraction",
+      "category": "structured-output",
+      "text": "{\"name\": \"Alice\", \"city\": \"Shenzhen\"}",
+      "token_ids": [
+        4913,
+        606,
+        788,
+        330,
+        61686,
+        497,
+        330,
+        8926,
+        788,
+        330,
+        2016,
+        78411,
+        9207,
+        151645
+      ],
+      "output_tokens": 14,
+      "ttft_s": 0.06700812600001882,
+      "tpot_s": 0.024076777538434378,
+      "total_s": 0.3800062339996657,
+      "output_tokens_per_second": 36.84150086867342,
+      "peak_memory_gb": 12.651266048,
+      "quality": {
+        "passed": true,
+        "failures": []
+      },
+      "prompt_tokens": 34,
+      "cached_tokens": 0
+    },
+    {
+      "id": "kv-explanation",
+      "category": "explanation",
+      "text": "KV cache reduces decode work by storing previously generated key-value pairs, so the model doesn't need to recompute them during subsequent steps. This minimizes redundant computation and speeds up the decoding process.",
+      "token_ids": [
+        82707,
+        6500,
+        25271,
+        16895,
+        975,
+        553,
+        27572,
+        8597,
+        7907,
+        1376,
+        19083,
+        13530,
+        11,
+        773,
+        279,
+        1614,
+        3171,
+        944,
+        1184,
+        311,
+        312,
+        27706,
+        1105,
+        2337,
+        17420,
+        7354,
+        13,
+        1096,
+        21187,
+        4756,
+        47732,
+        34447,
+        323,
+        24722,
+        705,
+        279,
+        47116,
+        1882,
+        13,
+        151645
+      ],
+      "output_tokens": 40,
+      "ttft_s": 0.06682922399977542,
+      "tpot_s": 0.024275284333340936,
+      "total_s": 1.013565313000072,
+      "output_tokens_per_second": 39.46464967472418,
+      "peak_memory_gb": 12.651266048,
+      "quality": {
+        "passed": true,
+        "failures": []
+      },
+      "prompt_tokens": 34,
+      "cached_tokens": 0
+    },
+    {
+      "id": "speed-reasoning",
+      "category": "reasoning",
+      "text": "60 km/h",
+      "token_ids": [
+        21,
+        15,
+        13136,
+        7530,
+        151645
+      ],
+      "output_tokens": 5,
+      "ttft_s": 0.06888560800007326,
+      "tpot_s": 0.023931733250037723,
+      "total_s": 0.16461254100022416,
+      "output_tokens_per_second": 30.37435647137718,
+      "peak_memory_gb": 12.651266048,
+      "quality": {
+        "passed": true,
+        "failures": []
+      },
+      "prompt_tokens": 38,
+      "cached_tokens": 0
+    },
+    {
+      "id": "long-context",
+      "category": "long-context",
+      "text": "The main condition under which **prefix caching helps** is:\n\n> **When the prefixes are long, repeated frequently, and numerically identical.**\n\n### Explanation:\n",
+      "token_ids": [
+        785,
+        1887,
+        2971,
+        1212,
+        892,
+        3070,
+        11849,
+        47430,
+        8609,
+        334,
+        374,
+        1447,
+        29,
+        3070,
+        4498,
+        279,
+        62576,
+        525,
+        1293,
+        11,
+        11504,
+        13814,
+        11,
+        323,
+        7857,
+        2673,
+        19516,
+        13,
+        56177,
+        14374,
+        71287,
+        510
+      ],
+      "output_tokens": 32,
+      "ttft_s": 0.15270521899992673,
+      "tpot_s": 0.024540957999996012,
+      "total_s": 0.9134749169998031,
+      "output_tokens_per_second": 35.031065883122544,
+      "peak_memory_gb": 12.651266048,
+      "quality": {
+        "passed": true,
+        "failures": []
+      },
+      "prompt_tokens": 150,
+      "cached_tokens": 0
+    }
+  ],
+  "schema_version": "0.1",
+  "kind": "kaggle_model_eval",
+  "model": {
+    "id": "qwen3-8b-awq",
+    "hf_id": "Qwen/Qwen3-8B-AWQ",
+    "family": "Qwen3",
+    "parameters_b": 8.19,
+    "tier": "quantization",
+    "engine": "vllm",
+    "min_vram_gb": 10,
+    "max_model_len": 4096,
+    "notes": "AWQ 4-bit variant for memory-pressure and quantization experiments."
+  },
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "torch": "2.14.0+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "device": "Tesla T4",
+    "capability": [
+      7,
+      5
+    ],
+    "device_count": 2
+  },
+  "summary": {
+    "task_count": 6,
+    "quality_passed": 5,
+    "ttft_s": {
+      "median": 0.07249459000013303,
+      "min": 0.06682922399977542,
+      "max": 0.15270521899992673
+    },
+    "tpot_s": {
+      "median": 0.024194629929167797,
+      "min": 0.023931733250037723,
+      "max": 0.02666919499991612
+    },
+    "total_s": {
+      "median": 0.6467405754997344,
+      "min": 0.15784518099962952,
+      "max": 1.040662592999979
+    },
+    "output_tokens_per_second": {
+      "median": 35.936283375897986,
+      "min": 25.341286789169626,
+      "max": 39.46464967472418
+    },
+    "peak_memory_gb": {
+      "median": 12.651266048,
+      "min": 12.651266048,
+      "max": 12.651266048
+    }
+  }
+}

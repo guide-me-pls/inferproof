@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Record `Qwen3-8B-AWQ` on the same Kaggle T4: 35.9 output tok/s and 12.65 GB
+  peak device memory versus 25.4 tok/s and 13.10 GB for
+  `Qwen3-4B-Instruct-2507` in FP16, with the same 5/6 quality result.
+
 ## 0.3.18
 
 - Time vLLM TTFT from `LLMEngine.step()` token events instead of
