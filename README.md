@@ -258,6 +258,7 @@ PYTHONPATH=src python3 -m inferproof report \
 The report requires no server or external assets and includes the decision,
 correctness, token agreement, task quality, performance deltas, and optimization
 configuration changes.
+Published releases include installable wheel and source-distribution assets.
 
 ## Evidence
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add a release workflow that builds, validates, and attaches wheel/sdist
+  assets whenever a GitHub Release is published.
+
 ## 0.3.16
 
 - Add self-contained HTML evidence reports for comparison and quality decisions.
