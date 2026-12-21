@@ -31,6 +31,26 @@ class CommittedBenchmarkTest(unittest.TestCase):
             "mlx-community/Qwen3-0.6B-4bit",
         )
 
+    def test_rejected_kv_quantization_evidence_stays_rejected(self) -> None:
+        results = Path(__file__).resolve().parents[1] / "benchmarks" / "results"
+        reference = load_run_document(
+            results / "2026-12-21-mlx-qwen3-0.6b-4bit-kv8-reference.json"
+        )
+        candidate = load_run_document(
+            results / "2026-12-21-mlx-qwen3-0.6b-4bit-kv8-candidate.json"
+        )
+
+        report = compare_run_documents(reference, candidate)
+
+        self.assertFalse(report["accepted"])
+        self.assertEqual(report["correctness"]["exact_matches"], 1)
+        self.assertEqual(report["correctness"]["mismatches"], 2)
+        self.assertFalse(report["execution"]["identical"])
+        self.assertEqual(
+            report["execution"]["optimization_diff"]["kv_bits"],
+            {"reference": None, "candidate": 8},
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

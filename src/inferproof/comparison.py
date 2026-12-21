@@ -75,13 +75,21 @@ def compare_run_documents(
         item["status"] in {"missing_reference", "missing_candidate"}
         for item in request_comparisons
     )
+    reference_invariants = _invariant_config(reference)
+    candidate_invariants = _invariant_config(candidate)
+    invariants_same = reference_invariants == candidate_invariants
+    reference_optimization = _optimization_config(reference)
+    candidate_optimization = _optimization_config(candidate)
+    optimization_diff = _config_diff(
+        reference_optimization,
+        candidate_optimization,
+    )
     correctness_passed = (
         workload_same
-        and _execution_config(reference) == _execution_config(candidate)
+        and invariants_same
         and bool(request_comparisons)
         and exact_matches == len(request_comparisons)
     )
-    execution_same = _execution_config(reference) == _execution_config(candidate)
 
     reference_metrics = _require_dict(reference, "metrics", "reference")
     candidate_metrics = _require_dict(candidate, "metrics", "candidate")
@@ -104,9 +112,11 @@ def compare_run_documents(
             "candidate": _backend_name(candidate),
         },
         "execution": {
-            "same": execution_same,
-            "reference": _execution_config(reference),
-            "candidate": _execution_config(candidate),
+            "same": invariants_same,
+            "identical": not optimization_diff,
+            "optimization_diff": optimization_diff,
+            "reference": reference_invariants,
+            "candidate": candidate_invariants,
         },
         "accepted": correctness_passed,
         "correctness": {
@@ -252,27 +262,64 @@ def _backend_name(document: dict[str, Any]) -> str | None:
     return name if isinstance(name, str) else None
 
 
-def _execution_config(document: dict[str, Any]) -> dict[str, Any]:
+def _backend_config(document: dict[str, Any]) -> dict[str, Any]:
     backend = document.get("backend")
     backend_config = backend.get("config") if isinstance(backend, dict) else None
     if not isinstance(backend_config, dict):
-        backend_config = {}
-    behavior_keys = (
-        "ignore_eos",
-        "chat_template",
-        "enable_thinking",
-        "temp",
+        return {}
+    return backend_config
+
+
+def _invariant_config(document: dict[str, Any]) -> dict[str, Any]:
+    backend_config = _backend_config(document)
+    workload = document.get("workload")
+    workload_model = (
+        workload.get("model") if isinstance(workload, dict) else None
     )
     return {
         "concurrency": document.get("concurrency"),
         "warmup_runs": document.get("warmup_runs", 0),
         "clock": document.get("clock"),
         "behavior": {
-            key: backend_config[key]
-            for key in behavior_keys
-            if key in backend_config
+            "ignore_eos": backend_config.get("ignore_eos", True),
+            "chat_template": backend_config.get("chat_template", True),
+            "enable_thinking": backend_config.get("enable_thinking", False),
+            "temp": backend_config.get("temp", 0.0),
+            "model_id": backend_config.get("model_id", workload_model),
         },
     }
+
+
+def _optimization_config(document: dict[str, Any]) -> dict[str, Any]:
+    backend_config = _backend_config(document)
+    optimization_keys = (
+        "kv_bits",
+        "kv_group_size",
+        "quantized_kv_start",
+        "max_kv_size",
+        "model_path",
+    )
+    return {
+        key: backend_config[key]
+        for key in optimization_keys
+        if key in backend_config
+    }
+
+
+def _config_diff(
+    reference: dict[str, Any],
+    candidate: dict[str, Any],
+) -> dict[str, Any]:
+    diff: dict[str, Any] = {}
+    for key in sorted(reference.keys() | candidate.keys()):
+        reference_value = reference.get(key)
+        candidate_value = candidate.get(key)
+        if reference_value != candidate_value:
+            diff[key] = {
+                "reference": reference_value,
+                "candidate": candidate_value,
+            }
+    return diff
 
 
 def _performance_comparison(

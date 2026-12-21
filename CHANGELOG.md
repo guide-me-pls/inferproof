@@ -14,6 +14,8 @@
   `--raw-prompt` and `--enable-thinking`.
 - Record MLX prompt tokens, generation throughput, finish reason, and peak
   memory; include peak memory in before/after comparisons.
+- Expose MLX KV-cache quantization and size controls with strict comparison
+  configuration matching.
 - Exercise the comparison path in CI.
 
 ## 0.1.0

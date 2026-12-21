@@ -1,0 +1,290 @@
+{
+  "schema_version": "0.1",
+  "run_id": "mlx-qwen3-0.6b-4bit-smoke-18f32add520122a8",
+  "workload": {
+    "schema_version": "0.1",
+    "name": "mlx-qwen3-0.6b-4bit-smoke",
+    "model": "mlx-community/Qwen3-0.6B-4bit",
+    "seed": 42,
+    "requests": [
+      {
+        "id": "short",
+        "prompt": "Explain KV cache in one sentence.",
+        "max_new_tokens": 8,
+        "metadata": {}
+      },
+      {
+        "id": "medium",
+        "prompt": "Why does continuous batching improve GPU utilization?",
+        "max_new_tokens": 16,
+        "metadata": {}
+      },
+      {
+        "id": "long",
+        "prompt": "Compare TTFT and TPOT for interactive and batch workloads.",
+        "max_new_tokens": 32,
+        "metadata": {}
+      }
+    ]
+  },
+  "backend": {
+    "name": "mlx",
+    "config": {
+      "model_path": ".models/Qwen3-0.6B-4bit",
+      "model_id": "mlx-community/Qwen3-0.6B-4bit",
+      "temp": 0.0,
+      "max_kv_size": null,
+      "kv_bits": null,
+      "kv_group_size": 64,
+      "quantized_kv_start": 0,
+      "ignore_eos": true,
+      "chat_template": true,
+      "enable_thinking": false,
+      "token_count_source": "stream_generate_yields"
+    }
+  },
+  "concurrency": 1,
+  "warmup_runs": 1,
+  "clock": "RealClock",
+  "started_ns": 87952904621500,
+  "finished_ns": 87953094914666,
+  "metrics": {
+    "request_count": 3,
+    "success_count": 3,
+    "error_count": 0,
+    "output_tokens": 56,
+    "wall_time_ms": 190.293166,
+    "output_tokens_per_second": 294.28276998660056,
+    "peak_memory_gb_max": 0.453476716,
+    "latency_ms": {
+      "ttft": {
+        "p50": 12.261875,
+        "p95": 13.105
+      },
+      "tpot": {
+        "p50": 2.8780083333333333,
+        "p95": 3.152654714285714
+      },
+      "end_to_end": {
+        "p50": 55.432,
+        "p95": 99.341708
+      }
+    }
+  },
+  "requests": [
+    {
+      "request_id": "short",
+      "started_ns": 87952904729958,
+      "first_token_ns": 87952917834958,
+      "finished_ns": 87952939903541,
+      "token_timestamps_ns": [
+        87952917834958,
+        87952921106250,
+        87952923599291,
+        87952926934541,
+        87952929870125,
+        87952932911416,
+        87952936249083,
+        87952938991250
+      ],
+      "output_tokens": 8,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          785,
+          84648,
+          6500,
+          374,
+          264,
+          943,
+          315,
+          4938
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prompt_tokens": 20,
+        "generation_tps": 377.80697581786654,
+        "peak_memory_gb": 0.453476716
+      },
+      "metrics": {
+        "request_id": "short",
+        "status": "ok",
+        "output_tokens": 8,
+        "ttft_ms": 13.105,
+        "tpot_ms": 3.152654714285714,
+        "end_to_end_ms": 35.173583,
+        "output_tokens_per_second": 227.44341968232237,
+        "peak_memory_gb": 0.453476716
+      }
+    },
+    {
+      "request_id": "medium",
+      "started_ns": 87952940017416,
+      "first_token_ns": 87952952279291,
+      "finished_ns": 87952995449416,
+      "token_timestamps_ns": [
+        87952952279291,
+        87952955073625,
+        87952957895333,
+        87952960605166,
+        87952963439083,
+        87952966393000,
+        87952969123875,
+        87952971976208,
+        87952974947000,
+        87952977770500,
+        87952980390875,
+        87952983039208,
+        87952985991500,
+        87952988881291,
+        87952991650916,
+        87952994681541
+      ],
+      "output_tokens": 16,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          94780,
+          84256,
+          320,
+          18654,
+          3881,
+          438,
+          3070,
+          14049,
+          287,
+          334,
+          304,
+          24231,
+          8,
+          19257,
+          311,
+          279
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prompt_tokens": 20,
+        "generation_tps": 377.2261500010916,
+        "peak_memory_gb": 0.453476716
+      },
+      "metrics": {
+        "request_id": "medium",
+        "status": "ok",
+        "output_tokens": 16,
+        "ttft_ms": 12.261875,
+        "tpot_ms": 2.8780083333333333,
+        "end_to_end_ms": 55.432,
+        "output_tokens_per_second": 288.6419396738346,
+        "peak_memory_gb": 0.453476716
+      }
+    },
+    {
+      "request_id": "long",
+      "started_ns": 87952995558958,
+      "first_token_ns": 87953007686416,
+      "finished_ns": 87953094900666,
+      "token_timestamps_ns": [
+        87953007686416,
+        87953011331583,
+        87953014085000,
+        87953016814000,
+        87953019671541,
+        87953021934791,
+        87953024661500,
+        87953027561291,
+        87953030211625,
+        87953032656083,
+        87953035521375,
+        87953038063791,
+        87953040541875,
+        87953043664916,
+        87953046166125,
+        87953049060125,
+        87953051893583,
+        87953054719541,
+        87953057449000,
+        87953060226083,
+        87953063000583,
+        87953065346041,
+        87953068038416,
+        87953070772791,
+        87953073681250,
+        87953077181208,
+        87953080033041,
+        87953082827041,
+        87953085470791,
+        87953088177416,
+        87953091100041,
+        87953094085708
+      ],
+      "output_tokens": 32,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          334,
+          14903,
+          3994,
+          334,
+          320,
+          334,
+          51,
+          9300,
+          291,
+          11,
+          4120,
+          12,
+          23750,
+          292,
+          11,
+          323,
+          42380,
+          12,
+          23750,
+          292,
+          334,
+          8,
+          323,
+          3070,
+          4239,
+          1793,
+          334,
+          320,
+          334,
+          1462,
+          12,
+          23750
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prompt_tokens": 25,
+        "generation_tps": 370.33072270398685,
+        "peak_memory_gb": 0.453476716
+      },
+      "metrics": {
+        "request_id": "long",
+        "status": "ok",
+        "output_tokens": 32,
+        "ttft_ms": 12.127458,
+        "tpot_ms": 2.8133629032258067,
+        "end_to_end_ms": 99.341708,
+        "output_tokens_per_second": 322.12049343866727,
+        "peak_memory_gb": 0.453476716
+      }
+    }
+  ]
+}

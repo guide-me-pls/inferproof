@@ -144,6 +144,21 @@ class ComparisonTest(unittest.TestCase):
         self.assertFalse(report["accepted"])
         self.assertFalse(report["execution"]["same"])
 
+    def test_optimization_config_diff_is_allowed_and_reported(self) -> None:
+        reference = _result(token_ids=[1, 2, 3])
+        candidate = _result(token_ids=[1, 2, 3])
+        reference["backend"]["config"]["kv_bits"] = None
+        candidate["backend"]["config"]["kv_bits"] = 8
+
+        report = compare_run_documents(reference, candidate)
+
+        self.assertTrue(report["accepted"])
+        self.assertFalse(report["execution"]["identical"])
+        self.assertEqual(
+            report["execution"]["optimization_diff"]["kv_bits"],
+            {"reference": None, "candidate": 8},
+        )
+
     def test_duplicate_request_ids_are_rejected(self) -> None:
         reference = _result(token_ids=[1, 2, 3])
         reference["requests"].append(copy.deepcopy(reference["requests"][0]))

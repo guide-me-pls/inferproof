@@ -20,6 +20,9 @@ class MLXBackend:
         model_id: str | None = None,
         temp: float = 0.0,
         max_kv_size: int | None = None,
+        kv_bits: int | None = None,
+        kv_group_size: int = 64,
+        quantized_kv_start: int = 0,
         ignore_eos: bool = True,
         chat_template: bool = True,
         enable_thinking: bool = False,
@@ -38,11 +41,20 @@ class MLXBackend:
             raise ValueError("temp cannot be negative")
         if max_kv_size is not None and max_kv_size <= 0:
             raise ValueError("max_kv_size must be positive")
+        if kv_bits is not None and kv_bits not in (4, 8):
+            raise ValueError("kv_bits must be 4, 8, or None")
+        if kv_group_size <= 0:
+            raise ValueError("kv_group_size must be positive")
+        if quantized_kv_start < 0:
+            raise ValueError("quantized_kv_start cannot be negative")
 
         self._model_path = model_path
         self._model_id = model_id
         self._temp = temp
         self._max_kv_size = max_kv_size
+        self._kv_bits = kv_bits
+        self._kv_group_size = kv_group_size
+        self._quantized_kv_start = quantized_kv_start
         self._ignore_eos = ignore_eos
         self._chat_template = chat_template
         self._enable_thinking = enable_thinking
@@ -55,6 +67,9 @@ class MLXBackend:
             "model_id": self._model_id,
             "temp": self._temp,
             "max_kv_size": self._max_kv_size,
+            "kv_bits": self._kv_bits,
+            "kv_group_size": self._kv_group_size,
+            "quantized_kv_start": self._quantized_kv_start,
             "ignore_eos": self._ignore_eos,
             "chat_template": self._chat_template,
             "enable_thinking": self._enable_thinking,
@@ -74,6 +89,10 @@ class MLXBackend:
         }
         if self._max_kv_size is not None:
             kwargs["max_kv_size"] = self._max_kv_size
+        if self._kv_bits is not None:
+            kwargs["kv_bits"] = self._kv_bits
+            kwargs["kv_group_size"] = self._kv_group_size
+            kwargs["quantized_kv_start"] = self._quantized_kv_start
         eos_token_ids = _eos_token_ids(self._tokenizer)
         if self._ignore_eos and eos_token_ids:
             import mlx.core as mx

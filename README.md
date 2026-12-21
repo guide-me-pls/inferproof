@@ -131,6 +131,12 @@ Both real backends apply the model chat template by default and disable model
 thinking for reproducible benchmark outputs. Use `--raw-prompt` for raw
 completion input or `--enable-thinking` to preserve thinking behavior.
 
+For MLX KV-cache experiments, `--kv-bits 4|8`, `--kv-group-size`,
+`--quantized-kv-start`, and `--max-kv-size` are recorded in the result and must
+match between repeatability runs. During an optimization comparison these are
+reported as explicit `optimization_diff` entries, while concurrency, warmup,
+clock, model identity, and prompt behavior remain mandatory invariants.
+
 ## Compare an optimization
 
 Every performance comparison must first pass correctness:
@@ -167,6 +173,8 @@ different tokens is not an acceleration result.
 
 The first real Apple Silicon baseline and its raw result files are recorded in
 [`benchmarks/2026-12-21-mlx-qwen3-0.6b-4bit.md`](benchmarks/2026-12-21-mlx-qwen3-0.6b-4bit.md).
+The first rejected optimization, 8-bit KV-cache quantization, is recorded in
+[`benchmarks/2026-12-21-mlx-kv8-negative.md`](benchmarks/2026-12-21-mlx-kv8-negative.md).
 
 ## Known limits
 

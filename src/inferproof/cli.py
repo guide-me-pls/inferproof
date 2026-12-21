@@ -56,6 +56,24 @@ def _build_parser() -> argparse.ArgumentParser:
         help="optional mlx-lm rotating KV cache size",
     )
     run_parser.add_argument(
+        "--kv-bits",
+        type=int,
+        choices=(4, 8),
+        help="MLX KV cache quantization bits",
+    )
+    run_parser.add_argument(
+        "--kv-group-size",
+        type=int,
+        default=64,
+        help="MLX KV quantization group size",
+    )
+    run_parser.add_argument(
+        "--quantized-kv-start",
+        type=int,
+        default=0,
+        help="token offset where MLX KV quantization begins",
+    )
+    run_parser.add_argument(
         "--base-url",
         default="http://127.0.0.1:8000",
         help="vLLM server base URL",
@@ -112,6 +130,9 @@ def _build_backend(name: str, workload_model: str, args: argparse.Namespace) -> 
             model_path=args.model_path or workload_model,
             model_id=workload_model,
             max_kv_size=args.max_kv_size,
+            kv_bits=args.kv_bits,
+            kv_group_size=args.kv_group_size,
+            quantized_kv_start=args.quantized_kv_start,
             ignore_eos=not args.respect_eos,
             chat_template=not args.raw_prompt,
             enable_thinking=args.enable_thinking,
