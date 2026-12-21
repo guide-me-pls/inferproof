@@ -276,6 +276,7 @@ def run_vllm(
     tensor_parallel_size: int,
     skip_mm_profiling: bool,
     mm_encoder_attn_backend: str | None,
+    kv_cache_dtype: str | None,
 ) -> dict[str, Any]:
     from transformers import AutoTokenizer
     from vllm import EngineArgs, LLMEngine, SamplingParams
@@ -297,6 +298,7 @@ def run_vllm(
             tensor_parallel_size=tensor_parallel_size,
             skip_mm_profiling=skip_mm_profiling,
             mm_encoder_attn_backend=mm_encoder_attn_backend,
+            kv_cache_dtype=kv_cache_dtype or "auto",
         )
     )
     load_s = time.perf_counter() - load_started
@@ -397,6 +399,7 @@ def run_vllm(
             "tensor_parallel_size": tensor_parallel_size,
             "skip_mm_profiling": skip_mm_profiling,
             "mm_encoder_attn_backend": mm_encoder_attn_backend,
+            "kv_cache_dtype": kv_cache_dtype,
         },
         "tasks": results,
     }
@@ -415,6 +418,7 @@ def evaluate(
     tensor_parallel_size: int,
     skip_mm_profiling: bool,
     mm_encoder_attn_backend: str | None,
+    kv_cache_dtype: str | None,
 ) -> dict[str, Any]:
     if engine == "transformers":
         result = run_transformers(
@@ -435,6 +439,7 @@ def evaluate(
             tensor_parallel_size=tensor_parallel_size,
             skip_mm_profiling=skip_mm_profiling,
             mm_encoder_attn_backend=mm_encoder_attn_backend,
+            kv_cache_dtype=kv_cache_dtype,
         )
     else:
         raise ValueError(f"unknown engine: {engine}")
@@ -492,6 +497,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--tensor-parallel-size", type=int, default=1)
     parser.add_argument("--skip-mm-profiling", action="store_true")
     parser.add_argument("--mm-encoder-attn-backend")
+    parser.add_argument("--kv-cache-dtype")
     parser.add_argument("--enforce-eager", action="store_true")
     parser.add_argument("--enable-prefix-caching", action="store_true")
     parser.add_argument("--list-models", action="store_true")
@@ -555,6 +561,7 @@ def main() -> int:
         tensor_parallel_size=args.tensor_parallel_size,
         skip_mm_profiling=args.skip_mm_profiling,
         mm_encoder_attn_backend=args.mm_encoder_attn_backend,
+        kv_cache_dtype=args.kv_cache_dtype,
     )
     args.out_dir.mkdir(parents=True, exist_ok=True)
     output = args.out_dir / f"{model['id']}-{engine}.json"
