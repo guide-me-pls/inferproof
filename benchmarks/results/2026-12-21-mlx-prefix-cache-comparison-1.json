@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1",
-  "reference_run_id": "mlx-prefix-cache-18f32b41e5bffca8",
-  "candidate_run_id": "mlx-prefix-cache-18f32b65f3567648",
+  "reference_run_id": "mlx-prefix-cache-18f32bd8007e62c8",
+  "candidate_run_id": "mlx-prefix-cache-18f32bd8ca885330",
   "workload": {
     "name": "mlx-prefix-cache",
     "model": "mlx-community/Qwen3-0.6B-4bit",
@@ -18,15 +18,12 @@
       "prefix_cache": {
         "reference": false,
         "candidate": true
-      },
-      "prefix_cache_recompute_tokens": {
-        "reference": null,
-        "candidate": 32
       }
     },
     "reference": {
       "concurrency": 1,
       "warmup_runs": 1,
+      "reset_after_warmup": true,
       "clock": "RealClock",
       "behavior": {
         "ignore_eos": true,
@@ -39,6 +36,7 @@
     "candidate": {
       "concurrency": 1,
       "warmup_runs": 1,
+      "reset_after_warmup": true,
       "clock": "RealClock",
       "behavior": {
         "ignore_eos": true,
@@ -77,66 +75,66 @@
   },
   "performance": {
     "wall_time_ms": {
-      "reference": 192.63975,
-      "candidate": 181.992333,
-      "absolute_delta": -10.64741699999999,
-      "percent_delta": -5.527113173682997,
+      "reference": 184.501875,
+      "candidate": 179.333459,
+      "absolute_delta": -5.168416000000008,
+      "percent_delta": -2.8012810167918385,
       "direction": "lower_is_better"
     },
     "output_tokens_per_second": {
-      "reference": 249.1697585778636,
-      "candidate": 263.7473744567031,
-      "absolute_delta": 14.577615878839481,
-      "percent_delta": 5.8504755801993085,
+      "reference": 260.15995772400686,
+      "candidate": 267.65780500559015,
+      "absolute_delta": 7.49784728158329,
+      "percent_delta": 2.882014337324521,
       "direction": "higher_is_better"
     },
     "ttft_p50_ms": {
-      "reference": 18.32675,
-      "candidate": 15.101667,
-      "absolute_delta": -3.2250829999999997,
-      "percent_delta": -17.59768098544477,
+      "reference": 17.895375,
+      "candidate": 14.516542,
+      "absolute_delta": -3.378833000000002,
+      "percent_delta": -18.881040492305985,
       "direction": "lower_is_better"
     },
     "ttft_p95_ms": {
-      "reference": 18.78575,
-      "candidate": 18.967041,
-      "absolute_delta": 0.1812909999999981,
-      "percent_delta": 0.9650453136020553,
+      "reference": 17.989792,
+      "candidate": 17.6655,
+      "absolute_delta": -0.3242919999999998,
+      "percent_delta": -1.802644521960008,
       "direction": "lower_is_better"
     },
     "tpot_p50_ms": {
-      "reference": 2.967855533333333,
-      "candidate": 2.9614972,
-      "absolute_delta": -0.006358333333333022,
-      "percent_delta": -0.21423998782689027,
+      "reference": 2.9165416666666664,
+      "candidate": 2.956030533333333,
+      "absolute_delta": 0.039488866666666844,
+      "percent_delta": 1.353962026944018,
       "direction": "lower_is_better"
     },
     "tpot_p95_ms": {
-      "reference": 3.2256083333333336,
-      "candidate": 3.0007083333333333,
-      "absolute_delta": -0.22490000000000032,
-      "percent_delta": -6.972328217158013,
+      "reference": 2.9373222,
+      "candidate": 2.961405533333333,
+      "absolute_delta": 0.024083333333333012,
+      "percent_delta": 0.8199077831275374,
       "direction": "lower_is_better"
     },
     "end_to_end_p50_ms": {
-      "reference": 62.744333,
-      "candidate": 58.999125,
-      "absolute_delta": -3.745207999999998,
-      "percent_delta": -5.968998028873776,
+      "reference": 61.6435,
+      "candidate": 58.937625,
+      "absolute_delta": -2.705875000000006,
+      "percent_delta": -4.389554454240927,
       "direction": "lower_is_better"
     },
     "end_to_end_p95_ms": {
-      "reference": 67.169875,
-      "candidate": 63.977666,
-      "absolute_delta": -3.1922090000000054,
-      "percent_delta": -4.7524414776713595,
+      "reference": 62.049625,
+      "candidate": 61.686042,
+      "absolute_delta": -0.36358299999999844,
+      "percent_delta": -0.5859551931216319,
       "direction": "lower_is_better"
     },
     "peak_memory_gb_max": {
       "reference": 0.629621712,
-      "candidate": 0.629359544,
-      "absolute_delta": -0.00026216799999989604,
-      "percent_delta": -0.041638970671312565,
+      "candidate": 0.629621712,
+      "absolute_delta": 0.0,
+      "percent_delta": 0.0,
       "direction": "lower_is_better"
     }
   }

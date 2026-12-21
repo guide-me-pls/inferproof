@@ -24,6 +24,7 @@ class RunResult:
     backend_config: dict[str, Any]
     concurrency: int
     warmup_runs: int
+    reset_after_warmup: bool
     clock_name: str
     started_ns: int
     finished_ns: int
@@ -45,6 +46,7 @@ class RunResult:
             },
             "concurrency": self.concurrency,
             "warmup_runs": self.warmup_runs,
+            "reset_after_warmup": self.reset_after_warmup,
             "clock": self.clock_name,
             "started_ns": self.started_ns,
             "finished_ns": self.finished_ns,
@@ -77,6 +79,8 @@ def run_workload(
         raise ValueError("warmup_runs cannot be negative")
 
     active_clock = clock or RealClock()
+    reset_state = getattr(backend, "reset_state", None)
+    reset_after_warmup = bool(warmup_runs and callable(reset_state))
     if warmup_runs:
         source_request = workload.requests[0]
         for warmup_index in range(warmup_runs):
@@ -96,6 +100,8 @@ def run_workload(
                 raise RuntimeError(
                     f"{backend.name} warmup failed: {trace.error or 'unknown error'}"
                 )
+        if reset_after_warmup:
+            reset_state()
 
     started_ns = active_clock.now_ns()
 
@@ -127,6 +133,7 @@ def run_workload(
         backend_config=dict(backend.config),
         concurrency=concurrency,
         warmup_runs=warmup_runs,
+        reset_after_warmup=reset_after_warmup,
         clock_name=type(active_clock).__name__,
         started_ns=started_ns,
         finished_ns=finished_ns,

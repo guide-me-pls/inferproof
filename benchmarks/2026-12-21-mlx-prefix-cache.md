@@ -8,7 +8,7 @@ output.
 
 Same environment and model as the
 [MLX repeatability baseline](2026-12-21-mlx-qwen3-0.6b-4bit.md).
-The measurements were produced with `inferproof==0.3.0`.
+The measurements were produced with `inferproof==0.3.1`.
 
 ## Workload
 
@@ -50,21 +50,24 @@ PYTHONPATH=src .venv/bin/python -m inferproof compare \
 
 ## Results
 
-Two baseline runs and four candidate runs were collected.
+Four baseline runs and four candidate runs were collected.
 
 | Run | Throughput | Wall time | TTFT p50 | Prefix hits |
 | --- | ---: | ---: | ---: | --- |
-| baseline 1 | 249.17 tok/s | 192.64 ms | 18.33 ms | `[0, 0, 0]` |
-| baseline 2 | 251.35 tok/s | 190.97 ms | 18.30 ms | `[0, 0, 0]` |
-| candidate 1 | 263.75 tok/s | 181.99 ms | 15.10 ms | `[0, 102, 103]` |
-| candidate 2 | 268.91 tok/s | 178.50 ms | 14.91 ms | `[0, 102, 103]` |
-| candidate 3 | 261.89 tok/s | 183.28 ms | 14.75 ms | `[0, 102, 103]` |
-| candidate 4 | 243.94 tok/s | 196.77 ms | 18.31 ms | `[0, 102, 103]` |
+| baseline 1 | 260.16 tok/s | 184.50 ms | 17.90 ms | `[0, 0, 0]` |
+| baseline 2 | 248.09 tok/s | 193.48 ms | 18.39 ms | `[0, 0, 0]` |
+| baseline 3 | 251.03 tok/s | 191.21 ms | 18.37 ms | `[0, 0, 0]` |
+| baseline 4 | 242.64 tok/s | 197.83 ms | 18.95 ms | `[0, 0, 0]` |
+| candidate 1 | 267.66 tok/s | 179.33 ms | 14.52 ms | `[0, 102, 103]` |
+| candidate 2 | 254.81 tok/s | 188.37 ms | 15.54 ms | `[0, 102, 103]` |
+| candidate 3 | 247.78 tok/s | 193.72 ms | 15.80 ms | `[0, 102, 103]` |
+| candidate 4 | 258.01 tok/s | 186.04 ms | 15.74 ms | `[0, 102, 103]` |
 
 Median comparison:
 
-- throughput: `250.26 -> 262.82 tok/s`, about `+5.02%`;
-- TTFT p50: `18.31 -> 15.01 ms`, about `-18.06%`;
+- throughput: `249.56 -> 256.41 tok/s`, about `+2.75%`, but the observed ranges
+  overlap;
+- TTFT p50: `18.38 -> 15.64 ms`, about `-14.9%`;
 - all 4 candidate runs matched all 3 reference token sequences exactly;
 - peak memory was unchanged at `0.630 GB` in the committed runs.
 
@@ -81,9 +84,12 @@ version, and workload.
 
 ## Decision
 
-Accept `prefix-cache + 32-token suffix recomputation` for this representative
-shared-prefix workload. The first request remains cold; the second and third
-reuse 102 and 103 prompt tokens after recomputation.
+Accept `prefix-cache + 32-token suffix recomputation` as a TTFT optimization
+for this representative shared-prefix workload. The first request remains cold;
+the second and third reuse 102 and 103 prompt tokens after recomputation.
+
+The aggregate throughput improvement is small and not the basis of the claim.
+The repeatable signal is lower TTFT for requests that share a long prefix.
 
 ## Reversal condition
 
@@ -98,3 +104,5 @@ cache memory causes unacceptable eviction pressure.
   is not a broad model-quality evaluation.
 - The fourth candidate run was slower than the reference median; the accepted
   claim uses the run median rather than the best sample.
+- Aggregate throughput ranges overlap, so this experiment does not establish a
+  throughput improvement.

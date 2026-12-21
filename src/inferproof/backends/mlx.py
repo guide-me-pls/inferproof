@@ -230,6 +230,14 @@ class MLXBackend:
             return str(formatted), "chat_template"
         return prompt, "raw"
 
+    def reset_state(self) -> None:
+        """Discard request caches while preserving loaded weights and compiled kernels."""
+
+        if self._prompt_cache is not None:
+            from mlx_lm.models.cache import LRUPromptCache
+
+            self._prompt_cache = LRUPromptCache(max_size=self._prefix_cache_size)
+
     def _encode_prompt(self, prompt: str) -> list[int]:
         add_special_tokens = self._tokenizer.bos_token is None or not prompt.startswith(
             self._tokenizer.bos_token

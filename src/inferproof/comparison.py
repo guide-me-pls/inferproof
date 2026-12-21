@@ -279,6 +279,7 @@ def _invariant_config(document: dict[str, Any]) -> dict[str, Any]:
     return {
         "concurrency": document.get("concurrency"),
         "warmup_runs": document.get("warmup_runs", 0),
+        "reset_after_warmup": document.get("reset_after_warmup", False),
         "clock": document.get("clock"),
         "behavior": {
             "ignore_eos": backend_config.get("ignore_eos", True),

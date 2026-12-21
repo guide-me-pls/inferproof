@@ -1,0 +1,287 @@
+{
+  "schema_version": "0.1",
+  "run_id": "mlx-prefix-cache-18f32be97a0e6d20",
+  "workload": {
+    "schema_version": "0.1",
+    "name": "mlx-prefix-cache",
+    "model": "mlx-community/Qwen3-0.6B-4bit",
+    "seed": 42,
+    "requests": [
+      {
+        "id": "shared-prefix-question-1",
+        "prompt": "A production language-model service receives requests with different questions but a large shared system document. The runtime tokenizes each request, performs prefill over every prompt token, and stores keys and values in a KV cache for decoding. When many requests begin with the same document, recomputing that prefix wastes accelerator work and increases time to first token. A prefix cache can retain the KV state for an already processed prefix and resume prefill only from the first token that differs. This optimization is most useful when prefixes are long, repeated frequently, and numerically identical. It is not useful when every request has a unique prefix or when cache reuse changes the model output. Explain the main condition under which this optimization is likely to reduce TTFT.",
+        "max_new_tokens": 16,
+        "metadata": {}
+      },
+      {
+        "id": "shared-prefix-question-2",
+        "prompt": "A production language-model service receives requests with different questions but a large shared system document. The runtime tokenizes each request, performs prefill over every prompt token, and stores keys and values in a KV cache for decoding. When many requests begin with the same document, recomputing that prefix wastes accelerator work and increases time to first token. A prefix cache can retain the KV state for an already processed prefix and resume prefill only from the first token that differs. This optimization is most useful when prefixes are long, repeated frequently, and numerically identical. It is not useful when every request has a unique prefix or when cache reuse changes the model output. State one workload property that makes prefix caching ineffective.",
+        "max_new_tokens": 16,
+        "metadata": {}
+      },
+      {
+        "id": "shared-prefix-question-3",
+        "prompt": "A production language-model service receives requests with different questions but a large shared system document. The runtime tokenizes each request, performs prefill over every prompt token, and stores keys and values in a KV cache for decoding. When many requests begin with the same document, recomputing that prefix wastes accelerator work and increases time to first token. A prefix cache can retain the KV state for an already processed prefix and resume prefill only from the first token that differs. This optimization is most useful when prefixes are long, repeated frequently, and numerically identical. It is not useful when every request has a unique prefix or when cache reuse changes the model output. Explain why correctness must be checked when prefix caching is enabled.",
+        "max_new_tokens": 16,
+        "metadata": {}
+      }
+    ]
+  },
+  "backend": {
+    "name": "mlx",
+    "config": {
+      "model_path": ".models/Qwen3-0.6B-4bit",
+      "model_id": "mlx-community/Qwen3-0.6B-4bit",
+      "temp": 0.0,
+      "max_kv_size": null,
+      "kv_bits": null,
+      "kv_group_size": 64,
+      "quantized_kv_start": 0,
+      "ignore_eos": true,
+      "chat_template": true,
+      "enable_thinking": false,
+      "prefix_cache": false,
+      "prefix_cache_size": 4,
+      "prefix_cache_recompute_tokens": 32,
+      "token_count_source": "stream_generate_yields"
+    }
+  },
+  "concurrency": 1,
+  "warmup_runs": 1,
+  "reset_after_warmup": true,
+  "clock": "RealClock",
+  "started_ns": 89104602440791,
+  "finished_ns": 89104800266458,
+  "metrics": {
+    "request_count": 3,
+    "success_count": 3,
+    "error_count": 0,
+    "output_tokens": 48,
+    "wall_time_ms": 197.825667,
+    "output_tokens_per_second": 242.63787772291448,
+    "peak_memory_gb_max": 0.629359544,
+    "latency_ms": {
+      "ttft": {
+        "p50": 18.945125,
+        "p95": 18.955084
+      },
+      "tpot": {
+        "p50": 3.117425,
+        "p95": 3.204425
+      },
+      "end_to_end": {
+        "p50": 65.716459,
+        "p95": 66.8955
+      }
+    }
+  },
+  "requests": [
+    {
+      "request_id": "shared-prefix-question-1",
+      "started_ns": 89104602442541,
+      "first_token_ns": 89104621271666,
+      "finished_ns": 89104669338041,
+      "token_timestamps_ns": [
+        89104621271666,
+        89104624764833,
+        89104627941583,
+        89104630736833,
+        89104634005708,
+        89104636920041,
+        89104639785708,
+        89104642887166,
+        89104646166250,
+        89104649103916,
+        89104652528916,
+        89104655435166,
+        89104658965875,
+        89104662283041,
+        89104665221083,
+        89104668329625
+      ],
+      "output_tokens": 16,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          1986,
+          25262,
+          320,
+          11849,
+          6500,
+          8,
+          374,
+          4363,
+          311,
+          7949,
+          3070,
+          14903,
+          3994,
+          334,
+          320,
+          7595
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prefix_cache": false,
+        "prefix_cache_hit_tokens": 0,
+        "prefix_cache_recompute_tokens": 32,
+        "prompt_tokens": 158,
+        "generation_tps": 339.98608190426893,
+        "peak_memory_gb": 0.629359544
+      },
+      "metrics": {
+        "request_id": "shared-prefix-question-1",
+        "status": "ok",
+        "output_tokens": 16,
+        "ttft_ms": 18.829125,
+        "tpot_ms": 3.204425,
+        "end_to_end_ms": 66.8955,
+        "output_tokens_per_second": 239.17901802064415,
+        "peak_memory_gb": 0.629359544
+      }
+    },
+    {
+      "request_id": "shared-prefix-question-2",
+      "started_ns": 89104669354583,
+      "first_token_ns": 89104688299708,
+      "finished_ns": 89104734490291,
+      "token_timestamps_ns": [
+        89104688299708,
+        89104691904541,
+        89104694851416,
+        89104697846958,
+        89104701305250,
+        89104704347291,
+        89104707549291,
+        89104710398208,
+        89104713148750,
+        89104715921708,
+        89104719169583,
+        89104722044125,
+        89104725093333,
+        89104727729291,
+        89104730388458,
+        89104733505583
+      ],
+      "output_tokens": 16,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          3966,
+          53596,
+          3343,
+          429,
+          3643,
+          9252,
+          47430,
+          54188,
+          374,
+          3070,
+          265,
+          41954,
+          2090,
+          334,
+          13,
+          1096
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prefix_cache": false,
+        "prefix_cache_hit_tokens": 0,
+        "prefix_cache_recompute_tokens": 32,
+        "prompt_tokens": 153,
+        "generation_tps": 353.8837850363712,
+        "peak_memory_gb": 0.629359544
+      },
+      "metrics": {
+        "request_id": "shared-prefix-question-2",
+        "status": "ok",
+        "output_tokens": 16,
+        "ttft_ms": 18.945125,
+        "tpot_ms": 3.0793722000000003,
+        "end_to_end_ms": 65.135708,
+        "output_tokens_per_second": 245.64099310934026,
+        "peak_memory_gb": 0.629359544
+      }
+    },
+    {
+      "request_id": "shared-prefix-question-3",
+      "started_ns": 89104734506791,
+      "first_token_ns": 89104753461875,
+      "finished_ns": 89104800223250,
+      "token_timestamps_ns": [
+        89104753461875,
+        89104757091958,
+        89104760011375,
+        89104763020458,
+        89104765758208,
+        89104769103666,
+        89104771805041,
+        89104774995333,
+        89104778055875,
+        89104781175083,
+        89104784361250,
+        89104786986125,
+        89104790202666,
+        89104793242000,
+        89104796139416,
+        89104799194416
+      ],
+      "output_tokens": 16,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          4498,
+          9252,
+          47430,
+          374,
+          8970,
+          11,
+          57323,
+          1969,
+          387,
+          10067,
+          1576,
+          1447,
+          16,
+          13,
+          3070,
+          14335
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prefix_cache": false,
+        "prefix_cache_hit_tokens": 0,
+        "prefix_cache_recompute_tokens": 32,
+        "prompt_tokens": 155,
+        "generation_tps": 349.79335514385997,
+        "peak_memory_gb": 0.629359544
+      },
+      "metrics": {
+        "request_id": "shared-prefix-question-3",
+        "status": "ok",
+        "output_tokens": 16,
+        "ttft_ms": 18.955084,
+        "tpot_ms": 3.117425,
+        "end_to_end_ms": 65.716459,
+        "output_tokens_per_second": 243.47020888633088,
+        "peak_memory_gb": 0.629359544
+      }
+    }
+  ]
+}

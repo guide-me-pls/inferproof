@@ -199,6 +199,8 @@ and summarized in [`docs/optimization-results.md`](docs/optimization-results.md)
   mlx-lm concurrency semantics are validated.
 - Real backends default to one unmeasured warmup request so Metal compilation
   and connection setup do not masquerade as inference speedups.
+- When a backend exposes runtime cache state, warmup state is discarded before
+  the measured interval; loaded weights and compiled kernels remain warm.
 - Real backends force the requested output length by default. Use
   `--respect-eos` to measure natural stopping behavior instead.
 - Default benchmark prompts are chat-template formatted with thinking disabled;

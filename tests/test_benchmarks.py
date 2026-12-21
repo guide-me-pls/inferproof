@@ -13,23 +13,24 @@ class CommittedBenchmarkTest(unittest.TestCase):
     def test_mlx_baseline_results_remain_consistent(self) -> None:
         results = Path(__file__).resolve().parents[1] / "benchmarks" / "results"
         reference = load_run_document(
-            results / "2026-12-21-mlx-qwen3-0.6b-4bit-reference.json"
+            results / "2026-12-21-mlx-qwen3-0.6b-4bit-repeat-1.json"
         )
-        candidate = load_run_document(
-            results / "2026-12-21-mlx-qwen3-0.6b-4bit-candidate.json"
-        )
+        self.assertTrue(reference["reset_after_warmup"])
 
-        report = compare_run_documents(reference, candidate)
-
-        self.assertTrue(report["accepted"])
-        self.assertEqual(report["correctness"]["exact_matches"], 3)
-        self.assertTrue(report["execution"]["same"])
-        self.assertEqual(reference["warmup_runs"], 1)
-        self.assertEqual(candidate["warmup_runs"], 1)
-        self.assertEqual(
-            reference["backend"]["config"]["model_id"],
-            "mlx-community/Qwen3-0.6B-4bit",
-        )
+        for run in range(2, 5):
+            candidate = load_run_document(
+                results / f"2026-12-21-mlx-qwen3-0.6b-4bit-repeat-{run}.json"
+            )
+            report = compare_run_documents(reference, candidate)
+            self.assertTrue(report["accepted"], msg=f"baseline run {run}")
+            self.assertEqual(report["correctness"]["exact_matches"], 3)
+            self.assertTrue(report["execution"]["same"])
+            self.assertEqual(candidate["warmup_runs"], 1)
+            self.assertTrue(candidate["reset_after_warmup"])
+            self.assertEqual(
+                candidate["backend"]["config"]["model_id"],
+                "mlx-community/Qwen3-0.6B-4bit",
+            )
 
     def test_rejected_kv_quantization_evidence_stays_rejected(self) -> None:
         results = Path(__file__).resolve().parents[1] / "benchmarks" / "results"

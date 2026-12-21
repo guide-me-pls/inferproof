@@ -33,6 +33,15 @@ class _BarrierBackend:
         )
 
 
+class _ResettableBackend(MockBackend):
+    def __init__(self) -> None:
+        super().__init__(ttft_ms=20, tpot_ms=4)
+        self.reset_count = 0
+
+    def reset_state(self) -> None:
+        self.reset_count += 1
+
+
 class RunnerTest(unittest.TestCase):
     def setUp(self) -> None:
         self.workload = Workload(
@@ -89,6 +98,7 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(document["schema_version"], "0.1")
         self.assertEqual(document["concurrency"], 1)
         self.assertEqual(document["warmup_runs"], 0)
+        self.assertFalse(document["reset_after_warmup"])
         self.assertEqual(document["clock"], "VirtualClock")
         self.assertEqual(document["metrics"]["request_count"], 2)
         self.assertEqual(len(document["requests"]), 2)
@@ -131,6 +141,19 @@ class RunnerTest(unittest.TestCase):
             [trace.request_id for trace in result.traces],
             ["one", "two"],
         )
+
+    def test_resets_backend_state_after_warmup(self) -> None:
+        backend = _ResettableBackend()
+
+        result = run_workload(
+            self.workload,
+            backend,
+            VirtualClock(),
+            warmup_runs=1,
+        )
+
+        self.assertEqual(backend.reset_count, 1)
+        self.assertTrue(result.reset_after_warmup)
 
 
 if __name__ == "__main__":
