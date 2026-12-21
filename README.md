@@ -79,6 +79,17 @@ the event trace so every backend is measured consistently.
 Results also record Python, OS, CPU architecture, backend library versions, and
 MLX device metadata when available.
 
+A workload may define one top-level `shared_prefix` string. InferProof renders
+that prefix once per request as:
+
+```text
+<shared_prefix>\n\n<request.prompt>
+```
+
+The stored workload keeps the prefix separate, so comparisons reject runs that
+change it and long shared-context experiments do not duplicate the document in
+every request.
+
 ## Quick start
 
 The mock backend validates the harness without a model or accelerator:
@@ -208,6 +219,9 @@ The first accepted optimization, guarded MLX prefix caching, is recorded in
 and summarized in [`docs/optimization-results.md`](docs/optimization-results.md).
 Its unique-prefix negative control is recorded in
 [`benchmarks/2026-12-21-mlx-prefix-cache-negative-control.md`](benchmarks/2026-12-21-mlx-prefix-cache-negative-control.md).
+A long-context experiment showing a large TTFT reduction but an exact-output
+failure is recorded in
+[`benchmarks/2026-12-21-mlx-long-prefix-cache.md`](benchmarks/2026-12-21-mlx-long-prefix-cache.md).
 
 ## Known limits
 

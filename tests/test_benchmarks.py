@@ -123,6 +123,27 @@ class CommittedBenchmarkTest(unittest.TestCase):
                 [0, 0, 0],
             )
 
+    def test_long_prefix_cache_remains_rejected_under_exact_gate(self) -> None:
+        results = Path(__file__).resolve().parents[1] / "benchmarks" / "results"
+        reference = load_run_document(
+            results / "2026-12-21-mlx-long-prefix-cache-baseline-1.json"
+        )
+        candidate = load_run_document(
+            results / "2026-12-21-mlx-long-prefix-cache-candidate-1.json"
+        )
+
+        report = compare_run_documents(reference, candidate)
+
+        self.assertFalse(report["accepted"])
+        self.assertEqual(report["correctness"]["exact_matches"], 2)
+        self.assertEqual(
+            [
+                request["metadata"]["prefix_cache_hit_tokens"]
+                for request in candidate["requests"]
+            ],
+            [0, 457, 457],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

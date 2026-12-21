@@ -34,6 +34,7 @@ class Workload:
     model: str
     seed: int
     requests: tuple[RequestSpec, ...]
+    shared_prefix: str = ""
     schema_version: str = SCHEMA_VERSION
 
     def __post_init__(self) -> None:
@@ -67,8 +68,14 @@ class Workload:
             "name": self.name,
             "model": self.model,
             "seed": self.seed,
+            "shared_prefix": self.shared_prefix,
             "requests": [request.to_dict() for request in self.requests],
         }
+
+    def prompt_for(self, request: RequestSpec) -> str:
+        if not self.shared_prefix:
+            return request.prompt
+        return f"{self.shared_prefix}\n\n{request.prompt}"
 
 
 def load_workload(path: str | Path) -> Workload:
@@ -112,6 +119,7 @@ def workload_from_dict(document: dict[str, Any]) -> Workload:
             model=str(document["model"]),
             seed=int(document.get("seed", 0)),
             requests=tuple(requests),
+            shared_prefix=str(document.get("shared_prefix", "")),
         )
     except (KeyError, TypeError, ValueError) as exc:
         raise WorkloadError(f"invalid workload: {exc}") from exc

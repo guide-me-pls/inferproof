@@ -1,0 +1,307 @@
+{
+  "schema_version": "0.1",
+  "run_id": "mlx-long-prefix-cache-18f32dac0f6b3d58",
+  "workload": {
+    "schema_version": "0.1",
+    "name": "mlx-long-prefix-cache",
+    "model": "mlx-community/Qwen3-0.6B-4bit",
+    "seed": 42,
+    "shared_prefix": "You are analyzing a production large-language-model inference service. The service receives interactive and batch requests from many tenants. Each request is tokenized, scheduled, prefetched into the accelerator, and decoded one or more tokens at a time. The runtime maintains a key-value cache for attention so that previous tokens do not have to be recomputed during decoding. Memory for this cache is divided into pages or blocks and may be shared between requests that use the same prefix. A scheduler decides which requests enter each batch, how much prefill work to perform, and which requests must wait when memory is exhausted. Time to first token includes queueing, tokenization, prefix lookup, prefill computation, sampling, and transport. Time per output token includes decode computation, sampling, synchronization, and streaming overhead. Aggregate throughput is the total number of generated tokens divided by wall-clock execution time, not the sum of per-request token rates. A workload can contain short prompts, long prompts, repeated system messages, retrieved documents, multi-turn conversations, and unrelated questions. Prefix caching only helps when requests share an identical token prefix. Paged attention can reduce fragmentation but adds indirection and bookkeeping. Continuous batching can improve accelerator utilization by admitting new requests as older requests finish, but it can also increase latency variance. Chunked prefill can protect decode latency by breaking a long prompt into smaller pieces, while sacrificing some prefill efficiency. KV-cache quantization can reduce memory bandwidth and capacity pressure, but it may change numerical results and requires an output-quality check. Speculative decoding can increase tokens per model step when a draft model predicts well, but it adds verification work and an additional model or head. Tensor parallelism distributes a model across accelerators and introduces communication, while data parallelism replicates the model and concentrates on independent request streams. Observability must distinguish queue time, prefill time, decode time, cache hits, preemption, batch occupancy, memory pressure, and client-observed streaming delays. A credible optimization reports correctness, latency percentiles, throughput, peak memory, concurrency, warmup, model revision, backend version, and the exact workload. A single favorable run is not enough evidence when variance is large. The same benchmark should include a negative control that is expected not to benefit from the optimization. Changes that improve one workload can regress another, so the measurement harness must make the trade-off visible rather than hiding it in an aggregate score.",
+    "requests": [
+      {
+        "id": "long-prefix-question-1",
+        "prompt": "Question A: Which metric should improve most when a long identical prefix is reused, and why?",
+        "max_new_tokens": 16,
+        "metadata": {}
+      },
+      {
+        "id": "long-prefix-question-2",
+        "prompt": "Question B: Why is aggregate throughput measured as total generated tokens divided by wall-clock time?",
+        "max_new_tokens": 16,
+        "metadata": {}
+      },
+      {
+        "id": "long-prefix-question-3",
+        "prompt": "Question C: Which correctness and environment fields are required to make an optimization claim credible?",
+        "max_new_tokens": 16,
+        "metadata": {}
+      }
+    ]
+  },
+  "backend": {
+    "name": "mlx",
+    "config": {
+      "model_path": ".models/Qwen3-0.6B-4bit",
+      "model_id": "mlx-community/Qwen3-0.6B-4bit",
+      "temp": 0.0,
+      "max_kv_size": null,
+      "kv_bits": null,
+      "kv_group_size": 64,
+      "quantized_kv_start": 0,
+      "ignore_eos": true,
+      "chat_template": true,
+      "enable_thinking": false,
+      "prefix_cache": true,
+      "prefix_cache_size": 4,
+      "prefix_cache_recompute_tokens": 32,
+      "token_count_source": "stream_generate_yields",
+      "device": {
+        "device_name": "Apple M5 Pro",
+        "max_recommended_working_set_size": 19069665280,
+        "memory_size": 25769803776,
+        "architecture": "applegpu_g17s",
+        "max_buffer_length": 14302248960,
+        "resource_limit": 499000
+      },
+      "libraries": {
+        "mlx": "0.33.0",
+        "mlx-lm": "0.32.2",
+        "transformers": "5.27.1"
+      }
+    }
+  },
+  "concurrency": 1,
+  "warmup_runs": 1,
+  "reset_after_warmup": true,
+  "clock": "RealClock",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm"
+  },
+  "started_ns": 91039821713000,
+  "finished_ns": 91040023982000,
+  "metrics": {
+    "request_count": 3,
+    "success_count": 3,
+    "error_count": 0,
+    "output_tokens": 48,
+    "wall_time_ms": 202.269,
+    "output_tokens_per_second": 237.30774364830992,
+    "peak_memory_gb_max": 0.95784384,
+    "latency_ms": {
+      "ttft": {
+        "p50": 17.568833,
+        "p95": 34.253125
+      },
+      "tpot": {
+        "p50": 2.8416194666666668,
+        "p95": 3.2418443999999997
+      },
+      "end_to_end": {
+        "p50": 59.836541,
+        "p95": 82.880791
+      }
+    }
+  },
+  "requests": [
+    {
+      "request_id": "long-prefix-question-1",
+      "started_ns": 91039821722750,
+      "first_token_ns": 91039855975875,
+      "finished_ns": 91039904603541,
+      "token_timestamps_ns": [
+        91039855975875,
+        91039859586458,
+        91039862921958,
+        91039865876708,
+        91039868865833,
+        91039872199000,
+        91039875202166,
+        91039878506208,
+        91039881766166,
+        91039884920833,
+        91039888177541,
+        91039891030083,
+        91039894253500,
+        91039897344083,
+        91039900394916,
+        91039903546750
+      ],
+      "output_tokens": 16,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          4498,
+          264,
+          1293,
+          19516,
+          9252,
+          374,
+          68743,
+          304,
+          264,
+          5670,
+          4573,
+          11,
+          279,
+          3070,
+          3562,
+          5089
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prefix_cache": true,
+        "prefix_cache_hit_tokens": 0,
+        "prefix_cache_recompute_tokens": 32,
+        "prompt_tokens": 516,
+        "generation_tps": 336.26573879802197,
+        "peak_memory_gb": 0.95784384
+      },
+      "metrics": {
+        "request_id": "long-prefix-question-1",
+        "status": "ok",
+        "output_tokens": 16,
+        "ttft_ms": 34.253125,
+        "tpot_ms": 3.2418443999999997,
+        "end_to_end_ms": 82.880791,
+        "output_tokens_per_second": 193.0483506123874,
+        "peak_memory_gb": 0.95784384
+      }
+    },
+    {
+      "request_id": "long-prefix-question-2",
+      "started_ns": 91039904699250,
+      "first_token_ns": 91039922268083,
+      "finished_ns": 91039964535791,
+      "token_timestamps_ns": [
+        91039922268083,
+        91039925520083,
+        91039928486625,
+        91039931154208,
+        91039933679291,
+        91039936205125,
+        91039938919291,
+        91039941419541,
+        91039944295416,
+        91039947032166,
+        91039949592083,
+        91039952206000,
+        91039955185708,
+        91039957835500,
+        91039960660041,
+        91039963662458
+      ],
+      "output_tokens": 16,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          64580,
+          63762,
+          374,
+          16878,
+          438,
+          3070,
+          5035,
+          7907,
+          11211,
+          17779,
+          553,
+          7002,
+          54288,
+          11320,
+          882,
+          97219
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prefix_cache": true,
+        "prefix_cache_hit_tokens": 457,
+        "prefix_cache_recompute_tokens": 32,
+        "prompt_tokens": 515,
+        "generation_tps": 386.39332321900673,
+        "peak_memory_gb": 0.95784384
+      },
+      "metrics": {
+        "request_id": "long-prefix-question-2",
+        "status": "ok",
+        "output_tokens": 16,
+        "ttft_ms": 17.568833,
+        "tpot_ms": 2.8178472,
+        "end_to_end_ms": 59.836541,
+        "output_tokens_per_second": 267.3951356914164,
+        "peak_memory_gb": 0.95784384
+      }
+    },
+    {
+      "request_id": "long-prefix-question-3",
+      "started_ns": 91039964609958,
+      "first_token_ns": 91039981288541,
+      "finished_ns": 91040023912833,
+      "token_timestamps_ns": [
+        91039981288541,
+        91039984453291,
+        91039987391125,
+        91039989825958,
+        91039992530666,
+        91039995610791,
+        91039998482250,
+        91040001314541,
+        91040004104208,
+        91040006794875,
+        91040009720125,
+        91040012431666,
+        91040014872583,
+        91040017595291,
+        91040019920458,
+        91040023011250
+      ],
+      "output_tokens": 16,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          1249,
+          1281,
+          458,
+          25262,
+          3717,
+          41910,
+          11,
+          279,
+          2701,
+          5043,
+          323,
+          57323,
+          5671,
+          525,
+          2567,
+          1447
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prefix_cache": true,
+        "prefix_cache_hit_tokens": 457,
+        "prefix_cache_recompute_tokens": 32,
+        "prompt_tokens": 514,
+        "generation_tps": 383.41796838657325,
+        "peak_memory_gb": 0.95784384
+      },
+      "metrics": {
+        "request_id": "long-prefix-question-3",
+        "status": "ok",
+        "output_tokens": 16,
+        "ttft_ms": 16.678583,
+        "tpot_ms": 2.8416194666666668,
+        "end_to_end_ms": 59.302875,
+        "output_tokens_per_second": 269.80142193780654,
+        "peak_memory_gb": 0.95784384
+      }
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import json
 import platform
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -95,10 +95,11 @@ def run_workload(
     reset_after_warmup = bool(warmup_runs and callable(reset_state))
     if warmup_runs:
         source_request = workload.requests[0]
+        source_prompt = workload.prompt_for(source_request)
         for warmup_index in range(warmup_runs):
             warmup_request = RequestSpec(
                 request_id=f"warmup-{warmup_index + 1}",
-                prompt=f"[warmup {warmup_index + 1}]\n{source_request.prompt}",
+                prompt=f"[warmup {warmup_index + 1}]\n{source_prompt}",
                 max_new_tokens=min(source_request.max_new_tokens, 8),
                 metadata={"warmup": True},
             )
@@ -118,8 +119,12 @@ def run_workload(
     started_ns = active_clock.now_ns()
 
     def generate_one(request: RequestSpec) -> RequestTrace:
+        effective_request = replace(
+            request,
+            prompt=workload.prompt_for(request),
+        )
         try:
-            return backend.generate(request, active_clock)
+            return backend.generate(effective_request, active_clock)
         except Exception as exc:
             now_ns = active_clock.now_ns()
             return RequestTrace(

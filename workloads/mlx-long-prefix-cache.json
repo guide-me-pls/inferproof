@@ -1,0 +1,24 @@
+{
+  "schema_version": "0.1",
+  "name": "mlx-long-prefix-cache",
+  "model": "mlx-community/Qwen3-0.6B-4bit",
+  "seed": 42,
+  "shared_prefix": "You are analyzing a production large-language-model inference service. The service receives interactive and batch requests from many tenants. Each request is tokenized, scheduled, prefetched into the accelerator, and decoded one or more tokens at a time. The runtime maintains a key-value cache for attention so that previous tokens do not have to be recomputed during decoding. Memory for this cache is divided into pages or blocks and may be shared between requests that use the same prefix. A scheduler decides which requests enter each batch, how much prefill work to perform, and which requests must wait when memory is exhausted. Time to first token includes queueing, tokenization, prefix lookup, prefill computation, sampling, and transport. Time per output token includes decode computation, sampling, synchronization, and streaming overhead. Aggregate throughput is the total number of generated tokens divided by wall-clock execution time, not the sum of per-request token rates. A workload can contain short prompts, long prompts, repeated system messages, retrieved documents, multi-turn conversations, and unrelated questions. Prefix caching only helps when requests share an identical token prefix. Paged attention can reduce fragmentation but adds indirection and bookkeeping. Continuous batching can improve accelerator utilization by admitting new requests as older requests finish, but it can also increase latency variance. Chunked prefill can protect decode latency by breaking a long prompt into smaller pieces, while sacrificing some prefill efficiency. KV-cache quantization can reduce memory bandwidth and capacity pressure, but it may change numerical results and requires an output-quality check. Speculative decoding can increase tokens per model step when a draft model predicts well, but it adds verification work and an additional model or head. Tensor parallelism distributes a model across accelerators and introduces communication, while data parallelism replicates the model and concentrates on independent request streams. Observability must distinguish queue time, prefill time, decode time, cache hits, preemption, batch occupancy, memory pressure, and client-observed streaming delays. A credible optimization reports correctness, latency percentiles, throughput, peak memory, concurrency, warmup, model revision, backend version, and the exact workload. A single favorable run is not enough evidence when variance is large. The same benchmark should include a negative control that is expected not to benefit from the optimization. Changes that improve one workload can regress another, so the measurement harness must make the trade-off visible rather than hiding it in an aggregate score.",
+  "requests": [
+    {
+      "id": "long-prefix-question-1",
+      "prompt": "Question A: Which metric should improve most when a long identical prefix is reused, and why?",
+      "max_new_tokens": 16
+    },
+    {
+      "id": "long-prefix-question-2",
+      "prompt": "Question B: Why is aggregate throughput measured as total generated tokens divided by wall-clock time?",
+      "max_new_tokens": 16
+    },
+    {
+      "id": "long-prefix-question-3",
+      "prompt": "Question C: Which correctness and environment fields are required to make an optimization claim credible?",
+      "max_new_tokens": 16
+    }
+  ]
+}

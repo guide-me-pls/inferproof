@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.7
+
+- Add a long shared-context prefix-cache experiment with about 500 prompt tokens.
+- Record the large TTFT reduction and the exact-output failure that keeps the
+  optimization out of exact mode.
+- Add a regression check that the long-prefix candidate remains rejected.
+
+## 0.3.6
+
+- Add top-level workload `shared_prefix` rendering for compact long-context
+  experiments.
+
 ## 0.3.5
 
 - Add a unique-prefix negative control for MLX prefix caching.

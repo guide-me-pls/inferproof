@@ -42,6 +42,16 @@ class _ResettableBackend(MockBackend):
         self.reset_count += 1
 
 
+class _PromptRecordingBackend(MockBackend):
+    def __init__(self) -> None:
+        super().__init__(ttft_ms=0, tpot_ms=0)
+        self.prompts: list[str] = []
+
+    def generate(self, request, clock):
+        self.prompts.append(request.prompt)
+        return super().generate(request, clock)
+
+
 class RunnerTest(unittest.TestCase):
     def setUp(self) -> None:
         self.workload = Workload(
@@ -156,6 +166,29 @@ class RunnerTest(unittest.TestCase):
 
         self.assertEqual(backend.reset_count, 1)
         self.assertTrue(result.reset_after_warmup)
+
+    def test_shared_prefix_is_rendered_for_backend(self) -> None:
+        workload = Workload(
+            name="prefix",
+            model="model",
+            seed=1,
+            shared_prefix="shared context",
+            requests=(
+                RequestSpec("one", "first question", 1),
+                RequestSpec("two", "second question", 1),
+            ),
+        )
+        backend = _PromptRecordingBackend()
+
+        run_workload(workload, backend, VirtualClock())
+
+        self.assertEqual(
+            backend.prompts,
+            [
+                "shared context\n\nfirst question",
+                "shared context\n\nsecond question",
+            ],
+        )
 
 
 if __name__ == "__main__":
