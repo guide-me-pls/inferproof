@@ -304,7 +304,7 @@ def run_vllm(
             handle = pynvml.nvmlDeviceGetHandleByIndex(0)
             info = pynvml.nvmlDeviceGetMemoryInfo(handle)
             return info.used / 1_000_000_000
-        except Exception:
+        except Exception:  # noqa: BLE001 - NVML failures must not abort a run
             return None
 
     def generate(request_id: str, prompt: str, max_tokens: int) -> dict[str, Any]:

@@ -281,11 +281,14 @@ endpoint, collect repeated runs, and publish comparable evidence. Contribution
 rules are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 A real generated report is available at
 [`benchmarks/reports/2026-12-21-mlx-long-prefix-cache-quality-decision.html`](benchmarks/reports/2026-12-21-mlx-long-prefix-cache-quality-decision.html).
-The Kaggle T4 model matrix and runner are documented in
-[`eval/README.md`](eval/README.md).
 Its baseline and candidate both pass the deterministic
 [`quality/long-prefix-quality.json`](quality/long-prefix-quality.json) rubric,
 but the candidate remains rejected by the exact gate.
+The Kaggle T4 model matrix and runner are documented in
+[`eval/README.md`](eval/README.md).
+The first real NVIDIA result, a 12.97× TTFT reduction from vLLM prefix caching
+on a shared 1.5k-token prefix with 6/6 exact token matches, is recorded in
+[`benchmarks/2026-12-21-kaggle-t4-vllm-prefix-cache.md`](benchmarks/2026-12-21-kaggle-t4-vllm-prefix-cache.md).
 
 ## Known limits
 

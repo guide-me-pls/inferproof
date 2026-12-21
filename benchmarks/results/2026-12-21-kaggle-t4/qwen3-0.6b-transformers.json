@@ -1,0 +1,341 @@
+{
+  "engine": "transformers",
+  "model_load_s": 13.063007260000006,
+  "config": {
+    "dtype": "float16",
+    "max_model_len": 4096,
+    "max_new_tokens": null
+  },
+  "tasks": [
+    {
+      "id": "arithmetic",
+      "category": "math",
+      "text": "37 × 19 = ",
+      "token_ids": [
+        18,
+        22,
+        24768,
+        220,
+        16,
+        24,
+        284,
+        220
+      ],
+      "output_tokens": 8,
+      "ttft_s": 1.8346686140000088,
+      "tpot_s": 0.03350671514285913,
+      "total_s": 2.0692156200000227,
+      "output_tokens_per_second": 3.866199308895567,
+      "peak_memory_gb": 1.206816768,
+      "quality": {
+        "passed": false,
+        "failures": [
+          "missing any required text: '703'"
+        ]
+      }
+    },
+    {
+      "id": "code",
+      "category": "code",
+      "text": "```python\ndef is_palindrome(s):\n    # Convert to lowercase and remove non-alphanumeric characters\n    s = ''.join([c.lower() for c in s if c.isalnum()])\n    return s == s[::-1]\n```",
+      "token_ids": [
+        73594,
+        12669,
+        198,
+        750,
+        374,
+        73310,
+        36058,
+        1141,
+        982,
+        262,
+        671,
+        7169,
+        311,
+        42047,
+        323,
+        4057,
+        2477,
+        18779,
+        65788,
+        5766,
+        198,
+        262,
+        274,
+        284,
+        42863,
+        5987,
+        2561,
+        66,
+        18073,
+        368,
+        369,
+        272,
+        304,
+        274,
+        421,
+        272,
+        2079,
+        93362,
+        56024,
+        262,
+        470,
+        274,
+        621,
+        274,
+        62154,
+        16,
+        921,
+        73594,
+        151645
+      ],
+      "output_tokens": 49,
+      "ttft_s": 0.16815095199996222,
+      "tpot_s": 0.04376016583333353,
+      "total_s": 2.2686389119999717,
+      "output_tokens_per_second": 21.598853718330567,
+      "peak_memory_gb": 1.214046208,
+      "quality": {
+        "passed": false,
+        "failures": [
+          "found forbidden text: '```'"
+        ]
+      }
+    },
+    {
+      "id": "json-extraction",
+      "category": "structured-output",
+      "text": "```json\n{\n  \"name\": \"Alice\",\n  \"city\": \"Shenzhen\"\n}\n```",
+      "token_ids": [
+        73594,
+        2236,
+        198,
+        515,
+        220,
+        330,
+        606,
+        788,
+        330,
+        61686,
+        756,
+        220,
+        330,
+        8926,
+        788,
+        330,
+        2016,
+        78411,
+        698,
+        532,
+        73594,
+        151645
+      ],
+      "output_tokens": 22,
+      "ttft_s": 0.14149131599998555,
+      "tpot_s": 0.04086323661904804,
+      "total_s": 0.9996192849999943,
+      "output_tokens_per_second": 22.008378919980647,
+      "peak_memory_gb": 1.209914368,
+      "quality": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "id": "kv-explanation",
+      "category": "explanation",
+      "text": "The KV cache reduces decode work by storing frequently accessed key-value pairs, allowing the decoder to quickly retrieve these values without reprocessing the entire input, which minimizes the number of operations required.",
+      "token_ids": [
+        785,
+        84648,
+        6500,
+        25271,
+        16895,
+        975,
+        553,
+        27572,
+        13814,
+        24758,
+        1376,
+        19083,
+        13530,
+        11,
+        10693,
+        279,
+        24551,
+        311,
+        6157,
+        17179,
+        1493,
+        2750,
+        2041,
+        312,
+        20660,
+        279,
+        4453,
+        1946,
+        11,
+        892,
+        21187,
+        4756,
+        279,
+        1372,
+        315,
+        7525,
+        2567,
+        13,
+        151645
+      ],
+      "output_tokens": 39,
+      "ttft_s": 0.10646966899997778,
+      "tpot_s": 0.04410590152631537,
+      "total_s": 1.7824939269999618,
+      "output_tokens_per_second": 21.879457432788683,
+      "peak_memory_gb": 1.212423168,
+      "quality": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "id": "speed-reasoning",
+      "category": "reasoning",
+      "text": "The average speed is $ \\frac{120 \\text{ km}}",
+      "token_ids": [
+        785,
+        5461,
+        4628,
+        374,
+        400,
+        1124,
+        37018,
+        90,
+        16,
+        17,
+        15,
+        1124,
+        1318,
+        90,
+        13136,
+        3417
+      ],
+      "output_tokens": 16,
+      "ttft_s": 0.0973989470000447,
+      "tpot_s": 0.04198548159999973,
+      "total_s": 0.7271811710000406,
+      "output_tokens_per_second": 22.002769925954404,
+      "peak_memory_gb": 1.209619456,
+      "quality": {
+        "passed": false,
+        "failures": [
+          "missing any required text: '60'"
+        ]
+      }
+    },
+    {
+      "id": "long-context",
+      "category": "long-context",
+      "text": "The main condition under which prefix caching helps is when **prefixes are long, repeated frequently, and numerically identical**. This allows the cache to retain the",
+      "token_ids": [
+        785,
+        1887,
+        2971,
+        1212,
+        892,
+        9252,
+        47430,
+        8609,
+        374,
+        979,
+        3070,
+        11849,
+        288,
+        525,
+        1293,
+        11,
+        11504,
+        13814,
+        11,
+        323,
+        7857,
+        2673,
+        19516,
+        334,
+        13,
+        1096,
+        6147,
+        279,
+        6500,
+        311,
+        14060,
+        279
+      ],
+      "output_tokens": 32,
+      "ttft_s": 0.10538697599997704,
+      "tpot_s": 0.044014114709676914,
+      "total_s": 1.4698245319999614,
+      "output_tokens_per_second": 21.77130623643778,
+      "peak_memory_gb": 1.230729216,
+      "quality": {
+        "passed": true,
+        "failures": []
+      }
+    }
+  ],
+  "schema_version": "0.1",
+  "kind": "kaggle_model_eval",
+  "model": {
+    "id": "qwen3-0.6b",
+    "hf_id": "Qwen/Qwen3-0.6B",
+    "family": "Qwen3",
+    "parameters_b": 0.75,
+    "tier": "smoke",
+    "engine": "transformers",
+    "min_vram_gb": 4,
+    "max_model_len": 4096,
+    "notes": "Fast pipeline and correctness smoke test."
+  },
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "torch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "device": "Tesla T4",
+    "capability": [
+      7,
+      5
+    ],
+    "device_count": 2
+  },
+  "summary": {
+    "task_count": 6,
+    "quality_passed": 3,
+    "ttft_s": {
+      "median": 0.12398049249998166,
+      "min": 0.0973989470000447,
+      "max": 1.8346686140000088
+    },
+    "tpot_s": {
+      "median": 0.04287282371666663,
+      "min": 0.03350671514285913,
+      "max": 0.04410590152631537
+    },
+    "total_s": {
+      "median": 1.6261592294999616,
+      "min": 0.7271811710000406,
+      "max": 2.2686389119999717
+    },
+    "output_tokens_per_second": {
+      "median": 21.825381834613232,
+      "min": 3.866199308895567,
+      "max": 22.008378919980647
+    },
+    "peak_memory_gb": {
+      "median": 1.2111687679999998,
+      "min": 1.206816768,
+      "max": 1.230729216
+    }
+  }
+}

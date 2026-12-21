@@ -1,12 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.3.18
 
 - Time vLLM TTFT from `LLMEngine.step()` token events instead of
   `RequestOutput.metrics`, which is `None` in vLLM 0.35.
 - Add `eval/prefix_eval.py`: a shared-prefix A/B with exact token-id
   correctness, `num_cached_tokens`, and NVML device-memory sampling.
 - Add `eval/vllm_api_probe.py` to check the vLLM API surface after upgrades.
+- Record the first real NVIDIA T4 result: vLLM prefix caching cut median TTFT
+  from 1.4746 s to 0.1137 s (12.97×) with 6/6 exact token matches on a
+  1,540-token shared prefix.
 
 ## 0.3.17
 

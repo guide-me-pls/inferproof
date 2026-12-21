@@ -123,7 +123,7 @@ def run_once(
             pynvml.nvmlInit()
             handle = pynvml.nvmlDeviceGetHandleByIndex(0)
             return pynvml.nvmlDeviceGetMemoryInfo(handle).used / 1_000_000_000
-        except Exception:
+        except Exception:  # noqa: BLE001 - NVML failures must not abort a run
             return None
 
     def generate(request_id: str, prompt: str, sampling: Any) -> dict[str, Any]:
