@@ -166,6 +166,26 @@ class VLLMHTTPIntegrationTest(unittest.TestCase):
         self.assertFalse(report["passed"])
         self.assertFalse(report["model_present"])
 
+    def test_probe_uses_api_key_without_leaking_it(self) -> None:
+        base_url = f"http://127.0.0.1:{self.server.server_port}"
+        backend = VLLMBackend(
+            base_url=base_url,
+            model="test-model",
+            timeout_s=5,
+            api_key="test-secret",
+        )
+
+        report = backend.probe()
+
+        self.assertTrue(report["passed"])
+        self.assertTrue(
+            any(
+                record["headers"].get("Authorization") == "Bearer test-secret"
+                for record in _VLLMHandler.payloads
+            )
+        )
+        self.assertNotIn("test-secret", json.dumps(report))
+
 
 if __name__ == "__main__":
     unittest.main()

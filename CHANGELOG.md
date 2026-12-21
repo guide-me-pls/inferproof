@@ -7,6 +7,8 @@
 - Add bug, benchmark-proposal, and pull-request templates.
 - Record a SHA-256 digest for every quality suite.
 - Support `INFERPROOF_API_KEY` to avoid exposing bearer tokens in process arguments.
+- Verify the vLLM probe sends authorization headers without writing the token
+  into its report.
 
 ## 0.3.14
 
