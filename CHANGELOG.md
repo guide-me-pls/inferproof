@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.8
+
+- Add per-request and aggregate token-agreement diagnostics for approximate
+  optimization experiments.
+- Keep exact token-id equality as the only automatic acceptance gate.
+
 ## 0.3.7
 
 - Add a long shared-context prefix-cache experiment with about 500 prompt tokens.

@@ -195,6 +195,9 @@ The comparison passes only when:
 
 `compare` exits with status `2` when correctness fails. A faster run with
 different tokens is not an acceleration result.
+For approximate optimizations, the report also includes token agreement
+(`matching_token_positions / compared_token_positions`) as a diagnostic. Token
+agreement never changes the exact-output acceptance gate.
 
 For noisy microbenchmarks, aggregate multiple runs:
 

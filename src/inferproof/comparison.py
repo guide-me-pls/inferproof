@@ -75,6 +75,22 @@ def compare_run_documents(
         item["status"] in {"missing_reference", "missing_candidate"}
         for item in request_comparisons
     )
+    comparable = [
+        item
+        for item in request_comparisons
+        if item.get("compared_token_positions") is not None
+    ]
+    matching_token_positions = sum(
+        item["matching_token_positions"] for item in comparable
+    )
+    compared_token_positions = sum(
+        item["compared_token_positions"] for item in comparable
+    )
+    token_agreement = (
+        matching_token_positions / compared_token_positions
+        if compared_token_positions
+        else None
+    )
     reference_invariants = _invariant_config(reference)
     candidate_invariants = _invariant_config(candidate)
     invariants_same = reference_invariants == candidate_invariants
@@ -130,6 +146,9 @@ def compare_run_documents(
             "mismatches": mismatches,
             "unverifiable": unverifiable,
             "missing_requests": missing,
+            "matching_token_positions": matching_token_positions,
+            "compared_token_positions": compared_token_positions,
+            "token_agreement": token_agreement,
             "requests": request_comparisons,
         },
         "performance": performance,
@@ -217,9 +236,16 @@ def _compare_request(
             "request_id": request_id,
             "status": "match",
             "output_tokens": len(reference_tokens),
+            "matching_token_positions": len(reference_tokens),
+            "compared_token_positions": len(reference_tokens),
         }
 
     divergence_index = _first_divergence(reference_tokens, candidate_tokens)
+    matching_token_positions = sum(
+        reference_token == candidate_token
+        for reference_token, candidate_token in zip(reference_tokens, candidate_tokens)
+    )
+    compared_token_positions = max(len(reference_tokens), len(candidate_tokens))
     return {
         "request_id": request_id,
         "status": "mismatch",
@@ -228,6 +254,8 @@ def _compare_request(
         "first_divergence_index": divergence_index,
         "reference_token_id": _at(reference_tokens, divergence_index),
         "candidate_token_id": _at(candidate_tokens, divergence_index),
+        "matching_token_positions": matching_token_positions,
+        "compared_token_positions": compared_token_positions,
     }
 
 

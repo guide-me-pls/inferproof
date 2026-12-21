@@ -81,6 +81,7 @@ class ComparisonTest(unittest.TestCase):
         self.assertTrue(report["accepted"])
         self.assertEqual(report["correctness"]["exact_matches"], 1)
         self.assertEqual(report["correctness"]["mismatches"], 0)
+        self.assertEqual(report["correctness"]["token_agreement"], 1.0)
         throughput = report["performance"]["output_tokens_per_second"]
         self.assertAlmostEqual(throughput["percent_delta"], 20)
         ttft = report["performance"]["ttft_p50_ms"]
@@ -102,6 +103,9 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual(request["first_divergence_index"], 1)
         self.assertEqual(request["reference_token_id"], 2)
         self.assertEqual(request["candidate_token_id"], 9)
+        self.assertEqual(report["correctness"]["matching_token_positions"], 2)
+        self.assertEqual(report["correctness"]["compared_token_positions"], 3)
+        self.assertAlmostEqual(report["correctness"]["token_agreement"], 2 / 3)
 
     def test_missing_token_ids_are_not_accepted(self) -> None:
         reference = _result(token_ids=[1, 2, 3])

@@ -29,6 +29,7 @@ Median comparison:
 - TTFT p50: `33.07 -> 17.20 ms`, about `-48.0%`;
 - candidate runs were deterministic with respect to each other;
 - only `2/3` requests matched the uncached reference token ids exactly.
+- token agreement was `45/48`, or `93.75%`.
 
 The third request diverged at output token 13. Increasing suffix recomputation
 to 64, 128, or 256 tokens still produced `2/3` exact matches.

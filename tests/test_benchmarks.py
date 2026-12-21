@@ -136,6 +136,8 @@ class CommittedBenchmarkTest(unittest.TestCase):
 
         self.assertFalse(report["accepted"])
         self.assertEqual(report["correctness"]["exact_matches"], 2)
+        self.assertLess(report["correctness"]["token_agreement"], 1.0)
+        self.assertGreater(report["correctness"]["token_agreement"], 0.9)
         self.assertEqual(
             [
                 request["metadata"]["prefix_cache_hit_tokens"]
