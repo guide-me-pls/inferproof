@@ -78,6 +78,17 @@
       "min_vram_gb": 16,
       "max_model_len": 2048,
       "notes": "NVFP4 checkpoint for Blackwell (SM100+); expected to reject T4 (SM75)."
+    },
+    {
+      "id": "qwen3.8-27b-nvfp4",
+      "hf_id": "nvidia/Qwen3.8-27B-NVFP4-QAD",
+      "family": "Qwen3.8",
+      "parameters_b": 27.8,
+      "tier": "large-multimodal",
+      "engine": "vllm",
+      "min_vram_gb": 20,
+      "max_model_len": 2048,
+      "notes": "Needs T4 x2 (TP=2), --skip-mm-profiling and --kv-cache-dtype float16 on SM75."
     }
   ]
 }
