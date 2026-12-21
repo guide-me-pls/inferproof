@@ -111,6 +111,16 @@ because both wrap the answer in Markdown fences.
 
 raw: [`results/2026-12-21-kaggle-t4/qwen3-8b-awq-vllm.json`](results/2026-12-21-kaggle-t4/qwen3-8b-awq-vllm.json)
 
+## Not measured: Qwen3.5-4B
+
+`Qwen3.5-4B` is a hybrid Qwen GDN model with a vision tower.
+vLLM 0.35 loaded the weights and completed a 90.5 s multimodal warmup, then
+stalled for more than five minutes while profiling the vision encoder / CUDA
+graphs on the T4 (encoder cache raised to 16,384 tokens, 0.08 GiB taken from
+the KV cache). The run was stopped before any task completed, so no metrics
+are reported for it. On this host the multimodal warmup path is not practical;
+the text-only 4B and 8B-AWQ models are the usable targets.
+
 ## Limits
 
 - one T4, one repetition, six requests; this is a mechanism check, not a

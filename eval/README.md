@@ -24,6 +24,11 @@ See [`model_matrix.json`](model_matrix.json):
 Do not use `Qwen3.8-27B` or `Qwen4-35B-A3B` on a 16 GB T4 as the first
 experiment. They require a different hardware profile.
 
+`Qwen3.5-4B` is multimodal: vLLM 0.35 completes a
+90 s multimodal warmup and then stalls in vision-encoder profiling on a T4, so
+the text-only models are the usable T4 targets. See
+[`../benchmarks/2026-12-21-kaggle-t4-vllm-prefix-cache.md`](../benchmarks/2026-12-21-kaggle-t4-vllm-prefix-cache.md).
+
 ## Run from a Kaggle notebook
 
 Enable **Phone verification** first. Kaggle disables GPU/TPU and Internet until
