@@ -20,6 +20,9 @@ class MLXBackend:
         model_id: str | None = None,
         temp: float = 0.0,
         max_kv_size: int | None = None,
+        ignore_eos: bool = True,
+        chat_template: bool = True,
+        enable_thinking: bool = False,
     ) -> None:
         try:
             from mlx_lm import load
@@ -40,6 +43,9 @@ class MLXBackend:
         self._model_id = model_id
         self._temp = temp
         self._max_kv_size = max_kv_size
+        self._ignore_eos = ignore_eos
+        self._chat_template = chat_template
+        self._enable_thinking = enable_thinking
         self._model, self._tokenizer = load(model_path)
 
     @property
@@ -49,6 +55,9 @@ class MLXBackend:
             "model_id": self._model_id,
             "temp": self._temp,
             "max_kv_size": self._max_kv_size,
+            "ignore_eos": self._ignore_eos,
+            "chat_template": self._chat_template,
+            "enable_thinking": self._enable_thinking,
             "token_count_source": "stream_generate_yields",
         }
 
@@ -65,7 +74,19 @@ class MLXBackend:
         }
         if self._max_kv_size is not None:
             kwargs["max_kv_size"] = self._max_kv_size
+        eos_token_ids = _eos_token_ids(self._tokenizer)
+        if self._ignore_eos and eos_token_ids:
+            import mlx.core as mx
 
+            eos_array = mx.array(eos_token_ids)
+
+            def suppress_eos(tokens: Any, logits: Any) -> Any:
+                del tokens
+                return logits.at[:, eos_array].add(-mx.inf)
+
+            kwargs["logits_processors"] = [suppress_eos]
+
+        prompt, prompt_format = self._format_prompt(request.prompt)
         started_ns = clock.now_ns()
         token_timestamps: list[int] = []
         token_ids: list[int] = []
@@ -73,7 +94,7 @@ class MLXBackend:
         for generated in stream_generate(
             self._model,
             self._tokenizer,
-            request.prompt,
+            prompt,
             **kwargs,
         ):
             token_id = getattr(generated, "token", None)
@@ -98,6 +119,29 @@ class MLXBackend:
                 "token_ids": token_ids,
                 "token_count_source": "stream_generate_yields",
                 "finish_reason": finish_reason,
+                "eos_blocked": bool(self._ignore_eos and eos_token_ids),
+                "prompt_format": prompt_format,
+                "thinking_disabled": self._chat_template
+                and not self._enable_thinking,
             },
         )
+
+    def _format_prompt(self, prompt: str) -> tuple[str, str]:
+        if self._chat_template and hasattr(self._tokenizer, "apply_chat_template"):
+            formatted = self._tokenizer.apply_chat_template(
+                [{"role": "user", "content": prompt}],
+                tokenize=False,
+                add_generation_prompt=True,
+                enable_thinking=self._enable_thinking,
+            )
+            return str(formatted), "chat_template"
+        return prompt, "raw"
+
+
+def _eos_token_ids(tokenizer: Any) -> list[int]:
+    raw_ids = getattr(tokenizer, "eos_token_ids", None)
+    if raw_ids is not None:
+        return sorted({int(token_id) for token_id in raw_ids})
+    raw_id = getattr(tokenizer, "eos_token_id", None)
+    return [] if raw_id is None else [int(raw_id)]
 

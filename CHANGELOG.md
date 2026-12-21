@@ -8,6 +8,10 @@
 - Require matching concurrency, warmup, and clock configuration for acceptance.
 - Add unmeasured warmup runs for real backends.
 - Record the requested model id alongside the local MLX model path.
+- Force fixed output lengths by default across MLX and vLLM; add opt-out
+  `--respect-eos`.
+- Add chat-template input by default with thinking disabled; add
+  `--raw-prompt` and `--enable-thinking`.
 - Exercise the comparison path in CI.
 
 ## 0.1.0

@@ -78,6 +78,21 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help="unmeasured warmup requests; defaults to 1 for real backends",
     )
+    run_parser.add_argument(
+        "--respect-eos",
+        action="store_true",
+        help="stop at model EOS instead of forcing the requested output length",
+    )
+    run_parser.add_argument(
+        "--raw-prompt",
+        action="store_true",
+        help="disable the chat template and send the prompt as completion text",
+    )
+    run_parser.add_argument(
+        "--enable-thinking",
+        action="store_true",
+        help="preserve model thinking behavior when a chat template is used",
+    )
 
     compare_parser = subparsers.add_parser(
         "compare",
@@ -97,6 +112,9 @@ def _build_backend(name: str, workload_model: str, args: argparse.Namespace) -> 
             model_path=args.model_path or workload_model,
             model_id=workload_model,
             max_kv_size=args.max_kv_size,
+            ignore_eos=not args.respect_eos,
+            chat_template=not args.raw_prompt,
+            enable_thinking=args.enable_thinking,
         )
     if name == "vllm":
         return VLLMBackend(
@@ -104,6 +122,9 @@ def _build_backend(name: str, workload_model: str, args: argparse.Namespace) -> 
             api_key=args.api_key,
             timeout_s=args.timeout_s,
             model=args.model or workload_model,
+            ignore_eos=not args.respect_eos,
+            chat_template=not args.raw_prompt,
+            enable_thinking=args.enable_thinking,
         )
     raise ValueError(f"unknown backend: {name}")
 

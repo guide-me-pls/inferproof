@@ -1,0 +1,274 @@
+{
+  "schema_version": "0.1",
+  "run_id": "mlx-qwen3-0.6b-4bit-smoke-18f32a5ebab8da68",
+  "workload": {
+    "schema_version": "0.1",
+    "name": "mlx-qwen3-0.6b-4bit-smoke",
+    "model": "mlx-community/Qwen3-0.6B-4bit",
+    "seed": 42,
+    "requests": [
+      {
+        "id": "short",
+        "prompt": "Explain KV cache in one sentence.",
+        "max_new_tokens": 8,
+        "metadata": {}
+      },
+      {
+        "id": "medium",
+        "prompt": "Why does continuous batching improve GPU utilization?",
+        "max_new_tokens": 16,
+        "metadata": {}
+      },
+      {
+        "id": "long",
+        "prompt": "Compare TTFT and TPOT for interactive and batch workloads.",
+        "max_new_tokens": 32,
+        "metadata": {}
+      }
+    ]
+  },
+  "backend": {
+    "name": "mlx",
+    "config": {
+      "model_path": ".models/Qwen3-0.6B-4bit",
+      "model_id": "mlx-community/Qwen3-0.6B-4bit",
+      "temp": 0.0,
+      "max_kv_size": null,
+      "ignore_eos": true,
+      "chat_template": true,
+      "enable_thinking": false,
+      "token_count_source": "stream_generate_yields"
+    }
+  },
+  "concurrency": 1,
+  "warmup_runs": 1,
+  "clock": "RealClock",
+  "started_ns": 87409194973583,
+  "finished_ns": 87409391324583,
+  "metrics": {
+    "request_count": 3,
+    "success_count": 3,
+    "error_count": 0,
+    "output_tokens": 56,
+    "wall_time_ms": 196.351,
+    "output_tokens_per_second": 285.2035385610463,
+    "latency_ms": {
+      "ttft": {
+        "p50": 12.830541,
+        "p95": 13.289667
+      },
+      "tpot": {
+        "p50": 3.0475833333333333,
+        "p95": 3.146279714285714
+      },
+      "end_to_end": {
+        "p50": 58.544291,
+        "p95": 102.151625
+      }
+    }
+  },
+  "requests": [
+    {
+      "request_id": "short",
+      "started_ns": 87409195085416,
+      "first_token_ns": 87409208375083,
+      "finished_ns": 87409230399041,
+      "token_timestamps_ns": [
+        87409208375083,
+        87409211709208,
+        87409214684750,
+        87409217433250,
+        87409220512083,
+        87409223549000,
+        87409226731166,
+        87409229449958
+      ],
+      "output_tokens": 8,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          785,
+          84648,
+          6500,
+          374,
+          264,
+          943,
+          315,
+          4938
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true
+      },
+      "metrics": {
+        "request_id": "short",
+        "status": "ok",
+        "output_tokens": 8,
+        "ttft_ms": 13.289667,
+        "tpot_ms": 3.146279714285714,
+        "end_to_end_ms": 35.313625,
+        "output_tokens_per_second": 226.5414553164678
+      }
+    },
+    {
+      "request_id": "medium",
+      "started_ns": 87409230505250,
+      "first_token_ns": 87409243335791,
+      "finished_ns": 87409289049541,
+      "token_timestamps_ns": [
+        87409243335791,
+        87409246818666,
+        87409249834791,
+        87409252973083,
+        87409255770541,
+        87409258706708,
+        87409261686250,
+        87409264848791,
+        87409267873416,
+        87409270408583,
+        87409273114083,
+        87409276185250,
+        87409279239041,
+        87409282105291,
+        87409285228958,
+        87409288107083
+      ],
+      "output_tokens": 16,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          94780,
+          84256,
+          320,
+          18654,
+          3881,
+          438,
+          3070,
+          14049,
+          287,
+          334,
+          304,
+          24231,
+          8,
+          19257,
+          311,
+          279
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true
+      },
+      "metrics": {
+        "request_id": "medium",
+        "status": "ok",
+        "output_tokens": 16,
+        "ttft_ms": 12.830541,
+        "tpot_ms": 3.0475833333333333,
+        "end_to_end_ms": 58.544291,
+        "output_tokens_per_second": 273.2973570386223
+      }
+    },
+    {
+      "request_id": "long",
+      "started_ns": 87409289159458,
+      "first_token_ns": 87409301825166,
+      "finished_ns": 87409391311083,
+      "token_timestamps_ns": [
+        87409301825166,
+        87409305283500,
+        87409308066250,
+        87409311013666,
+        87409313762208,
+        87409316733166,
+        87409319652125,
+        87409322577791,
+        87409325654125,
+        87409328296791,
+        87409330785375,
+        87409333613541,
+        87409336596750,
+        87409339556666,
+        87409341872000,
+        87409345156500,
+        87409347723833,
+        87409350523750,
+        87409353434458,
+        87409356184666,
+        87409358906458,
+        87409361758500,
+        87409364346750,
+        87409367129166,
+        87409370091916,
+        87409372903583,
+        87409375553625,
+        87409378310916,
+        87409381459708,
+        87409384414541,
+        87409387587708,
+        87409390514708
+      ],
+      "output_tokens": 32,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          334,
+          14903,
+          3994,
+          334,
+          320,
+          334,
+          51,
+          9300,
+          291,
+          11,
+          4120,
+          12,
+          23750,
+          292,
+          11,
+          323,
+          42380,
+          12,
+          23750,
+          292,
+          334,
+          8,
+          323,
+          3070,
+          4239,
+          1793,
+          334,
+          320,
+          334,
+          1462,
+          12,
+          23750
+        ],
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true
+      },
+      "metrics": {
+        "request_id": "long",
+        "status": "ok",
+        "output_tokens": 32,
+        "ttft_ms": 12.665708,
+        "tpot_ms": 2.886642483870968,
+        "end_to_end_ms": 102.151625,
+        "output_tokens_per_second": 313.25982332635436
+      }
+    }
+  ]
+}

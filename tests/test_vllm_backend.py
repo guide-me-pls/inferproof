@@ -8,6 +8,33 @@ from inferproof.workload import RequestSpec
 
 
 class VLLMBackendTest(unittest.TestCase):
+    def test_defaults_to_chat_completions_and_disables_thinking(self) -> None:
+        backend = VLLMBackend(timeout_s=5)
+
+        payload = backend._request_payload(
+            RequestSpec(request_id="one", prompt="hello", max_new_tokens=3)
+        )
+
+        self.assertEqual(
+            payload["messages"],
+            [{"role": "user", "content": "hello"}],
+        )
+        self.assertEqual(
+            payload["chat_template_kwargs"],
+            {"enable_thinking": False},
+        )
+        self.assertNotIn("prompt", payload)
+
+    def test_raw_prompt_mode_uses_completion_payload(self) -> None:
+        backend = VLLMBackend(timeout_s=5, chat_template=False)
+
+        payload = backend._request_payload(
+            RequestSpec(request_id="one", prompt="hello", max_new_tokens=3)
+        )
+
+        self.assertEqual(payload["prompt"], "hello")
+        self.assertNotIn("messages", payload)
+
     def test_reads_token_ids_and_marks_coalesced_chunks(self) -> None:
         backend = VLLMBackend(timeout_s=5)
         clock = VirtualClock()

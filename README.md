@@ -126,6 +126,10 @@ when the first token-bearing chunk reaches the client. For the cleanest TPOT
 measurement, configure the server to stream every token instead of coalescing
 them.
 
+Both real backends apply the model chat template by default and disable model
+thinking for reproducible benchmark outputs. Use `--raw-prompt` for raw
+completion input or `--enable-thinking` to preserve thinking behavior.
+
 ## Compare an optimization
 
 Every performance comparison must first pass correctness:
@@ -174,6 +178,10 @@ The first real Apple Silicon baseline and its raw result files are recorded in
   mlx-lm concurrency semantics are validated.
 - Real backends default to one unmeasured warmup request so Metal compilation
   and connection setup do not masquerade as inference speedups.
+- Real backends force the requested output length by default. Use
+  `--respect-eos` to measure natural stopping behavior instead.
+- Default benchmark prompts are chat-template formatted with thinking disabled;
+  raw and thinking-enabled modes are explicit opt-outs.
 - Exact comparison requires `metadata.token_ids`. Text-only runs are reported
   as unverifiable rather than silently accepted.
 

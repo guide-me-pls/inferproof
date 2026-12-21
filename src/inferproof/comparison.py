@@ -253,10 +253,25 @@ def _backend_name(document: dict[str, Any]) -> str | None:
 
 
 def _execution_config(document: dict[str, Any]) -> dict[str, Any]:
+    backend = document.get("backend")
+    backend_config = backend.get("config") if isinstance(backend, dict) else None
+    if not isinstance(backend_config, dict):
+        backend_config = {}
+    behavior_keys = (
+        "ignore_eos",
+        "chat_template",
+        "enable_thinking",
+        "temp",
+    )
     return {
         "concurrency": document.get("concurrency"),
         "warmup_runs": document.get("warmup_runs", 0),
         "clock": document.get("clock"),
+        "behavior": {
+            key: backend_config[key]
+            for key in behavior_keys
+            if key in backend_config
+        },
     }
 
 

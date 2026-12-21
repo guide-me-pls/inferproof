@@ -3,5 +3,5 @@ __pycache__/
 *.py[cod]
 .venv/
 .models/
-results/
+/results/
 

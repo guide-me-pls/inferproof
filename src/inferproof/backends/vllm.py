@@ -40,6 +40,9 @@ class VLLMBackend:
         api_key: str | None = None,
         timeout_s: float = 600.0,
         model: str | None = None,
+        ignore_eos: bool = True,
+        chat_template: bool = True,
+        enable_thinking: bool = False,
     ) -> None:
         try:
             import httpx
@@ -59,6 +62,9 @@ class VLLMBackend:
         self._api_key = api_key
         self._timeout_s = timeout_s
         self._model = model
+        self._ignore_eos = ignore_eos
+        self._chat_template = chat_template
+        self._enable_thinking = enable_thinking
 
     @property
     def config(self) -> dict[str, Any]:
@@ -66,19 +72,19 @@ class VLLMBackend:
             "base_url": self._base_url,
             "model_override": self._model,
             "timeout_s": self._timeout_s,
+            "ignore_eos": self._ignore_eos,
+            "chat_template": self._chat_template,
+            "enable_thinking": self._enable_thinking,
             "token_count_source": "return_token_ids",
         }
 
     def generate(self, request: RequestSpec, clock: Clock) -> RequestTrace:
-        payload = {
-            "model": self._model or "default",
-            "prompt": request.prompt,
-            "max_tokens": request.max_new_tokens,
-            "temperature": 0,
-            "ignore_eos": True,
-            "stream": True,
-            "return_token_ids": True,
-        }
+        payload = self._request_payload(request)
+        endpoint = (
+            "/v1/chat/completions"
+            if self._chat_template
+            else "/v1/completions"
+        )
         headers = {"Content-Type": "application/json"}
         if self._api_key:
             headers["Authorization"] = f"Bearer {self._api_key}"
@@ -89,7 +95,7 @@ class VLLMBackend:
         with self._httpx.Client(timeout=timeout) as client:
             with client.stream(
                 "POST",
-                f"{self._base_url}/v1/completions",
+                f"{self._base_url}{endpoint}",
                 json=payload,
                 headers=headers,
             ) as response:
@@ -107,6 +113,23 @@ class VLLMBackend:
                 )
 
         raise AssertionError("unreachable")
+
+    def _request_payload(self, request: RequestSpec) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "model": self._model or "default",
+            "max_tokens": request.max_new_tokens,
+            "temperature": 0,
+            "ignore_eos": self._ignore_eos,
+            "stream": True,
+            "return_token_ids": True,
+        }
+        if self._chat_template:
+            payload["messages"] = [{"role": "user", "content": request.prompt}]
+            if not self._enable_thinking:
+                payload["chat_template_kwargs"] = {"enable_thinking": False}
+        else:
+            payload["prompt"] = request.prompt
+        return payload
 
     def _trace_from_sse_lines(
         self,
@@ -153,6 +176,9 @@ class VLLMBackend:
             "token_count_source": "return_token_ids",
             "coalesced_chunks": coalesced_chunks,
             "saw_done": saw_done,
+            "prompt_format": "chat_template" if self._chat_template else "raw",
+            "thinking_disabled": self._chat_template
+            and not self._enable_thinking,
         }
         return RequestTrace(
             request_id=request.request_id,
