@@ -54,6 +54,12 @@ Median TTFT after the first request: **1.4746 s → 0.1137 s (12.97×)**.
 The first request is a cache miss and pays the full prefill, as expected.
 Peak device memory sampled through NVML was 13.47 GB in both runs.
 
+The experiment was repeated once in the same session
+(`prefix-cache-rep2`): **1.4791 s → 0.1126 s (13.13×)**, again with 6/6 exact
+token matches. The two independent runs therefore land at 12.97× and 13.13×.
+
+raw repeat: [`results/2026-12-21-kaggle-t4/prefix-cache-qwen3-4b-rep2.json`](results/2026-12-21-kaggle-t4/prefix-cache-qwen3-4b-rep2.json)
+
 ## Correctness
 
 - all 6 requests produced exactly the same token ids in both runs;

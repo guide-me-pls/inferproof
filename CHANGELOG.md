@@ -8,6 +8,8 @@
 - Record that `Qwen3.5-4B` stalls in vLLM 0.35
   vision-encoder profiling on a T4 after a 90 s multimodal warmup; no metrics
   are reported for it.
+- Reproduce the T4 prefix-cache result in a second run: 1.4791 s → 0.1126 s
+  (13.13×) with 6/6 exact token matches, alongside the first run's 12.97×.
 
 ## 0.3.18
 

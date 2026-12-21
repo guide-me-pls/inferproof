@@ -10,11 +10,14 @@ enabling prefix caching for six requests that share a 1,540-token prefix reduced
 median TTFT after the first request from 1.4746 s to 0.1137 s (12.97×), while
 all six requests matched the no-cache reference token ids exactly and produced
 the same 32 output tokens. Cache-hit requests report 1,536 cached prompt tokens.
+A second independent run reproduced the result at 1.4791 s → 0.1126 s (13.13×)
+with 6/6 exact matches.
 
 Evidence:
 
 - [Experiment note](../benchmarks/2026-12-21-kaggle-t4-vllm-prefix-cache.md)
 - [Raw result](../benchmarks/results/2026-12-21-kaggle-t4/prefix-cache-qwen3-4b.json)
+- [Repeat result](../benchmarks/results/2026-12-21-kaggle-t4/prefix-cache-qwen3-4b-rep2.json)
 
 Reversal: less than 2× TTFT reduction on a repeat, any token-id divergence, or
 insufficient KV-cache headroom after enabling the cache.
