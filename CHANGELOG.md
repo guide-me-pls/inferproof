@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.2
+
+- Add `inferproof aggregate` for correctness-checked repeated-run summaries.
+- Reject aggregation when workload, backend configuration, execution settings,
+  optimization settings, or token ids differ.
+- Commit machine-readable aggregate summaries for the baseline and
+  prefix-cache experiments.
+
 ## 0.3.1
 
 - Reset backend runtime cache state after warmup so warmup prompts cannot

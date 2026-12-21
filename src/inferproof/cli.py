@@ -9,6 +9,11 @@ from inferproof.backends.base import Backend
 from inferproof.backends.mlx import MLXBackend
 from inferproof.backends.mock import MockBackend
 from inferproof.backends.vllm import VLLMBackend
+from inferproof.aggregation import (
+    AggregationError,
+    aggregate_result_files,
+    write_aggregation,
+)
 from inferproof.clock import RealClock, VirtualClock
 from inferproof.comparison import (
     ComparisonError,
@@ -136,6 +141,13 @@ def _build_parser() -> argparse.ArgumentParser:
     compare_parser.add_argument("--reference", required=True, type=Path)
     compare_parser.add_argument("--candidate", required=True, type=Path)
     compare_parser.add_argument("--out", required=True, type=Path)
+
+    aggregate_parser = subparsers.add_parser(
+        "aggregate",
+        help="summarize repeated results after correctness/config checks",
+    )
+    aggregate_parser.add_argument("--results", nargs="+", required=True, type=Path)
+    aggregate_parser.add_argument("--out", required=True, type=Path)
     return parser
 
 
@@ -200,6 +212,26 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(message)
         print(f"report: {destination}")
         return 0 if correctness["passed"] else 2
+
+    if args.command == "aggregate":
+        try:
+            report = aggregate_result_files(args.results)
+        except (AggregationError, ComparisonError) as exc:
+            parser.error(str(exc))
+        destination = write_aggregation(report, args.out)
+        throughput = report["metrics"]["output_tokens_per_second"]
+        print(
+            f"runs: {report['run_count']} "
+            f"correctness: PASS ({report['run_count']}/{report['run_count']})"
+        )
+        if throughput is not None:
+            print(
+                "output tok/s: "
+                f"median={throughput['median']:.2f} "
+                f"range={throughput['min']:.2f}..{throughput['max']:.2f}"
+            )
+        print(f"report: {destination}")
+        return 0
 
     try:
         workload = load_workload(args.workload)

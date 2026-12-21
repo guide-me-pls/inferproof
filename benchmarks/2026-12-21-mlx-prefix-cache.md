@@ -91,6 +91,11 @@ the second and third reuse 102 and 103 prompt tokens after recomputation.
 The aggregate throughput improvement is small and not the basis of the claim.
 The repeatable signal is lower TTFT for requests that share a long prefix.
 
+Aggregate files:
+
+- `benchmarks/results/2026-12-21-mlx-prefix-cache-baseline-aggregate.json`
+- `benchmarks/results/2026-12-21-mlx-prefix-cache-candidate-aggregate.json`
+
 ## Reversal condition
 
 Reject or disable the optimization if another representative workload or model

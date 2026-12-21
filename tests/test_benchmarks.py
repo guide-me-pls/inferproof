@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
+from inferproof.aggregation import aggregate_run_documents
 from inferproof.comparison import (
     compare_run_documents,
     load_run_document,
@@ -73,6 +74,23 @@ class CommittedBenchmarkTest(unittest.TestCase):
                 ],
                 [0, 102, 103],
             )
+
+    def test_committed_repeated_runs_aggregate(self) -> None:
+        results = Path(__file__).resolve().parents[1] / "benchmarks" / "results"
+        documents = [
+            load_run_document(
+                results / f"2026-12-21-mlx-qwen3-0.6b-4bit-repeat-{run}.json"
+            )
+            for run in range(1, 5)
+        ]
+
+        report = aggregate_run_documents(documents)
+
+        self.assertEqual(report["run_count"], 4)
+        self.assertAlmostEqual(
+            report["metrics"]["output_tokens_per_second"]["median"],
+            285.0377054138475,
+        )
 
 
 if __name__ == "__main__":

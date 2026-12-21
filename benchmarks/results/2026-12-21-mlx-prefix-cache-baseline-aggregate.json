@@ -1,0 +1,164 @@
+{
+  "schema_version": "0.1",
+  "kind": "aggregate",
+  "run_count": 4,
+  "run_ids": [
+    "mlx-prefix-cache-18f32bd8007e62c8",
+    "mlx-prefix-cache-18f32bd8656e4a68",
+    "mlx-prefix-cache-18f32be90c790928",
+    "mlx-prefix-cache-18f32be97a0e6d20"
+  ],
+  "workload": {
+    "name": "mlx-prefix-cache",
+    "model": "mlx-community/Qwen3-0.6B-4bit"
+  },
+  "backend": {
+    "name": "mlx",
+    "config": {
+      "model_path": ".models/Qwen3-0.6B-4bit",
+      "model_id": "mlx-community/Qwen3-0.6B-4bit",
+      "temp": 0.0,
+      "max_kv_size": null,
+      "kv_bits": null,
+      "kv_group_size": 64,
+      "quantized_kv_start": 0,
+      "ignore_eos": true,
+      "chat_template": true,
+      "enable_thinking": false,
+      "prefix_cache": false,
+      "prefix_cache_size": 4,
+      "prefix_cache_recompute_tokens": 32,
+      "token_count_source": "stream_generate_yields"
+    }
+  },
+  "execution": {
+    "concurrency": 1,
+    "warmup_runs": 1,
+    "reset_after_warmup": true,
+    "clock": "RealClock"
+  },
+  "correctness": {
+    "passed": true,
+    "exact_matches": 4
+  },
+  "metrics": {
+    "wall_time_ms": {
+      "n": 4,
+      "median": 192.34493750000001,
+      "mean": 191.75435425,
+      "min": 184.501875,
+      "max": 197.825667,
+      "values": [
+        184.501875,
+        193.479917,
+        191.209958,
+        197.825667
+      ]
+    },
+    "output_tokens_per_second": {
+      "n": 4,
+      "median": 249.56035748716317,
+      "mean": 250.47963760531192,
+      "min": 242.63787772291448,
+      "max": 260.15995772400686,
+      "values": [
+        260.15995772400686,
+        248.0877640649391,
+        251.03295090938724,
+        242.63787772291448
+      ]
+    },
+    "peak_memory_gb_max": {
+      "n": 4,
+      "median": 0.629621712,
+      "mean": 0.62955617,
+      "min": 0.629359544,
+      "max": 0.629621712,
+      "values": [
+        0.629621712,
+        0.629621712,
+        0.629621712,
+        0.629359544
+      ]
+    },
+    "ttft_p50_ms": {
+      "n": 4,
+      "median": 18.379375,
+      "mean": 18.3998125,
+      "min": 17.895375,
+      "max": 18.945125,
+      "values": [
+        17.895375,
+        18.386791,
+        18.371959,
+        18.945125
+      ]
+    },
+    "ttft_p95_ms": {
+      "n": 4,
+      "median": 18.6566045,
+      "mean": 18.56452125,
+      "min": 17.989792,
+      "max": 18.955084,
+      "values": [
+        17.989792,
+        18.696042,
+        18.617167,
+        18.955084
+      ]
+    },
+    "tpot_p50_ms": {
+      "n": 4,
+      "median": 3.0265527666666667,
+      "mean": 3.02176805,
+      "min": 2.9165416666666664,
+      "max": 3.117425,
+      "values": [
+        2.9165416666666664,
+        3.065361066666667,
+        2.987744466666667,
+        3.117425
+      ]
+    },
+    "tpot_p95_ms": {
+      "n": 4,
+      "median": 3.147666666666667,
+      "mean": 3.1092701333333332,
+      "min": 2.9373222,
+      "max": 3.204425,
+      "values": [
+        2.9373222,
+        3.139236133333333,
+        3.1560972,
+        3.204425
+      ]
+    },
+    "end_to_end_p50_ms": {
+      "n": 4,
+      "median": 63.824957999999995,
+      "mean": 63.75246875,
+      "min": 61.6435,
+      "max": 65.716459,
+      "values": [
+        61.6435,
+        64.676458,
+        62.973458,
+        65.716459
+      ]
+    },
+    "end_to_end_p95_ms": {
+      "n": 4,
+      "median": 65.71697900000001,
+      "mean": 65.09477075,
+      "min": 62.049625,
+      "max": 66.8955,
+      "values": [
+        62.049625,
+        65.475333,
+        65.958625,
+        66.8955
+      ]
+    }
+  },
+  "output_tokens": 48
+}

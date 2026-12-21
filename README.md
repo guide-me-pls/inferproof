@@ -178,6 +178,18 @@ The comparison passes only when:
 `compare` exits with status `2` when correctness fails. A faster run with
 different tokens is not an acceleration result.
 
+For noisy microbenchmarks, aggregate multiple runs:
+
+```bash
+PYTHONPATH=src python3 -m inferproof aggregate \
+  --results results/run-1.json results/run-2.json results/run-3.json \
+  --out results/aggregate.json
+```
+
+Aggregation rejects inputs whose workload, execution, optimization
+configuration, or token ids differ. Accepted inputs produce median, mean, min,
+max, and raw values for latency, throughput, wall time, and peak memory.
+
 ## Evidence
 
 The first real Apple Silicon baseline and its raw result files are recorded in
