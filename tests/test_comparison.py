@@ -44,6 +44,7 @@ def _result(
             "output_tokens": len(token_ids),
             "wall_time_ms": 1.0,
             "output_tokens_per_second": throughput,
+            "peak_memory_gb_max": 1.5,
             "latency_ms": {
                 "ttft": {"p50": ttft_p50, "p95": ttft_p50},
                 "tpot": {"p50": 4.0, "p95": 4.0},
@@ -84,6 +85,10 @@ class ComparisonTest(unittest.TestCase):
         self.assertAlmostEqual(throughput["percent_delta"], 20)
         ttft = report["performance"]["ttft_p50_ms"]
         self.assertAlmostEqual(ttft["percent_delta"], -25)
+        self.assertEqual(
+            report["performance"]["peak_memory_gb_max"]["reference"],
+            1.5,
+        )
 
     def test_token_mismatch_reports_first_divergence(self) -> None:
         report = compare_run_documents(

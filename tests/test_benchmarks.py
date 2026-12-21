@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 
 from inferproof.comparison import (
     compare_run_documents,
@@ -10,11 +11,12 @@ from inferproof.comparison import (
 
 class CommittedBenchmarkTest(unittest.TestCase):
     def test_mlx_baseline_results_remain_consistent(self) -> None:
+        results = Path(__file__).resolve().parents[1] / "benchmarks" / "results"
         reference = load_run_document(
-            "benchmarks/results/2026-12-21-mlx-qwen3-0.6b-4bit-reference.json"
+            results / "2026-12-21-mlx-qwen3-0.6b-4bit-reference.json"
         )
         candidate = load_run_document(
-            "benchmarks/results/2026-12-21-mlx-qwen3-0.6b-4bit-candidate.json"
+            results / "2026-12-21-mlx-qwen3-0.6b-4bit-candidate.json"
         )
 
         report = compare_run_documents(reference, candidate)

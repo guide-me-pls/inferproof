@@ -33,6 +33,7 @@ class RequestMetrics:
     tpot_ms: float | None
     end_to_end_ms: float
     output_tokens_per_second: float | None
+    peak_memory_gb: float | None
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -43,6 +44,7 @@ class RequestMetrics:
             "tpot_ms": self.tpot_ms,
             "end_to_end_ms": self.end_to_end_ms,
             "output_tokens_per_second": self.output_tokens_per_second,
+            "peak_memory_gb": self.peak_memory_gb,
         }
 
 
@@ -56,6 +58,13 @@ def request_metrics(trace: RequestTrace) -> RequestMetrics:
     if trace.first_token_ns is not None and trace.output_tokens > 1:
         decode_duration_ns = trace.finished_ns - trace.first_token_ns
         tpot_ns = decode_duration_ns / (trace.output_tokens - 1)
+    metadata = trace.metadata or {}
+    raw_peak_memory = metadata.get("peak_memory_gb")
+    peak_memory_gb = (
+        float(raw_peak_memory)
+        if isinstance(raw_peak_memory, (int, float))
+        else None
+    )
 
     return RequestMetrics(
         request_id=trace.request_id,
@@ -67,6 +76,7 @@ def request_metrics(trace: RequestTrace) -> RequestMetrics:
         output_tokens_per_second=_tokens_per_second(
             trace.output_tokens, end_to_end_ns
         ),
+        peak_memory_gb=peak_memory_gb,
     )
 
 
@@ -84,6 +94,7 @@ class RunMetrics:
     tpot_p95_ms: float | None
     end_to_end_p50_ms: float | None
     end_to_end_p95_ms: float | None
+    peak_memory_gb_max: float | None
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -93,6 +104,7 @@ class RunMetrics:
             "output_tokens": self.output_tokens,
             "wall_time_ms": self.wall_time_ms,
             "output_tokens_per_second": self.output_tokens_per_second,
+            "peak_memory_gb_max": self.peak_memory_gb_max,
             "latency_ms": {
                 "ttft": {"p50": self.ttft_p50_ms, "p95": self.ttft_p95_ms},
                 "tpot": {"p50": self.tpot_p50_ms, "p95": self.tpot_p95_ms},
@@ -127,6 +139,11 @@ def summarize_run(
         if metrics.tpot_ms is not None
     ]
     end_to_end_values = [metrics.end_to_end_ms for metrics in successful_metrics]
+    peak_memory_values = [
+        metrics.peak_memory_gb
+        for metrics in successful_metrics
+        if metrics.peak_memory_gb is not None
+    ]
 
     output_tokens = sum(trace.output_tokens for trace in successful)
     wall_duration_ns = max(0, wall_finished_ns - wall_started_ns)
@@ -144,5 +161,6 @@ def summarize_run(
         tpot_p95_ms=percentile(tpot_values, 95),
         end_to_end_p50_ms=percentile(end_to_end_values, 50),
         end_to_end_p95_ms=percentile(end_to_end_values, 95),
+        peak_memory_gb_max=max(peak_memory_values) if peak_memory_values else None,
     )
 

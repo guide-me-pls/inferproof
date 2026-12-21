@@ -12,6 +12,8 @@
   `--respect-eos`.
 - Add chat-template input by default with thinking disabled; add
   `--raw-prompt` and `--enable-thinking`.
+- Record MLX prompt tokens, generation throughput, finish reason, and peak
+  memory; include peak memory in before/after comparisons.
 - Exercise the comparison path in CI.
 
 ## 0.1.0

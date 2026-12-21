@@ -72,6 +72,7 @@ The core metrics are derived only from these timestamps:
 - **TPOT**: mean interval between generated tokens.
 - **End-to-end latency**: request finish time minus request start time.
 - **Output throughput**: generated tokens divided by wall-clock run time.
+- **Peak memory**: backend peak when exposed, currently by MLX.
 
 The metric layer does not trust backend-reported totals. It derives values from
 the event trace so every backend is measured consistently.

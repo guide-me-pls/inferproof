@@ -91,6 +91,9 @@ class MLXBackend:
         token_timestamps: list[int] = []
         token_ids: list[int] = []
         finish_reason: str | None = None
+        prompt_tokens: int | None = None
+        generation_tps: float | None = None
+        peak_memory_gb: float | None = None
         for generated in stream_generate(
             self._model,
             self._tokenizer,
@@ -103,6 +106,9 @@ class MLXBackend:
             token_ids.append(int(token_id))
             token_timestamps.append(clock.now_ns())
             finish_reason = getattr(generated, "finish_reason", finish_reason)
+            prompt_tokens = getattr(generated, "prompt_tokens", prompt_tokens)
+            generation_tps = getattr(generated, "generation_tps", generation_tps)
+            peak_memory_gb = getattr(generated, "peak_memory", peak_memory_gb)
 
         finished_ns = clock.now_ns()
         if not token_timestamps:
@@ -123,6 +129,9 @@ class MLXBackend:
                 "prompt_format": prompt_format,
                 "thinking_disabled": self._chat_template
                 and not self._enable_thinking,
+                "prompt_tokens": prompt_tokens,
+                "generation_tps": generation_tps,
+                "peak_memory_gb": peak_memory_gb,
             },
         )
 

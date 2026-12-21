@@ -313,6 +313,11 @@ def _performance_comparison(
             "end_to_end",
             "p95",
         ),
+        "peak_memory_gb_max": _metric_delta(
+            reference.get("peak_memory_gb_max"),
+            candidate.get("peak_memory_gb_max"),
+            "lower_is_better",
+        ),
     }
 
 
