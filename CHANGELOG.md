@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.21
+
+- Extend `eval/prefix_eval.py` to tensor-parallel hybrid models with
+  `--tensor-parallel-size`, `--skip-mm-profiling`, `--kv-cache-dtype`,
+  `--triton-force-first-config`, and a configurable result filename.
+- Add `eval/kaggle_requirements.txt` so the pinned Kaggle vLLM setup is a single
+  reproducible install after the `--no-deps` vLLM wheel.
+- Record a 27B INT4 prefix-cache A/B on T4 x2: median TTFT after the first
+  request falls from 4.1803 s to 1.0922 s (3.83x), with 6/6 exact token-id
+  matches. Decode TPOT does not improve.
+- Add a capability comparison for the INT4 checkpoint using Red Hat's published
+  BF16-versus-INT4 results: 99.375% mean recovery, -0.55 percentage points mean
+  difference, and a worst regression of -1.35 points on GPQA Diamond. This is
+  reference evidence because the 55.6 GB BF16 model does not fit T4 x2.
+
 ## 0.3.20
 
 - Correct the 0.3.19 Qwen3.8-27B attribution: the T4 x2 run was not stuck in an
@@ -16,18 +31,6 @@
 - Validate the new CLI on the same T4 x2 host: the result records
   `triton_force_first_config=true`, completes all six tasks with 5/6 quality,
   and preserves all six token-id sequences.
-- Extend `eval/prefix_eval.py` to tensor-parallel hybrid models with
-  `--tensor-parallel-size`, `--skip-mm-profiling`, `--kv-cache-dtype`,
-  `--triton-force-first-config`, and a configurable result filename.
-- Add `eval/kaggle_requirements.txt` so the pinned Kaggle vLLM setup is a single
-  reproducible install after the `--no-deps` vLLM wheel.
-- Record a 27B INT4 prefix-cache A/B on T4 x2: median TTFT after the first
-  request falls from 4.1803 s to 1.0922 s (3.83x), with 6/6 exact token-id
-  matches. Decode TPOT does not improve.
-- Add a capability comparison for the INT4 checkpoint using Red Hat's published
-  BF16-versus-INT4 results: 99.375% mean recovery, -0.55 percentage points mean
-  difference, and a worst regression of -1.35 points on GPQA Diamond. This is
-  reference evidence because the 55.6 GB BF16 model does not fit T4 x2.
 - Replace the incorrect 27B deadlock note with a root-cause and deployment
   correction. Mark the T4 x2 INT4 path runnable in the model matrix, and mark
   the NVFP4 entry as Blackwell-only rather than a T4 target.
