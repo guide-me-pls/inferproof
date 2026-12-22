@@ -101,11 +101,12 @@ the model on SM75. Four configurations were measured on 2026-12-22:
 | NVFP4, TP=2 | same stall after KV layout |
 
 The stall is not caused by the quantization format, tensor parallelism, pipeline
-parallelism, or the vision tower. It is the Qwen3.5/3.8 hybrid-model T4
-initialization failure already tracked in
-[vLLM issue #36589](https://github.com/vllm-project/vllm/issues/36589). No flag
-combination tested here gets past it, so this repository records the negative
-result instead of filing a duplicate issue. See
+parallelism, or the vision tower. The T4 + Qwen3.5/3.8-27B + `shm_broadcast`
+combination is already reported in
+[vLLM issue #36589](https://github.com/vllm-project/vllm/issues/36589); this run
+adds vLLM 0.35 + INT4 + PP + text-only evidence. No flag combination tested
+here gets past it, so this repository records the negative result instead of
+filing a duplicate issue. See
 [`../benchmarks/2026-12-22-qwen3.8-27b-t4-deadlock.md`](../benchmarks/2026-12-22-qwen3.8-27b-t4-deadlock.md).
 
 #### The capability-preserving deployment: one 24 GB GPU

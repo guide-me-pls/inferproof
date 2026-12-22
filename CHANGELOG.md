@@ -4,9 +4,9 @@
 
 - Record that `RedHatAI/Qwen3.8-27B-INT4` fits two T4s in memory but vLLM 0.35
   cannot initialize it on SM75: TP=2, PP=2, and text-only all stall at
-  `Using LBNHC KV cache layout` with `shm_broadcast` timeouts. The failure
-  matches upstream vLLM #36589; the repository records the negative result
-  instead of filing a duplicate issue.
+  `Using LBNHC KV cache layout` with `shm_broadcast` timeouts. The symptom
+  family matches upstream vLLM #36589; the repository records the negative
+  result instead of filing a duplicate issue.
 - Document the capability-preserving 27B path: one 24 GB GPU with the W4A16
   INT4 checkpoint, `tensor_parallel_size=1`, and `kv_cache_dtype=float16`.
 - Add the minimal Kaggle vLLM install recipe (`--no-deps` wheel plus pinned
