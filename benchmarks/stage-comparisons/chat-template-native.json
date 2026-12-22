@@ -1,0 +1,163 @@
+{
+  "schema_version": "0.1",
+  "kind": "stage_comparison",
+  "stage_id": "chat_template",
+  "reference_run_id": "chat_template-18f3833ce2f826f0",
+  "candidate_run_id": "chat_template-18f384cf7fb13b10",
+  "code": {
+    "reference_revision": "dc6d82aa112d0ab1086eece353756337938979f0",
+    "candidate_revision": "51673efaf0790754eea93a5ecf1535445f507995",
+    "paths_same": true,
+    "paths": [
+      "eval/kaggle_eval.py::_format_prompt"
+    ]
+  },
+  "invariants": {
+    "stage_same": true,
+    "workload_same": true,
+    "code_paths_same": true,
+    "sample_set_same": true,
+    "environment_same": true
+  },
+  "correctness": {
+    "passed": true,
+    "artifact_same": true,
+    "reference_artifact_sha256": "f96ce695315bfa0b8dbcdea5358f186975be4a6fc577d7fa1cf357c819ad833d",
+    "candidate_artifact_sha256": "f96ce695315bfa0b8dbcdea5358f186975be4a6fc577d7fa1cf357c819ad833d"
+  },
+  "performance": {
+    "reference": {
+      "sample_count": 54,
+      "total_ns": 927502,
+      "p50_ns": 15333,
+      "p95_ns": 22959,
+      "total_units": 54.0,
+      "units_per_second": 58220.8987150432
+    },
+    "candidate": {
+      "sample_count": 54,
+      "total_ns": 121959,
+      "p50_ns": 2208,
+      "p95_ns": 2667,
+      "total_units": 54.0,
+      "units_per_second": 442771.75116227585
+    },
+    "p50_delta_percent": -85.5996869497163,
+    "p95_delta_percent": -88.38364040245655,
+    "p50_speedup": 6.944293478260869,
+    "throughput_delta_percent": 660.5031199009503
+  },
+  "thresholds": {
+    "min_improvement_percent": 16.265452179570595,
+    "max_tail_regression_percent": 89.05796099045511
+  },
+  "calibration": {
+    "schema_version": "0.1",
+    "kind": "stage_noise",
+    "stage_id": "chat_template",
+    "code": {
+      "revision": "dc6d82aa112d0ab1086eece353756337938979f0",
+      "paths": [
+        "eval/kaggle_eval.py::_format_prompt"
+      ]
+    },
+    "workload": {
+      "id": "chat_template:Qwen3-0.6B:fixed-v1",
+      "digest": "cdedb36fa1d2dac34546bbb4a798e266049a3e8ffa140a70f09cf786e0e035a4"
+    },
+    "environment": {
+      "python": "3.12.10",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "transformers": "5.22.0",
+      "tokenizers": "0.23.3",
+      "torch": null
+    },
+    "correctness_artifact_sha256": "f96ce695315bfa0b8dbcdea5358f186975be4a6fc577d7fa1cf357c819ad833d",
+    "sample_ids": [
+      "arithmetic:000",
+      "arithmetic:001",
+      "arithmetic:002",
+      "arithmetic:003",
+      "arithmetic:004",
+      "arithmetic:005",
+      "arithmetic:006",
+      "arithmetic:007",
+      "arithmetic:008",
+      "code:000",
+      "code:001",
+      "code:002",
+      "code:003",
+      "code:004",
+      "code:005",
+      "code:006",
+      "code:007",
+      "code:008",
+      "json-extraction:000",
+      "json-extraction:001",
+      "json-extraction:002",
+      "json-extraction:003",
+      "json-extraction:004",
+      "json-extraction:005",
+      "json-extraction:006",
+      "json-extraction:007",
+      "json-extraction:008",
+      "kv-explanation:000",
+      "kv-explanation:001",
+      "kv-explanation:002",
+      "kv-explanation:003",
+      "kv-explanation:004",
+      "kv-explanation:005",
+      "kv-explanation:006",
+      "kv-explanation:007",
+      "kv-explanation:008",
+      "long-context:000",
+      "long-context:001",
+      "long-context:002",
+      "long-context:003",
+      "long-context:004",
+      "long-context:005",
+      "long-context:006",
+      "long-context:007",
+      "long-context:008",
+      "speed-reasoning:000",
+      "speed-reasoning:001",
+      "speed-reasoning:002",
+      "speed-reasoning:003",
+      "speed-reasoning:004",
+      "speed-reasoning:005",
+      "speed-reasoning:006",
+      "speed-reasoning:007",
+      "speed-reasoning:008"
+    ],
+    "run_count": 4,
+    "runs": [
+      {
+        "run_id": "chat_template-18f3833ce2f826f0",
+        "p50_ns": 15333,
+        "p95_ns": 22959
+      },
+      {
+        "run_id": "chat_template-18f3834a5b11c288",
+        "p50_ns": 14208,
+        "p95_ns": 19750
+      },
+      {
+        "run_id": "chat_template-18f3839f4b79ebc0",
+        "p50_ns": 14208,
+        "p95_ns": 23042
+      },
+      {
+        "run_id": "chat_template-18f3839f8c1401c0",
+        "p50_ns": 13833,
+        "p95_ns": 14458
+      }
+    ],
+    "p50_noise_percent": 10.843634786380395,
+    "p95_noise_percent": 59.37197399363674,
+    "recommended_min_improvement_percent": 16.265452179570595,
+    "recommended_max_tail_regression_percent": 89.05796099045511
+  },
+  "decision": "improved",
+  "accepted": true
+}

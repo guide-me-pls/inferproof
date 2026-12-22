@@ -31,6 +31,10 @@
   it bypasses Jinja only when the tokenizer template SHA-256 matches the pinned
   template; otherwise it falls back to a compiled template or the public
   Transformers API. Unit tests cover the guard and fallback behavior.
+- Accept the `chat_template` self-comparison: p50 falls from 15.333 us to
+  2.208 us (6.94x) and p95 falls by 88.38%, with an identical rendered-prompt
+  SHA-256 across all 54 samples. The calibrated pre-optimization noise floor
+  required a 16.27% gain.
 
 ## 0.3.20
 

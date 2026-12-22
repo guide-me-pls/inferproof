@@ -2,9 +2,9 @@
   "schema_version": "0.1",
   "kind": "stage_eval",
   "stage_id": "chat_template",
-  "run_id": "chat_template-18f3833ce2f826f0",
+  "run_id": "chat_template-18f384cf7fb13b10",
   "code": {
-    "revision": "dc6d82aa112d0ab1086eece353756337938979f0",
+    "revision": "51673efaf0790754eea93a5ecf1535445f507995",
     "paths": [
       "eval/kaggle_eval.py::_format_prompt"
     ]
@@ -17,7 +17,8 @@
     "model_id": "Qwen/Qwen3-0.6B",
     "repeats": 9,
     "warmup": 3,
-    "add_special_tokens": false
+    "add_special_tokens": false,
+    "renderer": "optimized"
   },
   "correctness": {
     "passed": true,
@@ -34,272 +35,272 @@
   "samples": [
     {
       "sample_id": "arithmetic:000",
-      "duration_ns": 15041,
+      "duration_ns": 2833,
       "units": 1
     },
     {
       "sample_id": "arithmetic:001",
-      "duration_ns": 15792,
+      "duration_ns": 2667,
       "units": 1
     },
     {
       "sample_id": "arithmetic:002",
-      "duration_ns": 15083,
+      "duration_ns": 2250,
       "units": 1
     },
     {
       "sample_id": "arithmetic:003",
-      "duration_ns": 14666,
+      "duration_ns": 2166,
       "units": 1
     },
     {
       "sample_id": "arithmetic:004",
-      "duration_ns": 14708,
+      "duration_ns": 2250,
       "units": 1
     },
     {
       "sample_id": "arithmetic:005",
-      "duration_ns": 14709,
+      "duration_ns": 2208,
       "units": 1
     },
     {
       "sample_id": "arithmetic:006",
-      "duration_ns": 14167,
+      "duration_ns": 2208,
       "units": 1
     },
     {
       "sample_id": "arithmetic:007",
-      "duration_ns": 14292,
+      "duration_ns": 2208,
       "units": 1
     },
     {
       "sample_id": "arithmetic:008",
-      "duration_ns": 14167,
+      "duration_ns": 2208,
       "units": 1
     },
     {
       "sample_id": "code:000",
-      "duration_ns": 14625,
+      "duration_ns": 3875,
       "units": 1
     },
     {
       "sample_id": "code:001",
-      "duration_ns": 14083,
+      "duration_ns": 2250,
       "units": 1
     },
     {
       "sample_id": "code:002",
-      "duration_ns": 60667,
+      "duration_ns": 2208,
       "units": 1
     },
     {
       "sample_id": "code:003",
-      "duration_ns": 62416,
+      "duration_ns": 2166,
       "units": 1
     },
     {
       "sample_id": "code:004",
-      "duration_ns": 22959,
+      "duration_ns": 2125,
       "units": 1
     },
     {
       "sample_id": "code:005",
-      "duration_ns": 17292,
+      "duration_ns": 2125,
       "units": 1
     },
     {
       "sample_id": "code:006",
-      "duration_ns": 15958,
+      "duration_ns": 2125,
       "units": 1
     },
     {
       "sample_id": "code:007",
-      "duration_ns": 15750,
+      "duration_ns": 2167,
       "units": 1
     },
     {
       "sample_id": "code:008",
-      "duration_ns": 15833,
+      "duration_ns": 2333,
       "units": 1
     },
     {
       "sample_id": "json-extraction:000",
-      "duration_ns": 15792,
+      "duration_ns": 2167,
       "units": 1
     },
     {
       "sample_id": "json-extraction:001",
-      "duration_ns": 15708,
+      "duration_ns": 2167,
       "units": 1
     },
     {
       "sample_id": "json-extraction:002",
-      "duration_ns": 15459,
+      "duration_ns": 2166,
       "units": 1
     },
     {
       "sample_id": "json-extraction:003",
-      "duration_ns": 15500,
+      "duration_ns": 2125,
       "units": 1
     },
     {
       "sample_id": "json-extraction:004",
-      "duration_ns": 15459,
+      "duration_ns": 2167,
       "units": 1
     },
     {
       "sample_id": "json-extraction:005",
-      "duration_ns": 15292,
+      "duration_ns": 2125,
       "units": 1
     },
     {
       "sample_id": "json-extraction:006",
-      "duration_ns": 15250,
+      "duration_ns": 2167,
       "units": 1
     },
     {
       "sample_id": "json-extraction:007",
-      "duration_ns": 15208,
+      "duration_ns": 2250,
       "units": 1
     },
     {
       "sample_id": "json-extraction:008",
-      "duration_ns": 15208,
+      "duration_ns": 2166,
       "units": 1
     },
     {
       "sample_id": "kv-explanation:000",
-      "duration_ns": 15417,
+      "duration_ns": 2167,
       "units": 1
     },
     {
       "sample_id": "kv-explanation:001",
-      "duration_ns": 15292,
+      "duration_ns": 2166,
       "units": 1
     },
     {
       "sample_id": "kv-explanation:002",
-      "duration_ns": 15208,
+      "duration_ns": 2167,
       "units": 1
     },
     {
       "sample_id": "kv-explanation:003",
-      "duration_ns": 15375,
+      "duration_ns": 2167,
       "units": 1
     },
     {
       "sample_id": "kv-explanation:004",
-      "duration_ns": 15459,
+      "duration_ns": 2166,
       "units": 1
     },
     {
       "sample_id": "kv-explanation:005",
-      "duration_ns": 15125,
+      "duration_ns": 2167,
       "units": 1
     },
     {
       "sample_id": "kv-explanation:006",
-      "duration_ns": 16459,
+      "duration_ns": 2291,
       "units": 1
     },
     {
       "sample_id": "kv-explanation:007",
-      "duration_ns": 15333,
+      "duration_ns": 2167,
       "units": 1
     },
     {
       "sample_id": "kv-explanation:008",
-      "duration_ns": 15250,
+      "duration_ns": 2167,
       "units": 1
     },
     {
       "sample_id": "speed-reasoning:000",
-      "duration_ns": 15958,
+      "duration_ns": 2209,
       "units": 1
     },
     {
       "sample_id": "speed-reasoning:001",
-      "duration_ns": 15375,
+      "duration_ns": 2208,
       "units": 1
     },
     {
       "sample_id": "speed-reasoning:002",
-      "duration_ns": 15208,
+      "duration_ns": 2167,
       "units": 1
     },
     {
       "sample_id": "speed-reasoning:003",
-      "duration_ns": 15250,
+      "duration_ns": 2208,
       "units": 1
     },
     {
       "sample_id": "speed-reasoning:004",
-      "duration_ns": 15167,
+      "duration_ns": 2209,
       "units": 1
     },
     {
       "sample_id": "speed-reasoning:005",
-      "duration_ns": 15208,
+      "duration_ns": 2292,
       "units": 1
     },
     {
       "sample_id": "speed-reasoning:006",
-      "duration_ns": 15083,
+      "duration_ns": 2250,
       "units": 1
     },
     {
       "sample_id": "speed-reasoning:007",
-      "duration_ns": 15042,
+      "duration_ns": 2209,
       "units": 1
     },
     {
       "sample_id": "speed-reasoning:008",
-      "duration_ns": 15042,
+      "duration_ns": 2125,
       "units": 1
     },
     {
       "sample_id": "long-context:000",
-      "duration_ns": 16167,
+      "duration_ns": 2292,
       "units": 1
     },
     {
       "sample_id": "long-context:001",
-      "duration_ns": 15708,
+      "duration_ns": 2334,
       "units": 1
     },
     {
       "sample_id": "long-context:002",
-      "duration_ns": 15625,
+      "duration_ns": 2292,
       "units": 1
     },
     {
       "sample_id": "long-context:003",
-      "duration_ns": 15542,
+      "duration_ns": 2292,
       "units": 1
     },
     {
       "sample_id": "long-context:004",
-      "duration_ns": 15583,
+      "duration_ns": 2250,
       "units": 1
     },
     {
       "sample_id": "long-context:005",
-      "duration_ns": 15333,
+      "duration_ns": 2292,
       "units": 1
     },
     {
       "sample_id": "long-context:006",
-      "duration_ns": 15292,
+      "duration_ns": 2291,
       "units": 1
     },
     {
       "sample_id": "long-context:007",
-      "duration_ns": 15417,
+      "duration_ns": 2209,
       "units": 1
     },
     {
       "sample_id": "long-context:008",
-      "duration_ns": 15500,
+      "duration_ns": 2333,
       "units": 1
     }
   ]

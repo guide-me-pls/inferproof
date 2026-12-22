@@ -301,6 +301,9 @@ The request-to-token pipeline, including the per-stage optimization map and
 [`docs/request-lifecycle.md`](docs/request-lifecycle.md).
 The self-baseline rule for accepting a stage optimization is documented in
 [`docs/stage-self-eval.md`](docs/stage-self-eval.md).
+The first accepted stage-local architecture result, a 6.94x native Qwen3 ChatML
+renderer with an identical rendered-prompt digest, is recorded in
+[`benchmarks/2026-12-22-chat-template-native.md`](benchmarks/2026-12-22-chat-template-native.md).
 
 ## Known limits
 

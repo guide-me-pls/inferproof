@@ -3,6 +3,11 @@
 Recorded 2026-12-22 on the local Apple Silicon host. These are real stage-local
 measurements, not synthetic results.
 
+This note records the **pre-optimization** calibration and negative control.
+After the accepted native ChatML optimization, the current `chat_template`
+baseline and noise profile are recorded in
+[`2026-12-22-chat-template-native.md`](2026-12-22-chat-template-native.md).
+
 ## Purpose
 
 The first code-anchored stage eval probes cover:

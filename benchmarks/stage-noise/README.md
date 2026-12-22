@@ -8,9 +8,13 @@ Current calibrations:
 
 | Stage | p50 noise | p95 noise | Minimum accepted p50 gain |
 |---|---:|---:|---:|
-| `chat_template` | 10.84% | 59.37% | 16.27% |
+| `chat_template` | 1.94% | 6.47% | 2.91% |
 | `tokenize` | 18.74% | 21.80% | 28.11% |
 
-They were measured on `dc6d82a` with Transformers 5.22.0 and Tokenizers 0.23.3.
+The `chat_template` calibration is for revision `51673ef` and the accepted
+native path. The earlier 10.84% noise calibration and its negative control are
+recorded in `benchmarks/2026-12-22-cpu-stage-self-baseline.md`.
+
+They were measured with Transformers 5.22.0 and Tokenizers 0.23.3.
 Re-calibrate after changing host, runtime, model/tokenizer revision or probe
 code.

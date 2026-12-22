@@ -3,6 +3,28 @@
 Only optimizations that passed the project's correctness gate are listed here.
 Rejected experiments remain in the benchmark notes and result files.
 
+## 2026-12-22: Native Qwen3 ChatML template rendering
+
+Claim: at the `eval/kaggle_eval.py::_format_prompt` stage, a SHA-256-guarded
+native Qwen3 ChatML path reduced p50 from 15.333 us to 2.208 us (6.94x,
+85.60% lower) and p95 from 22.959 us to 2.667 us (88.38% lower). All 54
+rendered-prompt samples produced the identical correctness artifact
+`f96ce695...ad833d`.
+
+The pre-optimization self-noise gate required at least a 16.27% p50 gain; the
+candidate passed. This is a CPU stage-local result and does not yet claim a
+fixed end-to-end TTFT improvement.
+
+Evidence:
+
+- [Experiment note](../benchmarks/2026-12-22-chat-template-native.md)
+- [Self-comparison](../benchmarks/stage-comparisons/chat-template-native.json)
+- [Accepted self-baseline](../benchmarks/stage-baselines/chat_template.json)
+
+Reversal: any template digest mismatch, rendered-byte mismatch, unsupported
+message/tool/thinking mode, loss of the calibrated p50 gain, or p95 regression
+beyond the calibrated noise band.
+
 ## 2026-12-22: vLLM prefix cache for Qwen3.8-27B INT4 on T4 x2
 
 Claim: on `RedHatAI/Qwen3.8-27B-INT4` with TP=2, six requests

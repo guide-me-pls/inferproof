@@ -258,6 +258,26 @@ class StageEvalTest(unittest.TestCase):
             self.assertFalse(comparison["accepted"])
             self.assertTrue(comparison["correctness"]["passed"])
 
+    def test_committed_chat_template_native_win_stays_accepted(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        comparison = json.loads(
+            (
+                root
+                / "benchmarks"
+                / "stage-comparisons"
+                / "chat-template-native.json"
+            ).read_text(encoding="utf-8")
+        )
+        baseline = load_stage_eval(
+            root / "benchmarks" / "stage-baselines" / "chat_template.json"
+        )
+
+        self.assertEqual(comparison["decision"], "improved")
+        self.assertTrue(comparison["accepted"])
+        self.assertTrue(comparison["correctness"]["artifact_same"])
+        self.assertGreater(comparison["performance"]["p50_speedup"], 6.9)
+        self.assertEqual(baseline["config"]["renderer"], "optimized")
+
 
 if __name__ == "__main__":
     unittest.main()
