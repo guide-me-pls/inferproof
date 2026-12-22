@@ -278,6 +278,26 @@ class StageEvalTest(unittest.TestCase):
         self.assertGreater(comparison["performance"]["p50_speedup"], 6.9)
         self.assertEqual(baseline["config"]["renderer"], "optimized")
 
+    def test_committed_tokenize_negative_controls_stay_rejected(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        cases = {
+            "tokenize-batch-rejected.json": "regressed",
+            "tokenize-backend-within-noise.json": "unchanged",
+        }
+        for filename, decision in cases.items():
+            comparison = json.loads(
+                (
+                    root
+                    / "benchmarks"
+                    / "stage-comparisons"
+                    / filename
+                ).read_text(encoding="utf-8")
+            )
+            self.assertEqual(comparison["stage_id"], "tokenize")
+            self.assertEqual(comparison["decision"], decision)
+            self.assertFalse(comparison["accepted"])
+            self.assertTrue(comparison["correctness"]["passed"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -39,6 +39,10 @@
   regressed by 35.93% on the six-prompt workload and was rejected; the
   single-request backend path preserves token ids while reducing the measured
   tokenizer stage.
+- Re-run the tokenizer experiments with higher repetition and self-noise gates:
+  batched encoding remained faster only in the wrong direction (+13.20%), and
+  direct backend encoding's 10.61% p50 gain stayed inside its 14.48% noise
+  floor. Neither candidate was promoted.
 
 ## 0.3.20
 
