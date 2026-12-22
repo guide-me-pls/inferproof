@@ -3,6 +3,31 @@
 Only optimizations that passed the project's correctness gate are listed here.
 Rejected experiments remain in the benchmark notes and result files.
 
+## 2026-12-22: Exact tokenization cache hit path
+
+Claim: for repeated, byte-identical rendered prompts, a bounded cache keyed by
+the exact prompt and a tokenizer-identity fingerprint reduced the
+`tokenize_cache` stage p50 from 40.917 us to 0.375 us (109.11x, 99.08% lower)
+and p95 from 160.375 us to 0.875 us (99.45% lower). All 54 sample ids and the
+ordered token-id artifact matched the uncached reference exactly.
+
+The four-run cache-disabled self-noise required a 51.72% p50 gain. The
+candidate cleared it, while the unchanged-run negative control remained
+`unchanged`. This is a steady-state exact-hit result: first-seen prompts,
+evictions, changed prompts and tokenizer revision changes take the normal
+tokenizer path. It does not yet claim an end-to-end TTFT improvement.
+
+Evidence:
+
+- [Experiment note](../benchmarks/2026-12-22-tokenize-cache.md)
+- [Self-comparison](../benchmarks/stage-comparisons/tokenize-cache-exact.json)
+- [Self-noise calibration](../benchmarks/stage-noise/tokenize_cache.json)
+- [Accepted self-baseline](../benchmarks/stage-baselines/tokenize_cache.json)
+
+Reversal: any token mismatch, non-deterministic tokenizer fingerprint, miss
+overhead that negates the hit saving, insufficient hit rate, or a later
+calibrated baseline run that falls inside the noise band.
+
 ## 2026-12-22: Native Qwen3 ChatML template rendering
 
 Claim: at the `eval/kaggle_eval.py::_format_prompt` stage, a SHA-256-guarded
