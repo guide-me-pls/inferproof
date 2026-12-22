@@ -193,6 +193,10 @@ def _generation_output(holder: dict[str, Any]) -> Any:
     return output
 
 
+def _result_filename(model_id: str, engine: str) -> str:
+    return f"{model_id.replace('/', '-')}-{engine}.json"
+
+
 def run_transformers(
     model: dict[str, Any],
     tasks: list[dict[str, Any]],
@@ -594,7 +598,7 @@ def main() -> int:
         kv_cache_dtype=args.kv_cache_dtype,
     )
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    output = args.out_dir / f"{model['id']}-{engine}.json"
+    output = args.out_dir / _result_filename(model["id"], engine)
     output.write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

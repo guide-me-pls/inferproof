@@ -4,6 +4,7 @@ import unittest
 
 from eval.kaggle_eval import (
     _generation_output,
+    _result_filename,
     check_quality,
     load_model_matrix,
     load_tasks,
@@ -53,6 +54,12 @@ class EvalMatrixTest(unittest.TestCase):
     def test_generation_output_rejects_missing_result(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "produced no output"):
             _generation_output({})
+
+    def test_result_filename_does_not_create_nested_model_path(self) -> None:
+        self.assertEqual(
+            _result_filename("RedHatAI/Qwen3.8-27B-INT4", "vllm"),
+            "RedHatAI-Qwen3.8-27B-INT4-vllm.json",
+        )
 
 
 if __name__ == "__main__":
