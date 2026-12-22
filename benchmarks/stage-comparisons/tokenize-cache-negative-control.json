@@ -1,0 +1,169 @@
+{
+  "schema_version": "0.1",
+  "kind": "stage_comparison",
+  "stage_id": "tokenize_cache",
+  "reference_run_id": "tokenize_cache-18f3888ac5689e00",
+  "candidate_run_id": "tokenize_cache-18f3888b0c86dae0",
+  "code": {
+    "reference_revision": "40c719624e94972470b9222bb2414d47d729551a",
+    "candidate_revision": "40c719624e94972470b9222bb2414d47d729551a",
+    "paths_same": true,
+    "paths": [
+      "eval/stage_probe.py::_tokenize_cached",
+      "eval/stage_probe.py::_tokenize_prompt",
+      "src/inferproof/tokenize_cache.py::ExactTokenizationCache.get_or_compute",
+      "src/inferproof/tokenize_cache.py::tokenizer_fingerprint"
+    ]
+  },
+  "invariants": {
+    "stage_same": true,
+    "workload_same": true,
+    "code_paths_same": true,
+    "sample_set_same": true,
+    "environment_same": true
+  },
+  "correctness": {
+    "passed": true,
+    "artifact_same": true,
+    "reference_artifact_sha256": "650e6b6bac7fc6053dfa31e9523f7c7cc4a7aa81beb005294d2ab23bdec678fc",
+    "candidate_artifact_sha256": "650e6b6bac7fc6053dfa31e9523f7c7cc4a7aa81beb005294d2ab23bdec678fc"
+  },
+  "performance": {
+    "reference": {
+      "sample_count": 54,
+      "total_ns": 3210082,
+      "p50_ns": 40917,
+      "p95_ns": 160375,
+      "total_units": 2862.0,
+      "units_per_second": 891566.0098402471
+    },
+    "candidate": {
+      "sample_count": 54,
+      "total_ns": 3093124,
+      "p50_ns": 38916,
+      "p95_ns": 156125,
+      "total_units": 2862.0,
+      "units_per_second": 925278.1330460726
+    },
+    "p50_delta_percent": -4.8903878583473865,
+    "p95_delta_percent": -2.6500389711613406,
+    "p50_speedup": 1.051418439716312,
+    "throughput_delta_percent": 3.7812257122572532
+  },
+  "thresholds": {
+    "min_improvement_percent": 51.71523280912734,
+    "max_tail_regression_percent": 79.34315452361889
+  },
+  "calibration": {
+    "schema_version": "0.1",
+    "kind": "stage_noise",
+    "stage_id": "tokenize_cache",
+    "code": {
+      "revision": "40c719624e94972470b9222bb2414d47d729551a",
+      "paths": [
+        "eval/stage_probe.py::_tokenize_cached",
+        "eval/stage_probe.py::_tokenize_prompt",
+        "src/inferproof/tokenize_cache.py::ExactTokenizationCache.get_or_compute",
+        "src/inferproof/tokenize_cache.py::tokenizer_fingerprint"
+      ]
+    },
+    "workload": {
+      "id": "tokenize_cache:Qwen3-0.6B:fixed-v1",
+      "digest": "ed0c688d223af829c7bb4bab2ae103224fd6e29c879e74f21ec813e0c893b049"
+    },
+    "environment": {
+      "python": "3.12.10",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "transformers": "5.22.0",
+      "tokenizers": "0.23.3",
+      "torch": null
+    },
+    "correctness_artifact_sha256": "650e6b6bac7fc6053dfa31e9523f7c7cc4a7aa81beb005294d2ab23bdec678fc",
+    "sample_ids": [
+      "arithmetic:000",
+      "arithmetic:001",
+      "arithmetic:002",
+      "arithmetic:003",
+      "arithmetic:004",
+      "arithmetic:005",
+      "arithmetic:006",
+      "arithmetic:007",
+      "arithmetic:008",
+      "code:000",
+      "code:001",
+      "code:002",
+      "code:003",
+      "code:004",
+      "code:005",
+      "code:006",
+      "code:007",
+      "code:008",
+      "json-extraction:000",
+      "json-extraction:001",
+      "json-extraction:002",
+      "json-extraction:003",
+      "json-extraction:004",
+      "json-extraction:005",
+      "json-extraction:006",
+      "json-extraction:007",
+      "json-extraction:008",
+      "kv-explanation:000",
+      "kv-explanation:001",
+      "kv-explanation:002",
+      "kv-explanation:003",
+      "kv-explanation:004",
+      "kv-explanation:005",
+      "kv-explanation:006",
+      "kv-explanation:007",
+      "kv-explanation:008",
+      "long-context:000",
+      "long-context:001",
+      "long-context:002",
+      "long-context:003",
+      "long-context:004",
+      "long-context:005",
+      "long-context:006",
+      "long-context:007",
+      "long-context:008",
+      "speed-reasoning:000",
+      "speed-reasoning:001",
+      "speed-reasoning:002",
+      "speed-reasoning:003",
+      "speed-reasoning:004",
+      "speed-reasoning:005",
+      "speed-reasoning:006",
+      "speed-reasoning:007",
+      "speed-reasoning:008"
+    ],
+    "run_count": 4,
+    "runs": [
+      {
+        "run_id": "tokenize_cache-18f3888ac5689e00",
+        "p50_ns": 40917,
+        "p95_ns": 160375
+      },
+      {
+        "run_id": "tokenize_cache-18f3888b0c86dae0",
+        "p50_ns": 38916,
+        "p95_ns": 156125
+      },
+      {
+        "run_id": "tokenize_cache-18f3888b4ed58680",
+        "p50_ns": 52333,
+        "p95_ns": 238708
+      },
+      {
+        "run_id": "tokenize_cache-18f3888b8c32ccb8",
+        "p50_ns": 42292,
+        "p95_ns": 156375
+      }
+    ],
+    "p50_noise_percent": 34.476821872751565,
+    "p95_noise_percent": 52.89543634907926,
+    "recommended_min_improvement_percent": 51.71523280912734,
+    "recommended_max_tail_regression_percent": 79.34315452361889
+  },
+  "decision": "unchanged",
+  "accepted": false
+}

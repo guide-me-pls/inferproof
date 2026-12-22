@@ -3,14 +3,15 @@
   "kind": "stage_noise",
   "stage_id": "chat_template",
   "code": {
-    "revision": "51673efaf0790754eea93a5ecf1535445f507995",
+    "revision": "40c719624e94972470b9222bb2414d47d729551a",
     "paths": [
-      "eval/kaggle_eval.py::_format_prompt"
+      "eval/kaggle_eval.py::_format_prompt",
+      "src/inferproof/chat_template.py::format_user_prompt"
     ]
   },
   "workload": {
     "id": "chat_template:Qwen3-0.6B:fixed-v1",
-    "digest": "cdedb36fa1d2dac34546bbb4a798e266049a3e8ffa140a70f09cf786e0e035a4"
+    "digest": "fc7e2f61444fe9862cc43060195bff98a93021e4338b0bbcecd801fc1dd94aac"
   },
   "environment": {
     "python": "3.12.10",
@@ -80,28 +81,28 @@
   "run_count": 4,
   "runs": [
     {
-      "run_id": "chat_template-18f384cf7fb13b10",
-      "p50_ns": 2208,
-      "p95_ns": 2667
+      "run_id": "chat_template-18f3888cb4de08e8",
+      "p50_ns": 2250,
+      "p95_ns": 4083
     },
     {
-      "run_id": "chat_template-18f384cfca11ba40",
+      "run_id": "chat_template-18f3888cfe401f30",
+      "p50_ns": 2291,
+      "p95_ns": 4041
+    },
+    {
+      "run_id": "chat_template-18f3888d473b0f38",
       "p50_ns": 2166,
-      "p95_ns": 2583
+      "p95_ns": 2875
     },
     {
-      "run_id": "chat_template-18f384cf7fb23510",
-      "p50_ns": 2208,
-      "p95_ns": 2625
-    },
-    {
-      "run_id": "chat_template-18f384cfca118f48",
-      "p50_ns": 2208,
-      "p95_ns": 2750
+      "run_id": "chat_template-18f3888d8cbc9f90",
+      "p50_ns": 2167,
+      "p95_ns": 3209
     }
   ],
-  "p50_noise_percent": 1.9390581717451523,
-  "p95_noise_percent": 6.465350367789393,
-  "recommended_min_improvement_percent": 2.9085872576177283,
-  "recommended_max_tail_regression_percent": 9.69802555168409
+  "p50_noise_percent": 5.771006463527239,
+  "p95_noise_percent": 42.017391304347825,
+  "recommended_min_improvement_percent": 8.656509695290858,
+  "recommended_max_tail_regression_percent": 63.02608695652174
 }

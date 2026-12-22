@@ -304,6 +304,11 @@ The self-baseline rule for accepting a stage optimization is documented in
 The first accepted stage-local architecture result, a 6.94x native Qwen3 ChatML
 renderer with an identical rendered-prompt digest, is recorded in
 [`benchmarks/2026-12-22-chat-template-native.md`](benchmarks/2026-12-22-chat-template-native.md).
+The next accepted stage-local result removes steady-state repeated-prompt
+tokenization with an exact prompt/tokenizer cache: p50 falls from 40.917 us to
+0.375 us (109.11x) while the token-id artifact remains identical. Its scope and
+the first-seen-prompt limitation are recorded in
+[`benchmarks/2026-12-22-tokenize-cache.md`](benchmarks/2026-12-22-tokenize-cache.md).
 
 ## Known limits
 

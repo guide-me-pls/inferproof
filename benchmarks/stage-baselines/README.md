@@ -27,3 +27,7 @@ improves without exceeding the configured p95 regression limit.
 
 A baseline is not a vendor claim and not an inter-model comparison. It is the
 same stage's last accepted self-measurement.
+
+When the measured code-path set changes, preserve the old document under
+`history/`, re-run the unchanged code, and record the scope migration. Do not
+rewrite old evidence or compare across the two path sets.

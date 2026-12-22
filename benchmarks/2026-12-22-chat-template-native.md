@@ -76,6 +76,30 @@ The optimized four-run calibration is much tighter:
 | p95 noise | 6.47% |
 | calibrated min gain | 2.91% |
 
+## Instrumentation migration
+
+The original accepted baseline listed only
+`eval/kaggle_eval.py::_format_prompt` as its code path. The implementation
+actually owns `src/inferproof/chat_template.py::format_user_prompt`, so the
+baseline path set was incomplete. Adding the missing path after the accepted
+comparison changes the measurement scope; it must not be silently mixed with
+the old baseline.
+
+The pre-migration files are preserved as:
+
+- `benchmarks/stage-baselines/history/chat_template-v1.json`
+- `benchmarks/stage-noise/chat_template-v1.json`
+
+The current baseline was re-measured at revision `40c7196` with both code paths
+listed. Its four p50 values were `2.250, 2.291, 2.166, 2.167 us`; the resulting
+noise was 5.77% p50 and 42.02% p95, with an 8.66% minimum gain. A comparison of
+two unchanged runs under that calibration was `unchanged` (`+1.82%` p50,
+`-1.03%` p95), confirming that the re-baseline did not create an artificial
+win. The rendered-prompt artifact remained identical.
+
+This migration is an instrumentation correction, not a new performance claim.
+The original 6.94x comparison remains the historical before/after evidence.
+
 ## Scope
 
 This is a **stage-local** improvement of chat-template string construction. It
@@ -87,6 +111,7 @@ prompt length distribution, tokenizer cost, queueing and model prefill share.
 - `benchmarks/stage-comparisons/chat-template-native.json`
 - `benchmarks/stage-baselines/chat_template.json`
 - `benchmarks/stage-noise/chat_template.json`
+- `benchmarks/stage-comparisons/chat-template-instrumentation-negative-control.json`
 
 ## Reversal
 

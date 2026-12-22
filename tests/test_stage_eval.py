@@ -300,6 +300,61 @@ class StageEvalTest(unittest.TestCase):
             self.assertFalse(comparison["accepted"])
             self.assertTrue(comparison["correctness"]["passed"])
 
+    def test_committed_tokenize_cache_win_stays_exact(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        comparison = json.loads(
+            (
+                root
+                / "benchmarks"
+                / "stage-comparisons"
+                / "tokenize-cache-exact.json"
+            ).read_text(encoding="utf-8")
+        )
+        baseline = load_stage_eval(
+            root / "benchmarks" / "stage-baselines" / "tokenize_cache.json"
+        )
+
+        self.assertEqual(comparison["decision"], "improved")
+        self.assertTrue(comparison["accepted"])
+        self.assertTrue(comparison["correctness"]["artifact_same"])
+        self.assertGreater(comparison["performance"]["p50_speedup"], 100)
+        self.assertTrue(baseline["config"]["exact_cache_enabled"])
+        self.assertEqual(baseline["diagnostics"]["tokenize_cache"]["hits"], 66)
+        self.assertEqual(baseline["diagnostics"]["tokenize_cache"]["entries"], 6)
+
+    def test_chat_template_instrumentation_migration_is_not_a_win(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        baseline = load_stage_eval(
+            root / "benchmarks" / "stage-baselines" / "chat_template.json"
+        )
+        history = load_stage_eval(
+            root
+            / "benchmarks"
+            / "stage-baselines"
+            / "history"
+            / "chat_template-v1.json"
+        )
+        comparison = json.loads(
+            (
+                root
+                / "benchmarks"
+                / "stage-comparisons"
+                / "chat-template-instrumentation-negative-control.json"
+            ).read_text(encoding="utf-8")
+        )
+
+        self.assertIn(
+            "src/inferproof/chat_template.py::format_user_prompt",
+            baseline["code"]["paths"],
+        )
+        self.assertNotIn(
+            "src/inferproof/chat_template.py::format_user_prompt",
+            history["code"]["paths"],
+        )
+        self.assertEqual(comparison["decision"], "unchanged")
+        self.assertFalse(comparison["accepted"])
+        self.assertTrue(comparison["correctness"]["artifact_same"])
+
 
 if __name__ == "__main__":
     unittest.main()

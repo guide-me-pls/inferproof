@@ -2,23 +2,27 @@
   "schema_version": "0.1",
   "kind": "stage_eval",
   "stage_id": "chat_template",
-  "run_id": "chat_template-18f384cf7fb13b10",
+  "run_id": "chat_template-18f3888cb4de08e8",
   "code": {
-    "revision": "51673efaf0790754eea93a5ecf1535445f507995",
+    "revision": "40c719624e94972470b9222bb2414d47d729551a",
     "paths": [
-      "eval/kaggle_eval.py::_format_prompt"
+      "eval/kaggle_eval.py::_format_prompt",
+      "src/inferproof/chat_template.py::format_user_prompt"
     ]
   },
   "workload": {
     "id": "chat_template:Qwen3-0.6B:fixed-v1",
-    "digest": "cdedb36fa1d2dac34546bbb4a798e266049a3e8ffa140a70f09cf786e0e035a4"
+    "digest": "fc7e2f61444fe9862cc43060195bff98a93021e4338b0bbcecd801fc1dd94aac"
   },
   "config": {
     "model_id": "Qwen/Qwen3-0.6B",
     "repeats": 9,
     "warmup": 3,
     "add_special_tokens": false,
-    "renderer": "optimized"
+    "renderer": "optimized",
+    "tokenize_mode": "sequential",
+    "tokenize_batch_size": 1,
+    "tokenize_impl": "call"
   },
   "correctness": {
     "passed": true,
@@ -35,12 +39,12 @@
   "samples": [
     {
       "sample_id": "arithmetic:000",
-      "duration_ns": 2833,
+      "duration_ns": 2542,
       "units": 1
     },
     {
       "sample_id": "arithmetic:001",
-      "duration_ns": 2667,
+      "duration_ns": 2458,
       "units": 1
     },
     {
@@ -50,77 +54,77 @@
     },
     {
       "sample_id": "arithmetic:003",
-      "duration_ns": 2166,
+      "duration_ns": 2333,
       "units": 1
     },
     {
       "sample_id": "arithmetic:004",
-      "duration_ns": 2250,
+      "duration_ns": 2125,
       "units": 1
     },
     {
       "sample_id": "arithmetic:005",
-      "duration_ns": 2208,
+      "duration_ns": 2041,
       "units": 1
     },
     {
       "sample_id": "arithmetic:006",
-      "duration_ns": 2208,
+      "duration_ns": 2042,
       "units": 1
     },
     {
       "sample_id": "arithmetic:007",
-      "duration_ns": 2208,
+      "duration_ns": 2125,
       "units": 1
     },
     {
       "sample_id": "arithmetic:008",
-      "duration_ns": 2208,
+      "duration_ns": 2084,
       "units": 1
     },
     {
       "sample_id": "code:000",
-      "duration_ns": 3875,
+      "duration_ns": 4083,
       "units": 1
     },
     {
       "sample_id": "code:001",
-      "duration_ns": 2250,
+      "duration_ns": 2416,
       "units": 1
     },
     {
       "sample_id": "code:002",
-      "duration_ns": 2208,
+      "duration_ns": 2125,
       "units": 1
     },
     {
       "sample_id": "code:003",
-      "duration_ns": 2166,
+      "duration_ns": 2083,
       "units": 1
     },
     {
       "sample_id": "code:004",
-      "duration_ns": 2125,
+      "duration_ns": 2208,
       "units": 1
     },
     {
       "sample_id": "code:005",
-      "duration_ns": 2125,
+      "duration_ns": 2041,
       "units": 1
     },
     {
       "sample_id": "code:006",
-      "duration_ns": 2125,
+      "duration_ns": 2084,
       "units": 1
     },
     {
       "sample_id": "code:007",
-      "duration_ns": 2167,
+      "duration_ns": 2125,
       "units": 1
     },
     {
       "sample_id": "code:008",
-      "duration_ns": 2333,
+      "duration_ns": 2250,
       "units": 1
     },
     {
@@ -130,22 +134,22 @@
     },
     {
       "sample_id": "json-extraction:001",
-      "duration_ns": 2167,
-      "units": 1
-    },
-    {
-      "sample_id": "json-extraction:002",
-      "duration_ns": 2166,
-      "units": 1
-    },
-    {
-      "sample_id": "json-extraction:003",
       "duration_ns": 2125,
       "units": 1
     },
     {
+      "sample_id": "json-extraction:002",
+      "duration_ns": 2250,
+      "units": 1
+    },
+    {
+      "sample_id": "json-extraction:003",
+      "duration_ns": 2083,
+      "units": 1
+    },
+    {
       "sample_id": "json-extraction:004",
-      "duration_ns": 2167,
+      "duration_ns": 2083,
       "units": 1
     },
     {
@@ -155,17 +159,17 @@
     },
     {
       "sample_id": "json-extraction:006",
-      "duration_ns": 2167,
+      "duration_ns": 2125,
       "units": 1
     },
     {
       "sample_id": "json-extraction:007",
-      "duration_ns": 2250,
+      "duration_ns": 3084,
       "units": 1
     },
     {
       "sample_id": "json-extraction:008",
-      "duration_ns": 2166,
+      "duration_ns": 2209,
       "units": 1
     },
     {
@@ -175,97 +179,97 @@
     },
     {
       "sample_id": "kv-explanation:001",
-      "duration_ns": 2166,
-      "units": 1
-    },
-    {
-      "sample_id": "kv-explanation:002",
-      "duration_ns": 2167,
-      "units": 1
-    },
-    {
-      "sample_id": "kv-explanation:003",
-      "duration_ns": 2167,
-      "units": 1
-    },
-    {
-      "sample_id": "kv-explanation:004",
-      "duration_ns": 2166,
-      "units": 1
-    },
-    {
-      "sample_id": "kv-explanation:005",
-      "duration_ns": 2167,
-      "units": 1
-    },
-    {
-      "sample_id": "kv-explanation:006",
-      "duration_ns": 2291,
-      "units": 1
-    },
-    {
-      "sample_id": "kv-explanation:007",
-      "duration_ns": 2167,
-      "units": 1
-    },
-    {
-      "sample_id": "kv-explanation:008",
-      "duration_ns": 2167,
-      "units": 1
-    },
-    {
-      "sample_id": "speed-reasoning:000",
-      "duration_ns": 2209,
-      "units": 1
-    },
-    {
-      "sample_id": "speed-reasoning:001",
-      "duration_ns": 2208,
-      "units": 1
-    },
-    {
-      "sample_id": "speed-reasoning:002",
-      "duration_ns": 2167,
-      "units": 1
-    },
-    {
-      "sample_id": "speed-reasoning:003",
-      "duration_ns": 2208,
-      "units": 1
-    },
-    {
-      "sample_id": "speed-reasoning:004",
-      "duration_ns": 2209,
-      "units": 1
-    },
-    {
-      "sample_id": "speed-reasoning:005",
-      "duration_ns": 2292,
-      "units": 1
-    },
-    {
-      "sample_id": "speed-reasoning:006",
-      "duration_ns": 2250,
-      "units": 1
-    },
-    {
-      "sample_id": "speed-reasoning:007",
-      "duration_ns": 2209,
-      "units": 1
-    },
-    {
-      "sample_id": "speed-reasoning:008",
       "duration_ns": 2125,
       "units": 1
     },
     {
-      "sample_id": "long-context:000",
+      "sample_id": "kv-explanation:002",
+      "duration_ns": 2208,
+      "units": 1
+    },
+    {
+      "sample_id": "kv-explanation:003",
+      "duration_ns": 2959,
+      "units": 1
+    },
+    {
+      "sample_id": "kv-explanation:004",
+      "duration_ns": 8292,
+      "units": 1
+    },
+    {
+      "sample_id": "kv-explanation:005",
+      "duration_ns": 2208,
+      "units": 1
+    },
+    {
+      "sample_id": "kv-explanation:006",
+      "duration_ns": 2250,
+      "units": 1
+    },
+    {
+      "sample_id": "kv-explanation:007",
+      "duration_ns": 2208,
+      "units": 1
+    },
+    {
+      "sample_id": "kv-explanation:008",
+      "duration_ns": 2208,
+      "units": 1
+    },
+    {
+      "sample_id": "speed-reasoning:000",
+      "duration_ns": 2250,
+      "units": 1
+    },
+    {
+      "sample_id": "speed-reasoning:001",
+      "duration_ns": 2708,
+      "units": 1
+    },
+    {
+      "sample_id": "speed-reasoning:002",
+      "duration_ns": 2666,
+      "units": 1
+    },
+    {
+      "sample_id": "speed-reasoning:003",
+      "duration_ns": 2750,
+      "units": 1
+    },
+    {
+      "sample_id": "speed-reasoning:004",
+      "duration_ns": 2750,
+      "units": 1
+    },
+    {
+      "sample_id": "speed-reasoning:005",
+      "duration_ns": 2958,
+      "units": 1
+    },
+    {
+      "sample_id": "speed-reasoning:006",
       "duration_ns": 2292,
       "units": 1
     },
     {
+      "sample_id": "speed-reasoning:007",
+      "duration_ns": 2208,
+      "units": 1
+    },
+    {
+      "sample_id": "speed-reasoning:008",
+      "duration_ns": 2542,
+      "units": 1
+    },
+    {
+      "sample_id": "long-context:000",
+      "duration_ns": 3041,
+      "units": 1
+    },
+    {
       "sample_id": "long-context:001",
-      "duration_ns": 2334,
+      "duration_ns": 2291,
       "units": 1
     },
     {
@@ -285,22 +289,22 @@
     },
     {
       "sample_id": "long-context:005",
-      "duration_ns": 2292,
+      "duration_ns": 2375,
       "units": 1
     },
     {
       "sample_id": "long-context:006",
-      "duration_ns": 2291,
+      "duration_ns": 9125,
       "units": 1
     },
     {
       "sample_id": "long-context:007",
-      "duration_ns": 2209,
+      "duration_ns": 2208,
       "units": 1
     },
     {
       "sample_id": "long-context:008",
-      "duration_ns": 2333,
+      "duration_ns": 2458,
       "units": 1
     }
   ]

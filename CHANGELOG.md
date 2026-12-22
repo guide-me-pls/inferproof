@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.22
+
+- Add `tokenize_cache` as a code-anchored stage. The bounded LRU is keyed by
+  the exact rendered prompt and a SHA-256 fingerprint of the serialized
+  tokenizer; disabled mode calls the tokenizer every time, while enabled mode
+  returns immutable token ids on an exact hit.
+- Accept the exact-cache self-comparison: p50 falls from 40.917 us to 0.375 us
+  (99.08%, 109.11x) and p95 falls from 160.375 us to 0.875 us, with all 54
+  sample ids and the ordered token-id artifact identical. The cache-disabled
+  four-run noise gate required a 51.72% gain; the unchanged-run negative
+  control remained inside the gate.
+- Add persistent `diagnostics` to stage eval documents so cache hits, misses
+  and bounded-entry counts remain attached to promoted evidence.
+- Correct the `chat_template` measurement scope by recording both
+  `eval/kaggle_eval.py::_format_prompt` and
+  `src/inferproof/chat_template.py::format_user_prompt`. Preserve the old
+  baseline/calibration under `history/`, then re-baseline and show an unchanged
+  negative control rather than presenting the scope migration as a new win.
+- Record four raw runs for each side of the exact-cache experiment and four
+  runs for the ChatML instrumentation migration.
+
 ## 0.3.21
 
 - Extend `eval/prefix_eval.py` to tensor-parallel hybrid models with

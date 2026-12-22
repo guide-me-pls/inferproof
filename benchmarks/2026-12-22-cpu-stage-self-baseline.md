@@ -7,6 +7,10 @@ This note records the **pre-optimization** calibration and negative control.
 After the accepted native ChatML optimization, the current `chat_template`
 baseline and noise profile are recorded in
 [`2026-12-22-chat-template-native.md`](2026-12-22-chat-template-native.md).
+The current baseline also adds
+`src/inferproof/chat_template.py::format_user_prompt` to the measured code-path
+set; the pre-migration files are retained under
+`benchmarks/stage-baselines/history/` and `benchmarks/stage-noise/`.
 
 ## Purpose
 
@@ -49,9 +53,9 @@ because one run was faster.**
 
 ## Evidence
 
-- `benchmarks/stage-baselines/chat_template.json`
+- `benchmarks/stage-baselines/history/chat_template-v1.json`
 - `benchmarks/stage-baselines/tokenize.json`
-- `benchmarks/stage-noise/chat_template.json`
+- `benchmarks/stage-noise/chat_template-v1.json`
 - `benchmarks/stage-noise/tokenize.json`
 - `benchmarks/stage-comparisons/chat_template-negative-control.json`
 - `benchmarks/stage-comparisons/tokenize-negative-control.json`

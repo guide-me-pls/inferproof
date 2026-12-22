@@ -1,0 +1,325 @@
+{
+  "schema_version": "0.1",
+  "kind": "stage_eval",
+  "stage_id": "tokenize_cache",
+  "run_id": "tokenize_cache-18f3888bc5790fc8",
+  "code": {
+    "revision": "40c719624e94972470b9222bb2414d47d729551a",
+    "paths": [
+      "eval/stage_probe.py::_tokenize_cached",
+      "eval/stage_probe.py::_tokenize_prompt",
+      "src/inferproof/tokenize_cache.py::ExactTokenizationCache.get_or_compute",
+      "src/inferproof/tokenize_cache.py::tokenizer_fingerprint"
+    ]
+  },
+  "workload": {
+    "id": "tokenize_cache:Qwen3-0.6B:fixed-v1",
+    "digest": "ed0c688d223af829c7bb4bab2ae103224fd6e29c879e74f21ec813e0c893b049"
+  },
+  "config": {
+    "model_id": "Qwen/Qwen3-0.6B",
+    "repeats": 9,
+    "warmup": 3,
+    "add_special_tokens": false,
+    "renderer": "optimized",
+    "tokenize_mode": "sequential",
+    "tokenize_batch_size": 1,
+    "tokenize_impl": "call",
+    "exact_cache_enabled": true,
+    "exact_cache_max_entries": 4096
+  },
+  "correctness": {
+    "passed": true,
+    "artifact_sha256": "650e6b6bac7fc6053dfa31e9523f7c7cc4a7aa81beb005294d2ab23bdec678fc"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "transformers": "5.22.0",
+    "tokenizers": "0.23.3",
+    "torch": null
+  },
+  "diagnostics": {
+    "tokenize_cache": {
+      "enabled": true,
+      "entries": 6,
+      "hits": 66,
+      "misses": 6,
+      "evictions": 0,
+      "max_entries": 4096
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "arithmetic:000",
+      "duration_ns": 875,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:001",
+      "duration_ns": 667,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:002",
+      "duration_ns": 458,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:003",
+      "duration_ns": 417,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:004",
+      "duration_ns": 500,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:005",
+      "duration_ns": 333,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:006",
+      "duration_ns": 375,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:007",
+      "duration_ns": 375,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:008",
+      "duration_ns": 375,
+      "units": 27
+    },
+    {
+      "sample_id": "code:000",
+      "duration_ns": 458,
+      "units": 35
+    },
+    {
+      "sample_id": "code:001",
+      "duration_ns": 1833,
+      "units": 35
+    },
+    {
+      "sample_id": "code:002",
+      "duration_ns": 375,
+      "units": 35
+    },
+    {
+      "sample_id": "code:003",
+      "duration_ns": 416,
+      "units": 35
+    },
+    {
+      "sample_id": "code:004",
+      "duration_ns": 375,
+      "units": 35
+    },
+    {
+      "sample_id": "code:005",
+      "duration_ns": 375,
+      "units": 35
+    },
+    {
+      "sample_id": "code:006",
+      "duration_ns": 375,
+      "units": 35
+    },
+    {
+      "sample_id": "code:007",
+      "duration_ns": 375,
+      "units": 35
+    },
+    {
+      "sample_id": "code:008",
+      "duration_ns": 375,
+      "units": 35
+    },
+    {
+      "sample_id": "json-extraction:000",
+      "duration_ns": 375,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:001",
+      "duration_ns": 375,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:002",
+      "duration_ns": 375,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:003",
+      "duration_ns": 333,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:004",
+      "duration_ns": 375,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:005",
+      "duration_ns": 334,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:006",
+      "duration_ns": 333,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:007",
+      "duration_ns": 333,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:008",
+      "duration_ns": 458,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:000",
+      "duration_ns": 333,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:001",
+      "duration_ns": 500,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:002",
+      "duration_ns": 292,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:003",
+      "duration_ns": 333,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:004",
+      "duration_ns": 333,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:005",
+      "duration_ns": 333,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:006",
+      "duration_ns": 375,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:007",
+      "duration_ns": 333,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:008",
+      "duration_ns": 375,
+      "units": 34
+    },
+    {
+      "sample_id": "speed-reasoning:000",
+      "duration_ns": 375,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:001",
+      "duration_ns": 416,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:002",
+      "duration_ns": 333,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:003",
+      "duration_ns": 375,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:004",
+      "duration_ns": 333,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:005",
+      "duration_ns": 375,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:006",
+      "duration_ns": 334,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:007",
+      "duration_ns": 333,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:008",
+      "duration_ns": 416,
+      "units": 38
+    },
+    {
+      "sample_id": "long-context:000",
+      "duration_ns": 500,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:001",
+      "duration_ns": 625,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:002",
+      "duration_ns": 542,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:003",
+      "duration_ns": 541,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:004",
+      "duration_ns": 417,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:005",
+      "duration_ns": 459,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:006",
+      "duration_ns": 417,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:007",
+      "duration_ns": 458,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:008",
+      "duration_ns": 1083,
+      "units": 150
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "schema_version": "0.1",
+  "kind": "stage_eval",
+  "stage_id": "tokenize_cache",
+  "run_id": "tokenize_cache-18f3888b8c32ccb8",
+  "code": {
+    "revision": "40c719624e94972470b9222bb2414d47d729551a",
+    "paths": [
+      "eval/stage_probe.py::_tokenize_cached",
+      "eval/stage_probe.py::_tokenize_prompt",
+      "src/inferproof/tokenize_cache.py::ExactTokenizationCache.get_or_compute",
+      "src/inferproof/tokenize_cache.py::tokenizer_fingerprint"
+    ]
+  },
+  "workload": {
+    "id": "tokenize_cache:Qwen3-0.6B:fixed-v1",
+    "digest": "ed0c688d223af829c7bb4bab2ae103224fd6e29c879e74f21ec813e0c893b049"
+  },
+  "config": {
+    "model_id": "Qwen/Qwen3-0.6B",
+    "repeats": 9,
+    "warmup": 3,
+    "add_special_tokens": false,
+    "renderer": "optimized",
+    "tokenize_mode": "sequential",
+    "tokenize_batch_size": 1,
+    "tokenize_impl": "call",
+    "exact_cache_enabled": false,
+    "exact_cache_max_entries": 4096
+  },
+  "correctness": {
+    "passed": true,
+    "artifact_sha256": "650e6b6bac7fc6053dfa31e9523f7c7cc4a7aa81beb005294d2ab23bdec678fc"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "transformers": "5.22.0",
+    "tokenizers": "0.23.3",
+    "torch": null
+  },
+  "samples": [
+    {
+      "sample_id": "arithmetic:000",
+      "duration_ns": 34125,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:001",
+      "duration_ns": 32792,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:002",
+      "duration_ns": 33000,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:003",
+      "duration_ns": 31917,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:004",
+      "duration_ns": 31709,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:005",
+      "duration_ns": 30542,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:006",
+      "duration_ns": 109417,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:007",
+      "duration_ns": 99625,
+      "units": 27
+    },
+    {
+      "sample_id": "arithmetic:008",
+      "duration_ns": 44959,
+      "units": 27
+    },
+    {
+      "sample_id": "code:000",
+      "duration_ns": 60375,
+      "units": 35
+    },
+    {
+      "sample_id": "code:001",
+      "duration_ns": 46750,
+      "units": 35
+    },
+    {
+      "sample_id": "code:002",
+      "duration_ns": 54166,
+      "units": 35
+    },
+    {
+      "sample_id": "code:003",
+      "duration_ns": 106541,
+      "units": 35
+    },
+    {
+      "sample_id": "code:004",
+      "duration_ns": 57708,
+      "units": 35
+    },
+    {
+      "sample_id": "code:005",
+      "duration_ns": 46458,
+      "units": 35
+    },
+    {
+      "sample_id": "code:006",
+      "duration_ns": 43209,
+      "units": 35
+    },
+    {
+      "sample_id": "code:007",
+      "duration_ns": 41000,
+      "units": 35
+    },
+    {
+      "sample_id": "code:008",
+      "duration_ns": 39875,
+      "units": 35
+    },
+    {
+      "sample_id": "json-extraction:000",
+      "duration_ns": 55666,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:001",
+      "duration_ns": 43334,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:002",
+      "duration_ns": 40750,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:003",
+      "duration_ns": 39958,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:004",
+      "duration_ns": 39709,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:005",
+      "duration_ns": 39667,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:006",
+      "duration_ns": 38666,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:007",
+      "duration_ns": 40292,
+      "units": 34
+    },
+    {
+      "sample_id": "json-extraction:008",
+      "duration_ns": 47375,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:000",
+      "duration_ns": 51875,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:001",
+      "duration_ns": 42084,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:002",
+      "duration_ns": 40916,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:003",
+      "duration_ns": 39333,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:004",
+      "duration_ns": 40083,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:005",
+      "duration_ns": 40334,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:006",
+      "duration_ns": 43125,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:007",
+      "duration_ns": 38625,
+      "units": 34
+    },
+    {
+      "sample_id": "kv-explanation:008",
+      "duration_ns": 38500,
+      "units": 34
+    },
+    {
+      "sample_id": "speed-reasoning:000",
+      "duration_ns": 55459,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:001",
+      "duration_ns": 45167,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:002",
+      "duration_ns": 43667,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:003",
+      "duration_ns": 42292,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:004",
+      "duration_ns": 42000,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:005",
+      "duration_ns": 41833,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:006",
+      "duration_ns": 41208,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:007",
+      "duration_ns": 40958,
+      "units": 38
+    },
+    {
+      "sample_id": "speed-reasoning:008",
+      "duration_ns": 41084,
+      "units": 38
+    },
+    {
+      "sample_id": "long-context:000",
+      "duration_ns": 189834,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:001",
+      "duration_ns": 166000,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:002",
+      "duration_ns": 156375,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:003",
+      "duration_ns": 155458,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:004",
+      "duration_ns": 156125,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:005",
+      "duration_ns": 143625,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:006",
+      "duration_ns": 142416,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:007",
+      "duration_ns": 150833,
+      "units": 150
+    },
+    {
+      "sample_id": "long-context:008",
+      "duration_ns": 143958,
+      "units": 150
+    }
+  ],
+  "diagnostics": {
+    "tokenize_cache": {
+      "enabled": false,
+      "entries": 0,
+      "hits": 0,
+      "misses": 0,
+      "evictions": 0,
+      "max_entries": 4096
+    }
+  }
+}
