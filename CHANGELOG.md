@@ -27,6 +27,10 @@
 - Add self-noise calibration from unchanged-code runs. The first calibration
   rejected apparent 7.34% and 12.90% "improvements" because both were inside
   the measured stage noise.
+- Add a digest-guarded native Qwen3 ChatML renderer. For a single user message,
+  it bypasses Jinja only when the tokenizer template SHA-256 matches the pinned
+  template; otherwise it falls back to a compiled template or the public
+  Transformers API. Unit tests cover the guard and fallback behavior.
 
 ## 0.3.20
 

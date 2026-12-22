@@ -100,6 +100,7 @@ def measure_stage(
     *,
     repeats: int,
     warmup: int,
+    renderer: str = "optimized",
 ) -> tuple[list[dict[str, Any]], str]:
     if stage not in STAGE_CODE_PATHS:
         raise ValueError(f"unsupported stage: {stage}")
@@ -109,7 +110,11 @@ def measure_stage(
         raise ValueError("warmup cannot be negative")
 
     rendered = {
-        task["id"]: _format_prompt(tokenizer, task["prompt"])
+        task["id"]: _format_prompt(
+            tokenizer,
+            task["prompt"],
+            renderer=renderer,
+        )
         for task in tasks
     }
     expected: dict[str, Any] = {}
@@ -129,7 +134,7 @@ def measure_stage(
             prompt = next(
                 task["prompt"] for task in tasks if task["id"] == task_id
             )
-            return _format_prompt(tokenizer, prompt)
+            return _format_prompt(tokenizer, prompt, renderer=renderer)
         return _tokenize_prompt(tokenizer, rendered[task_id])
 
     for _ in range(warmup):
@@ -206,6 +211,7 @@ def build_stage_eval(
     warmup: int,
     code_revision: str,
     environment: dict[str, Any] | None = None,
+    renderer: str = "optimized",
 ) -> dict[str, Any]:
     samples, artifact_sha256 = measure_stage(
         stage,
@@ -213,6 +219,7 @@ def build_stage_eval(
         tasks,
         repeats=repeats,
         warmup=warmup,
+        renderer=renderer,
     )
     return {
         "schema_version": "0.1",
@@ -235,6 +242,7 @@ def build_stage_eval(
             "repeats": repeats,
             "warmup": warmup,
             "add_special_tokens": False,
+            "renderer": renderer,
         },
         "correctness": {
             "passed": True,
@@ -253,6 +261,11 @@ def main() -> int:
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--warmup", type=int, default=2)
     parser.add_argument("--code-revision")
+    parser.add_argument(
+        "--renderer",
+        choices=("optimized", "native", "compiled", "transformers"),
+        default="optimized",
+    )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -271,6 +284,7 @@ def main() -> int:
         repeats=args.repeats,
         warmup=args.warmup,
         code_revision=_code_revision(args.code_revision),
+        renderer=args.renderer,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(

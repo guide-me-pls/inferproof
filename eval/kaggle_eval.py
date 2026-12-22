@@ -5,11 +5,18 @@ import json
 import os
 import platform
 import statistics
+import sys
 import threading
 import time
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
+
+try:
+    from inferproof.chat_template import format_user_prompt
+except ModuleNotFoundError:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+    from inferproof.chat_template import format_user_prompt
 
 EVAL_DIR = Path(__file__).resolve().parent
 DEFAULT_MATRIX = EVAL_DIR / "model_matrix.json"
@@ -97,27 +104,20 @@ def select_model(
     )
 
 
-def _format_prompt(tokenizer: Any, prompt: str) -> str:
+def _format_prompt(
+    tokenizer: Any,
+    prompt: str,
+    *,
+    renderer: str = "optimized",
+) -> str:
     if not hasattr(tokenizer, "apply_chat_template"):
         return prompt
-    messages = [{"role": "user", "content": prompt}]
-    try:
-        return str(
-            tokenizer.apply_chat_template(
-                messages,
-                tokenize=False,
-                add_generation_prompt=True,
-                enable_thinking=False,
-            )
-        )
-    except TypeError:
-        return str(
-            tokenizer.apply_chat_template(
-                messages,
-                tokenize=False,
-                add_generation_prompt=True,
-            )
-        )
+    return format_user_prompt(
+        tokenizer,
+        prompt,
+        renderer=renderer,
+        enable_thinking=False,
+    )
 
 
 def configure_vllm_environment(*, triton_force_first_config: bool) -> bool:
