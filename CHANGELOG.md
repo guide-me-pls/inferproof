@@ -19,6 +19,11 @@
 - Add `inferproof lifecycle-audit` to rank stage budgets, identify the Pareto
   set covering 80% of time and distinguish host/queue limits from an
   accelerator-budgeted workload.
+- Add `stage_eval` documents and `stage-compare`/`stage-promote` commands that
+  compare a stage's changed code only against its own previous baseline on an
+  identical workload, environment and correctness artifact.
+- Add code-anchored `chat_template` and `tokenize` probes with fixed sample ids,
+  token units and deterministic artifact hashes.
 
 ## 0.3.20
 

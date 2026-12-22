@@ -1,0 +1,109 @@
+from __future__ import annotations
+
+import unittest
+
+from eval.stage_probe import (
+    STAGE_CODE_PATHS,
+    build_stage_eval,
+    build_workload,
+    measure_stage,
+)
+from inferproof.stage_eval import compare_stage_evals, validate_stage_eval
+
+
+class FakeTokenizer:
+    def __call__(
+        self,
+        text: str,
+        add_special_tokens: bool = False,
+    ) -> dict[str, list[int]]:
+        return {"input_ids": [len(word) for word in text.split()]}
+
+    def apply_chat_template(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        tokenize: bool = False,
+        add_generation_prompt: bool = True,
+        enable_thinking: bool | None = None,
+    ) -> str:
+        parts = [f"<{message['role']}>{message['content']}" for message in messages]
+        return "\n".join(parts) + ("\n<assistant>" if add_generation_prompt else "")
+
+
+TASKS = [
+    {"id": "one", "prompt": "alpha beta"},
+    {"id": "two", "prompt": "gamma delta epsilon"},
+]
+
+
+class StageProbeTest(unittest.TestCase):
+    def test_chat_template_probe_is_self_comparable(self) -> None:
+        document = build_stage_eval(
+            "chat_template",
+            "Qwen/Qwen3-0.6B",
+            FakeTokenizer(),
+            TASKS,
+            repeats=2,
+            warmup=1,
+            code_revision="rev-1",
+            environment={"python": "3.12", "machine": "test"},
+        )
+        candidate = build_stage_eval(
+            "chat_template",
+            "Qwen/Qwen3-0.6B",
+            FakeTokenizer(),
+            TASKS,
+            repeats=2,
+            warmup=1,
+            code_revision="rev-2",
+            environment={"python": "3.12", "machine": "test"},
+        )
+
+        self.assertEqual(len(document["samples"]), 4)
+        self.assertIn("chat_template", STAGE_CODE_PATHS)
+        validate_stage_eval(document)
+        report = compare_stage_evals(
+            document,
+            {**document, "run_id": "copy"},
+        )
+        self.assertEqual(report["decision"], "unchanged")
+        self.assertTrue(report["correctness"]["passed"])
+        self.assertEqual(candidate["code"]["revision"], "rev-2")
+
+    def test_tokenize_probe_records_token_units(self) -> None:
+        samples, artifact = measure_stage(
+            "tokenize",
+            FakeTokenizer(),
+            TASKS,
+            repeats=1,
+            warmup=0,
+        )
+        by_id = {sample["sample_id"]: sample for sample in samples}
+
+        self.assertEqual(by_id["one:000"]["units"], 3)
+        self.assertEqual(by_id["two:000"]["units"], 4)
+        self.assertEqual(len(artifact), 64)
+
+    def test_workload_digest_depends_on_fixed_inputs(self) -> None:
+        first = build_workload(
+            "tokenize",
+            "model-a",
+            TASKS,
+            repeats=2,
+            warmup=1,
+        )
+        second = build_workload(
+            "tokenize",
+            "model-a",
+            [{"id": "one", "prompt": "different"}],
+            repeats=2,
+            warmup=1,
+        )
+
+        self.assertNotEqual(first["digest"], second["digest"])
+        self.assertEqual(first["id"], "tokenize:model-a:fixed-v1")
+
+
+if __name__ == "__main__":
+    unittest.main()

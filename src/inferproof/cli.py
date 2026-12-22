@@ -37,6 +37,13 @@ from inferproof.quality import (
 )
 from inferproof.report import load_comparison, write_report
 from inferproof.runner import run_workload, write_result
+from inferproof.stage_eval import (
+    StageEvalError,
+    compare_stage_evals,
+    load_stage_eval,
+    promote_stage_eval,
+    write_stage_comparison,
+)
 from inferproof.workload import WorkloadError, load_workload
 
 
@@ -210,6 +217,32 @@ def _build_parser() -> argparse.ArgumentParser:
     lifecycle_parser.add_argument("--gpu-busy-ns", type=int)
     lifecycle_parser.add_argument("--gpu-busy-target", type=float, default=0.90)
     lifecycle_parser.add_argument("--out", required=True, type=Path)
+
+    stage_compare_parser = subparsers.add_parser(
+        "stage-compare",
+        help="compare a stage's code change against its own previous baseline",
+    )
+    stage_compare_parser.add_argument("--reference", required=True, type=Path)
+    stage_compare_parser.add_argument("--candidate", required=True, type=Path)
+    stage_compare_parser.add_argument(
+        "--min-improvement-pct",
+        type=float,
+        default=2.0,
+    )
+    stage_compare_parser.add_argument(
+        "--max-tail-regression-pct",
+        type=float,
+        default=5.0,
+    )
+    stage_compare_parser.add_argument("--out", required=True, type=Path)
+
+    stage_promote_parser = subparsers.add_parser(
+        "stage-promote",
+        help="promote an improved stage candidate to its self-baseline",
+    )
+    stage_promote_parser.add_argument("--comparison", required=True, type=Path)
+    stage_promote_parser.add_argument("--candidate", required=True, type=Path)
+    stage_promote_parser.add_argument("--baseline", required=True, type=Path)
     return parser
 
 
@@ -386,6 +419,48 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"{stage['id']}: {stage['next_optimization']}"
             )
         print(f"report: {destination}")
+        return 0
+
+    if args.command == "stage-compare":
+        try:
+            reference = load_stage_eval(args.reference)
+            candidate = load_stage_eval(args.candidate)
+            report = compare_stage_evals(
+                reference,
+                candidate,
+                min_improvement_pct=args.min_improvement_pct,
+                max_tail_regression_pct=args.max_tail_regression_pct,
+            )
+        except StageEvalError as exc:
+            parser.error(str(exc))
+        destination = write_stage_comparison(report, args.out)
+        performance = report["performance"]
+        print(f"decision: {report['decision']}")
+        print(
+            f"stage: {report['stage_id']} "
+            f"p50_delta={performance['p50_delta_percent']:+.2f}% "
+            f"p95_delta={performance['p95_delta_percent']:+.2f}%"
+        )
+        print(
+            "correctness: "
+            f"{'PASS' if report['correctness']['passed'] else 'FAIL'}"
+        )
+        print(f"report: {destination}")
+        return 0 if report["accepted"] else 2
+
+    if args.command == "stage-promote":
+        try:
+            comparison = json.loads(
+                args.comparison.read_text(encoding="utf-8")
+            )
+            baseline = promote_stage_eval(
+                comparison,
+                args.candidate,
+                args.baseline,
+            )
+        except (OSError, json.JSONDecodeError, StageEvalError) as exc:
+            parser.error(str(exc))
+        print(f"baseline: {baseline}")
         return 0
 
     try:

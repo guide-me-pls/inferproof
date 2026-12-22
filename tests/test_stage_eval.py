@@ -1,0 +1,189 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from inferproof.cli import _build_parser
+from inferproof.stage_eval import (
+    StageEvalError,
+    compare_stage_evals,
+    load_stage_eval,
+    promote_stage_eval,
+    validate_stage_eval,
+    write_stage_comparison,
+)
+
+
+def stage_eval(
+    *,
+    durations: tuple[int, int, int] = (100, 110, 120),
+    artifact: str = "a" * 64,
+    workload_digest: str = "b" * 64,
+    revision: str = "rev-1",
+) -> dict:
+    return {
+        "schema_version": "0.1",
+        "kind": "stage_eval",
+        "stage_id": "chat_template",
+        "run_id": f"run-{revision}",
+        "code": {
+            "revision": revision,
+            "paths": ["eval/kaggle_eval.py::_format_prompt"],
+        },
+        "workload": {
+            "id": "template-fixed-v1",
+            "digest": workload_digest,
+        },
+        "config": {"template": "qwen"},
+        "correctness": {
+            "passed": True,
+            "artifact_sha256": artifact,
+        },
+        "environment": {
+            "python": "3.12",
+            "machine": "arm64",
+        },
+        "samples": [
+            {
+                "sample_id": f"task-{index}",
+                "duration_ns": duration,
+                "units": 1,
+            }
+            for index, duration in enumerate(durations)
+        ],
+    }
+
+
+class StageEvalTest(unittest.TestCase):
+    def test_stage_eval_validation(self) -> None:
+        document = validate_stage_eval(stage_eval())
+        self.assertEqual(document["stage_id"], "chat_template")
+        self.assertEqual(len(document["samples"]), 3)
+
+    def test_self_comparison_improves_with_identical_artifact(self) -> None:
+        report = compare_stage_evals(
+            stage_eval(),
+            stage_eval(durations=(90, 95, 100), revision="rev-2"),
+        )
+
+        self.assertEqual(report["decision"], "improved")
+        self.assertTrue(report["accepted"])
+        self.assertTrue(report["correctness"]["passed"])
+        self.assertAlmostEqual(
+            report["performance"]["p50_delta_percent"],
+            -13.636363636363635,
+        )
+        self.assertGreater(report["performance"]["p50_speedup"], 1.0)
+
+    def test_stage_comparison_rejects_artifact_change(self) -> None:
+        report = compare_stage_evals(
+            stage_eval(),
+            stage_eval(
+                durations=(90, 95, 100),
+                artifact="c" * 64,
+                revision="rev-2",
+            ),
+        )
+
+        self.assertEqual(report["decision"], "rejected")
+        self.assertFalse(report["accepted"])
+        self.assertFalse(report["correctness"]["artifact_same"])
+
+    def test_stage_comparison_rejects_workload_or_code_path_change(self) -> None:
+        changed_workload = stage_eval(
+            durations=(90, 95, 100),
+            workload_digest="d" * 64,
+            revision="rev-2",
+        )
+        report = compare_stage_evals(stage_eval(), changed_workload)
+        self.assertEqual(report["decision"], "rejected")
+        self.assertFalse(report["invariants"]["workload_same"])
+
+        changed_path = stage_eval(durations=(90, 95, 100), revision="rev-2")
+        changed_path["code"]["paths"] = ["eval/prefix_eval.py::build_prompt"]
+        report = compare_stage_evals(stage_eval(), changed_path)
+        self.assertEqual(report["decision"], "rejected")
+        self.assertFalse(report["invariants"]["code_paths_same"])
+
+    def test_stage_comparison_flags_mixed_tail(self) -> None:
+        report = compare_stage_evals(
+            stage_eval(),
+            stage_eval(durations=(90, 95, 180), revision="rev-2"),
+        )
+        self.assertEqual(report["decision"], "mixed")
+        self.assertFalse(report["accepted"])
+
+    def test_stage_promotion_requires_accepted_improvement(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            candidate = stage_eval(
+                durations=(90, 95, 100),
+                revision="rev-2",
+            )
+            candidate_path = root / "candidate.json"
+            candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+            report = compare_stage_evals(
+                stage_eval(),
+                candidate,
+            )
+            baseline = promote_stage_eval(
+                report,
+                candidate_path,
+                root / "baseline.json",
+            )
+            loaded = load_stage_eval(baseline)
+
+        self.assertEqual(loaded["code"]["revision"], "rev-2")
+        self.assertEqual(loaded["stage_id"], "chat_template")
+
+        with self.assertRaisesRegex(StageEvalError, "accepted improved"):
+            promote_stage_eval(
+                {**report, "decision": "unchanged", "accepted": False},
+                candidate_path,
+                root / "baseline.json",
+            )
+
+    def test_stage_commands_parse(self) -> None:
+        parser = _build_parser()
+        compare_args = parser.parse_args(
+            [
+                "stage-compare",
+                "--reference",
+                "baseline.json",
+                "--candidate",
+                "candidate.json",
+                "--out",
+                "comparison.json",
+            ]
+        )
+        self.assertEqual(compare_args.command, "stage-compare")
+        self.assertEqual(compare_args.min_improvement_pct, 2.0)
+
+        promote_args = parser.parse_args(
+            [
+                "stage-promote",
+                "--comparison",
+                "comparison.json",
+                "--candidate",
+                "candidate.json",
+                "--baseline",
+                "baseline.json",
+            ]
+        )
+        self.assertEqual(promote_args.command, "stage-promote")
+
+    def test_stage_comparison_writer(self) -> None:
+        report = compare_stage_evals(stage_eval(), stage_eval())
+        with tempfile.TemporaryDirectory() as directory:
+            path = write_stage_comparison(
+                report,
+                Path(directory) / "comparison.json",
+            )
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(loaded["kind"], "stage_comparison")
+
+
+if __name__ == "__main__":
+    unittest.main()

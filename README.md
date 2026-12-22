@@ -299,6 +299,8 @@ on a shared 1.5k-token prefix with 6/6 exact token matches, is recorded in
 The request-to-token pipeline, including the per-stage optimization map and
 `lifecycle-audit` command, is documented in
 [`docs/request-lifecycle.md`](docs/request-lifecycle.md).
+The self-baseline rule for accepting a stage optimization is documented in
+[`docs/stage-self-eval.md`](docs/stage-self-eval.md).
 
 ## Known limits
 
