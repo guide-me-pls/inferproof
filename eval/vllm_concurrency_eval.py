@@ -139,6 +139,7 @@ def run(
     max_batched_tokens: int,
     gpu_memory_utilization: float,
     tensor_parallel_size: int,
+    admission_window: int,
     profile: bool,
 ) -> dict[str, Any]:
     os.environ.setdefault("VLLM_ENABLE_V1_MULTIPROCESSING", "0")
@@ -175,9 +176,10 @@ def run(
         max_tokens=max_new_tokens,
         ignore_eos=True,
     )
+    if admission_window <= 0:
+        raise ValueError("admission_window must be positive")
+    window = min(admission_window, request_count)
     started = time.perf_counter()
-    for index, prompt in enumerate(prompts):
-        engine.add_request(f"request-{index}", prompt, sampling)
 
     request_state = {
         f"request-{index}": {
@@ -192,6 +194,12 @@ def run(
         }
         for index in range(request_count)
     }
+    pending_index = 0
+    outstanding = 0
+    while pending_index < request_count and outstanding < window:
+        engine.add_request(f"request-{pending_index}", prompts[pending_index], sampling)
+        pending_index += 1
+        outstanding += 1
     step_durations_ns: list[int] = []
     scheduled_tokens_per_step: list[int] = []
     gpu_used_gb: list[float] = []
@@ -201,7 +209,9 @@ def run(
         profile_handle.enable()
 
     max_steps = max_model_len * 4
-    while engine.has_unfinished_requests() and len(step_durations_ns) < max_steps:
+    while (
+        pending_index < request_count or outstanding > 0
+    ) and len(step_durations_ns) < max_steps:
         step_started = time.perf_counter_ns()
         outputs = engine.step()
         step_finished = time.perf_counter_ns()
@@ -219,12 +229,21 @@ def run(
             if output.finished:
                 state["finished_s"] = time.perf_counter()
                 state["status"] = "ok"
+                outstanding -= 1
         scheduled_tokens_per_step.append(step_tokens)
         sample = _gpu_sample()
         if isinstance(sample["max_used_gb"], (int, float)):
             gpu_used_gb.append(float(sample["max_used_gb"]))
         if isinstance(sample["max_gpu_util_percent"], (int, float)):
             gpu_utilization.append(int(sample["max_gpu_util_percent"]))
+        while pending_index < request_count and outstanding < window:
+            engine.add_request(
+                f"request-{pending_index}",
+                prompts[pending_index],
+                sampling,
+            )
+            pending_index += 1
+            outstanding += 1
 
     if profile_handle is not None:
         profile_handle.disable()
@@ -268,6 +287,7 @@ def run(
             "max_num_batched_tokens": max_batched_tokens,
             "gpu_memory_utilization": gpu_memory_utilization,
             "tensor_parallel_size": tensor_parallel_size,
+            "admission_window": window,
             "profile": profile,
         },
         "summary": summarize_requests(requests, wall_s=wall_s),
@@ -308,6 +328,7 @@ def main() -> int:
     parser.add_argument("--max-batched-tokens", type=int, default=2048)
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.85)
     parser.add_argument("--tensor-parallel-size", type=int, default=1)
+    parser.add_argument("--admission-window", type=int, default=32)
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -322,6 +343,7 @@ def main() -> int:
         max_batched_tokens=args.max_batched_tokens,
         gpu_memory_utilization=args.gpu_memory_utilization,
         tensor_parallel_size=args.tensor_parallel_size,
+        admission_window=args.admission_window,
         profile=args.profile,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
