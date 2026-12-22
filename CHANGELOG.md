@@ -13,6 +13,9 @@
 - Record `RedHatAI/Qwen3.8-27B-INT4` on Kaggle T4 x2: engine-ready in 129.0 s,
   5/6 quality checks, 12.456 GB peak device memory, and all six output token-id
   sequences identical to a default-autotune run with a warm Triton cache.
+- Validate the new CLI on the same T4 x2 host: the result records
+  `triton_force_first_config=true`, completes all six tasks with 5/6 quality,
+  and preserves all six token-id sequences.
 - Replace the incorrect 27B deadlock note with a root-cause and deployment
   correction. Mark the T4 x2 INT4 path runnable in the model matrix, and mark
   the NVFP4 entry as Blackwell-only rather than a T4 target.

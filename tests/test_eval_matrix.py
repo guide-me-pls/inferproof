@@ -104,12 +104,25 @@ class EvalMatrixTest(unittest.TestCase):
                 / "qwen3.8-27b-int4-default-autotune-warm-cache.json"
             ).read_text(encoding="utf-8")
         )
+        cli_check = json.loads(
+            (results / "qwen3.8-27b-int4-cli-check.json").read_text(
+                encoding="utf-8"
+            )
+        )
 
         self.assertEqual(force_first["summary"]["quality_passed"], 5)
         self.assertEqual(warm_baseline["summary"]["quality_passed"], 5)
+        self.assertEqual(cli_check["summary"]["quality_passed"], 5)
+        self.assertTrue(
+            cli_check["config"]["triton_force_first_config"]
+        )
         self.assertEqual(
             [task["token_ids"] for task in force_first["tasks"]],
             [task["token_ids"] for task in warm_baseline["tasks"]],
+        )
+        self.assertEqual(
+            [task["token_ids"] for task in force_first["tasks"]],
+            [task["token_ids"] for task in cli_check["tasks"]],
         )
         self.assertEqual(
             len(force_first["tasks"]),
