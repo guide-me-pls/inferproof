@@ -21,7 +21,9 @@ from typing import Any
 from eval.kaggle_eval import _format_prompt, load_tasks
 from inferproof.prefix_index import (
     BlockPrefixIndex,
+    FastBlockPrefixIndex,
     LinearPrefixIndex,
+    TriePrefixIndex,
 )
 from inferproof.tokenize_cache import (
     ExactTokenizationCache,
@@ -52,7 +54,9 @@ STAGE_CODE_PATHS = {
         "eval/stage_probe.py::_build_prefix_workload",
         "eval/stage_probe.py::_measure_prefix_stage",
         "src/inferproof/prefix_index.py::BlockPrefixIndex.lookup",
+        "src/inferproof/prefix_index.py::FastBlockPrefixIndex.lookup",
         "src/inferproof/prefix_index.py::LinearPrefixIndex.lookup",
+        "src/inferproof/prefix_index.py::TriePrefixIndex.lookup",
     ],
 }
 
@@ -227,11 +231,17 @@ def _measure_prefix_stage(
     cached = prefix_workload["cached"]
     queries = prefix_workload["queries"]
     block_size = prefix_workload["block_size"]
-    if prefix_index_impl not in {"linear", "block"}:
-        raise ValueError("prefix_index_impl must be linear or block")
+    if prefix_index_impl not in {"linear", "trie", "block", "fast-block"}:
+        raise ValueError(
+            "prefix_index_impl must be linear, trie, block or fast-block"
+        )
     reference = LinearPrefixIndex(cached, block_size=block_size)
     if prefix_index_impl == "linear":
         index = reference
+    elif prefix_index_impl == "trie":
+        index = TriePrefixIndex(cached, block_size=block_size)
+    elif prefix_index_impl == "fast-block":
+        index = FastBlockPrefixIndex(cached, block_size=block_size)
     else:
         index = BlockPrefixIndex(cached, block_size=block_size)
     expected = [reference.lookup(query).token_count for query in queries]
@@ -281,7 +291,7 @@ def measure_stage(
     tokenize_impl: str = "call",
     cache: ExactTokenizationCache | None = None,
     prefix_workload: dict[str, Any] | None = None,
-    prefix_index_impl: str = "linear",
+    prefix_index_impl: str = "trie",
 ) -> tuple[list[dict[str, Any]], str]:
     if stage not in STAGE_CODE_PATHS:
         raise ValueError(f"unsupported stage: {stage}")
@@ -315,7 +325,7 @@ def measure_stage(
             warmup=warmup,
             prefix_index_impl=prefix_index_impl,
         )
-    if prefix_workload is not None or prefix_index_impl != "linear":
+    if prefix_workload is not None or prefix_index_impl != "trie":
         raise ValueError(
             "prefix options are only supported for prefix_cache_lookup"
         )
@@ -500,7 +510,7 @@ def build_stage_eval(
     tokenize_impl: str = "call",
     exact_cache_enabled: bool = False,
     exact_cache_max_entries: int = 4096,
-    prefix_index_impl: str = "linear",
+    prefix_index_impl: str = "trie",
     prefix_block_size: int = 16,
     prefix_target_tokens: int = 1536,
     prefix_cached_sequences: int = 16,
@@ -528,7 +538,7 @@ def build_stage_eval(
             renderer=renderer,
         )
     elif (
-        prefix_index_impl != "linear"
+        prefix_index_impl != "trie"
         or prefix_block_size != 16
         or prefix_target_tokens != 1536
         or prefix_cached_sequences != 16
@@ -648,8 +658,8 @@ def main() -> int:
     parser.add_argument("--exact-cache-max-entries", type=int, default=4096)
     parser.add_argument(
         "--prefix-index-impl",
-        choices=("linear", "block"),
-        default="linear",
+        choices=("linear", "trie", "block", "fast-block"),
+        default="trie",
     )
     parser.add_argument("--prefix-block-size", type=int, default=16)
     parser.add_argument("--prefix-target-tokens", type=int, default=1536)

@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import unittest
 
-from inferproof.prefix_index import BlockPrefixIndex, LinearPrefixIndex
+from inferproof.prefix_index import (
+    BlockPrefixIndex,
+    FastBlockPrefixIndex,
+    LinearPrefixIndex,
+    TriePrefixIndex,
+)
 
 SEQUENCES = [
     list(range(64)) + [900, 901],
@@ -14,7 +19,9 @@ SEQUENCES = [
 class PrefixIndexTest(unittest.TestCase):
     def test_block_index_matches_linear_prefix_length(self) -> None:
         linear = LinearPrefixIndex(SEQUENCES, block_size=16)
+        trie = TriePrefixIndex(SEQUENCES, block_size=16)
         indexed = BlockPrefixIndex(SEQUENCES, block_size=16)
+        fast = FastBlockPrefixIndex(SEQUENCES, block_size=16)
         queries = [
             list(range(64)) + [999, 1000],
             list(range(48)) + [999, 1000],
@@ -26,6 +33,14 @@ class PrefixIndexTest(unittest.TestCase):
         for query in queries:
             self.assertEqual(
                 indexed.lookup(query),
+                linear.lookup(query),
+            )
+            self.assertEqual(
+                trie.lookup(query),
+                linear.lookup(query),
+            )
+            self.assertEqual(
+                fast.lookup(query),
                 linear.lookup(query),
             )
 
@@ -45,7 +60,11 @@ class PrefixIndexTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "block_size"):
             LinearPrefixIndex(SEQUENCES, block_size=0)
         with self.assertRaisesRegex(ValueError, "block_size"):
+            TriePrefixIndex(SEQUENCES, block_size=0)
+        with self.assertRaisesRegex(ValueError, "block_size"):
             BlockPrefixIndex(SEQUENCES, block_size=0)
+        with self.assertRaisesRegex(ValueError, "block_size"):
+            FastBlockPrefixIndex(SEQUENCES, block_size=0)
 
 
 if __name__ == "__main__":
