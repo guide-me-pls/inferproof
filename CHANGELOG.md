@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.23
+
+- Add `prefix_cache_lookup` as a code-anchored CPU stage. The reference scans
+  cached token sequences; the candidate indexes 16-token blocks by
+  parent-linked BLAKE2b digests while preserving exact block-aligned matches.
+- Accept the prefix-index self-comparison: p50 falls from 231.083 us to
+  52.750 us (77.17%, 4.38x) and p95 from 453.125 us to 57.833 us, with all 144
+  sample ids, matched lengths and matched-prefix token artifacts identical.
+- Record four reference runs and four candidate runs for self-noise
+  calibration. The linear-scan noise gate requires a 9.54% gain; the
+  unchanged-run negative control remains `unchanged`.
+- Document the scope boundary: this result covers the host lookup decision
+  only, not KV materialization, prefill kernels or end-to-end TTFT.
+
 ## 0.3.22
 
 - Add `tokenize_cache` as a code-anchored stage. The bounded LRU is keyed by

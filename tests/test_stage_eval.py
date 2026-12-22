@@ -355,6 +355,32 @@ class StageEvalTest(unittest.TestCase):
         self.assertFalse(comparison["accepted"])
         self.assertTrue(comparison["correctness"]["artifact_same"])
 
+    def test_committed_prefix_index_win_stays_exact(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        comparison = json.loads(
+            (
+                root
+                / "benchmarks"
+                / "stage-comparisons"
+                / "prefix-cache-block-index.json"
+            ).read_text(encoding="utf-8")
+        )
+        baseline = load_stage_eval(
+            root / "benchmarks" / "stage-baselines" / "prefix_cache_lookup.json"
+        )
+
+        self.assertEqual(comparison["decision"], "improved")
+        self.assertTrue(comparison["accepted"])
+        self.assertTrue(comparison["correctness"]["artifact_same"])
+        self.assertGreater(comparison["performance"]["p50_speedup"], 4)
+        self.assertEqual(
+            baseline["config"]["prefix_index_impl"],
+            "block",
+        )
+        self.assertEqual(baseline["correctness"]["artifact_sha256"], (
+            "337f5f2fba9bea3bc63b208e0aa704ea298bbd6373c1d4c604b35886f916e226"
+        ))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,768 @@
+{
+  "schema_version": "0.1",
+  "kind": "stage_eval",
+  "stage_id": "prefix_cache_lookup",
+  "run_id": "prefix_cache_lookup-18f3890f89e30458",
+  "code": {
+    "revision": "6bb1363f8d4b3a6d222d946ed1b6284cd23975f8",
+    "paths": [
+      "eval/stage_probe.py::_build_prefix_workload",
+      "eval/stage_probe.py::_measure_prefix_stage",
+      "src/inferproof/prefix_index.py::BlockPrefixIndex.lookup",
+      "src/inferproof/prefix_index.py::LinearPrefixIndex.lookup"
+    ]
+  },
+  "workload": {
+    "id": "prefix_cache_lookup:Qwen3-0.6B:fixed-v1",
+    "digest": "083f994e67535fac531e5b8dfe4c1e9d184b5537fd6978322d6f0e0c280925e9"
+  },
+  "config": {
+    "model_id": "Qwen/Qwen3-0.6B",
+    "repeats": 9,
+    "warmup": 3,
+    "add_special_tokens": false,
+    "renderer": "optimized",
+    "tokenize_mode": "sequential",
+    "tokenize_batch_size": 1,
+    "tokenize_impl": "call",
+    "prefix_index_impl": "linear",
+    "prefix_block_size": 16,
+    "prefix_target_tokens": 1536,
+    "prefix_cached_sequences": 16,
+    "prefix_query_sequences": 16
+  },
+  "correctness": {
+    "passed": true,
+    "artifact_sha256": "337f5f2fba9bea3bc63b208e0aa704ea298bbd6373c1d4c604b35886f916e226"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "transformers": "5.22.0",
+    "tokenizers": "0.23.3",
+    "torch": null
+  },
+  "samples": [
+    {
+      "sample_id": "prefix-000:000",
+      "duration_ns": 31042,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:001",
+      "duration_ns": 27250,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:002",
+      "duration_ns": 27458,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:003",
+      "duration_ns": 26583,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:004",
+      "duration_ns": 27750,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:005",
+      "duration_ns": 26542,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:006",
+      "duration_ns": 27292,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:007",
+      "duration_ns": 28792,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:008",
+      "duration_ns": 26583,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-001:000",
+      "duration_ns": 52958,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:001",
+      "duration_ns": 52083,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:002",
+      "duration_ns": 53250,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:003",
+      "duration_ns": 52708,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:004",
+      "duration_ns": 52250,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:005",
+      "duration_ns": 52292,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:006",
+      "duration_ns": 53084,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:007",
+      "duration_ns": 52458,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:008",
+      "duration_ns": 52709,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-002:000",
+      "duration_ns": 83084,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:001",
+      "duration_ns": 84000,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:002",
+      "duration_ns": 78708,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:003",
+      "duration_ns": 79667,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:004",
+      "duration_ns": 78917,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:005",
+      "duration_ns": 79000,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:006",
+      "duration_ns": 79250,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:007",
+      "duration_ns": 78417,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:008",
+      "duration_ns": 78708,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-003:000",
+      "duration_ns": 106291,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:001",
+      "duration_ns": 106208,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:002",
+      "duration_ns": 111417,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:003",
+      "duration_ns": 105083,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:004",
+      "duration_ns": 105334,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:005",
+      "duration_ns": 105708,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:006",
+      "duration_ns": 105542,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:007",
+      "duration_ns": 105084,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:008",
+      "duration_ns": 105292,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-004:000",
+      "duration_ns": 134000,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:001",
+      "duration_ns": 132250,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:002",
+      "duration_ns": 133917,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:003",
+      "duration_ns": 132334,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:004",
+      "duration_ns": 138458,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:005",
+      "duration_ns": 133416,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:006",
+      "duration_ns": 132709,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:007",
+      "duration_ns": 138083,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:008",
+      "duration_ns": 131250,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-005:000",
+      "duration_ns": 170291,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:001",
+      "duration_ns": 157417,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:002",
+      "duration_ns": 157500,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:003",
+      "duration_ns": 162208,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:004",
+      "duration_ns": 157500,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:005",
+      "duration_ns": 160000,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:006",
+      "duration_ns": 157875,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:007",
+      "duration_ns": 160000,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:008",
+      "duration_ns": 159542,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-006:000",
+      "duration_ns": 200500,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:001",
+      "duration_ns": 187625,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:002",
+      "duration_ns": 192333,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:003",
+      "duration_ns": 192333,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:004",
+      "duration_ns": 190916,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:005",
+      "duration_ns": 190875,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:006",
+      "duration_ns": 195125,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:007",
+      "duration_ns": 187833,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:008",
+      "duration_ns": 192042,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-007:000",
+      "duration_ns": 219916,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:001",
+      "duration_ns": 222542,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:002",
+      "duration_ns": 234458,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:003",
+      "duration_ns": 226666,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:004",
+      "duration_ns": 215000,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:005",
+      "duration_ns": 222834,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:006",
+      "duration_ns": 219875,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:007",
+      "duration_ns": 217250,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:008",
+      "duration_ns": 214375,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-008:000",
+      "duration_ns": 246417,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:001",
+      "duration_ns": 241208,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:002",
+      "duration_ns": 248833,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:003",
+      "duration_ns": 245584,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:004",
+      "duration_ns": 245625,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:005",
+      "duration_ns": 245584,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:006",
+      "duration_ns": 245250,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:007",
+      "duration_ns": 246416,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:008",
+      "duration_ns": 243666,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-009:000",
+      "duration_ns": 274375,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:001",
+      "duration_ns": 277708,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:002",
+      "duration_ns": 275834,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:003",
+      "duration_ns": 279667,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:004",
+      "duration_ns": 281625,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:005",
+      "duration_ns": 274041,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:006",
+      "duration_ns": 273958,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:007",
+      "duration_ns": 279334,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:008",
+      "duration_ns": 279042,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-010:000",
+      "duration_ns": 311417,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:001",
+      "duration_ns": 306584,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:002",
+      "duration_ns": 318125,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:003",
+      "duration_ns": 306375,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:004",
+      "duration_ns": 309166,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:005",
+      "duration_ns": 303167,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:006",
+      "duration_ns": 303458,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:007",
+      "duration_ns": 299917,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:008",
+      "duration_ns": 305083,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-011:000",
+      "duration_ns": 328333,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:001",
+      "duration_ns": 337042,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:002",
+      "duration_ns": 332083,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:003",
+      "duration_ns": 355083,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:004",
+      "duration_ns": 332208,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:005",
+      "duration_ns": 341209,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:006",
+      "duration_ns": 346625,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:007",
+      "duration_ns": 332375,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:008",
+      "duration_ns": 326875,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-012:000",
+      "duration_ns": 368458,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:001",
+      "duration_ns": 363250,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:002",
+      "duration_ns": 371792,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:003",
+      "duration_ns": 365958,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:004",
+      "duration_ns": 354709,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:005",
+      "duration_ns": 371917,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:006",
+      "duration_ns": 357000,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:007",
+      "duration_ns": 361667,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:008",
+      "duration_ns": 376708,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-013:000",
+      "duration_ns": 394167,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:001",
+      "duration_ns": 392417,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:002",
+      "duration_ns": 391750,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:003",
+      "duration_ns": 394750,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:004",
+      "duration_ns": 394583,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:005",
+      "duration_ns": 389333,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:006",
+      "duration_ns": 388459,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:007",
+      "duration_ns": 386417,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:008",
+      "duration_ns": 386583,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-014:000",
+      "duration_ns": 420542,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:001",
+      "duration_ns": 433208,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:002",
+      "duration_ns": 417792,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:003",
+      "duration_ns": 456541,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:004",
+      "duration_ns": 431667,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:005",
+      "duration_ns": 427750,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:006",
+      "duration_ns": 436667,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:007",
+      "duration_ns": 442666,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:008",
+      "duration_ns": 440458,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-015:000",
+      "duration_ns": 455583,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:001",
+      "duration_ns": 454917,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:002",
+      "duration_ns": 451000,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:003",
+      "duration_ns": 460625,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:004",
+      "duration_ns": 461083,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:005",
+      "duration_ns": 453292,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:006",
+      "duration_ns": 454625,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:007",
+      "duration_ns": 453167,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:008",
+      "duration_ns": 451875,
+      "units": 1536
+    }
+  ]
+}
