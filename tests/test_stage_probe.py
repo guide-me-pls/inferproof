@@ -8,7 +8,11 @@ from eval.stage_probe import (
     build_workload,
     measure_stage,
 )
-from inferproof.stage_eval import compare_stage_evals, validate_stage_eval
+from inferproof.stage_eval import (
+    build_stage_noise_calibration,
+    compare_stage_evals,
+    validate_stage_eval,
+)
 
 
 class FakeTokenizer:
@@ -66,6 +70,12 @@ class StageProbeTest(unittest.TestCase):
         report = compare_stage_evals(
             document,
             {**document, "run_id": "copy"},
+            calibration=build_stage_noise_calibration(
+                [
+                    {**document, "run_id": f"calibration-{index}"}
+                    for index in range(3)
+                ]
+            ),
         )
         self.assertEqual(report["decision"], "unchanged")
         self.assertTrue(report["correctness"]["passed"])

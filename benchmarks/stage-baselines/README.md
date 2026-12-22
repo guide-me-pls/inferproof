@@ -2,6 +2,16 @@
 
 Store the last accepted `stage_eval` for each code-anchored stage here.
 
+Before comparing a code change, create a noise calibration from at least three
+unchanged-code runs. The candidate threshold is raised above the observed
+self-noise:
+
+```bash
+inferproof stage-calibrate \
+  --runs run-1.json run-2.json run-3.json \
+  --out benchmarks/stage-noise/<stage_id>.json
+```
+
 Promotion is manual and gated:
 
 ```bash

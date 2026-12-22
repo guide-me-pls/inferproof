@@ -39,10 +39,13 @@ from inferproof.report import load_comparison, write_report
 from inferproof.runner import run_workload, write_result
 from inferproof.stage_eval import (
     StageEvalError,
+    build_stage_noise_calibration,
     compare_stage_evals,
     load_stage_eval,
+    load_stage_noise,
     promote_stage_eval,
     write_stage_comparison,
+    write_stage_noise,
 )
 from inferproof.workload import WorkloadError, load_workload
 
@@ -224,6 +227,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     stage_compare_parser.add_argument("--reference", required=True, type=Path)
     stage_compare_parser.add_argument("--candidate", required=True, type=Path)
+    stage_compare_parser.add_argument("--calibration", required=True, type=Path)
     stage_compare_parser.add_argument(
         "--min-improvement-pct",
         type=float,
@@ -243,6 +247,14 @@ def _build_parser() -> argparse.ArgumentParser:
     stage_promote_parser.add_argument("--comparison", required=True, type=Path)
     stage_promote_parser.add_argument("--candidate", required=True, type=Path)
     stage_promote_parser.add_argument("--baseline", required=True, type=Path)
+
+    stage_calibrate_parser = subparsers.add_parser(
+        "stage-calibrate",
+        help="measure a stage's self-noise from unchanged baseline runs",
+    )
+    stage_calibrate_parser.add_argument("--runs", nargs="+", required=True, type=Path)
+    stage_calibrate_parser.add_argument("--minimum-runs", type=int, default=3)
+    stage_calibrate_parser.add_argument("--out", required=True, type=Path)
     return parser
 
 
@@ -425,11 +437,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             reference = load_stage_eval(args.reference)
             candidate = load_stage_eval(args.candidate)
+            calibration = load_stage_noise(args.calibration)
             report = compare_stage_evals(
                 reference,
                 candidate,
                 min_improvement_pct=args.min_improvement_pct,
                 max_tail_regression_pct=args.max_tail_regression_pct,
+                calibration=calibration,
             )
         except StageEvalError as exc:
             parser.error(str(exc))
@@ -444,6 +458,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(
             "correctness: "
             f"{'PASS' if report['correctness']['passed'] else 'FAIL'}"
+        )
+        print(
+            "effective thresholds: "
+            f"p50>={report['thresholds']['min_improvement_percent']:.2f}% "
+            "p95_regression<="
+            f"{report['thresholds']['max_tail_regression_percent']:.2f}%"
         )
         print(f"report: {destination}")
         return 0 if report["accepted"] else 2
@@ -461,6 +481,31 @@ def main(argv: Sequence[str] | None = None) -> int:
         except (OSError, json.JSONDecodeError, StageEvalError) as exc:
             parser.error(str(exc))
         print(f"baseline: {baseline}")
+        return 0
+
+    if args.command == "stage-calibrate":
+        try:
+            runs = [load_stage_eval(path) for path in args.runs]
+            calibration = build_stage_noise_calibration(
+                runs,
+                minimum_runs=args.minimum_runs,
+            )
+        except StageEvalError as exc:
+            parser.error(str(exc))
+        destination = write_stage_noise(calibration, args.out)
+        print(
+            f"stage: {calibration['stage_id']} "
+            f"runs={calibration['run_count']} "
+            f"p50_noise={calibration['p50_noise_percent']:.2f}% "
+            f"p95_noise={calibration['p95_noise_percent']:.2f}%"
+        )
+        print(
+            "recommended thresholds: "
+            f"p50>={calibration['recommended_min_improvement_percent']:.2f}% "
+            "p95_regression<="
+            f"{calibration['recommended_max_tail_regression_percent']:.2f}%"
+        )
+        print(f"report: {destination}")
         return 0
 
     try:

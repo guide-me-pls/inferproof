@@ -24,6 +24,9 @@
   identical workload, environment and correctness artifact.
 - Add code-anchored `chat_template` and `tokenize` probes with fixed sample ids,
   token units and deterministic artifact hashes.
+- Add self-noise calibration from unchanged-code runs. The first calibration
+  rejected apparent 7.34% and 12.90% "improvements" because both were inside
+  the measured stage noise.
 
 ## 0.3.20
 

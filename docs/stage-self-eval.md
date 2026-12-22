@@ -10,7 +10,8 @@ eval evidence until it has:
 3. a probe that measures only that stage boundary;
 4. a fixed workload digest and fixed sample ids;
 5. a correctness artifact that must remain identical;
-6. a previous self-baseline.
+6. a previous self-baseline;
+7. a self-noise calibration made from unchanged-code runs.
 
 ## Stage eval document
 
@@ -63,10 +64,24 @@ The candidate is rejected if it changes:
 
 ## Self-comparison
 
+First measure the stage's own noise floor with at least three runs of the same
+code revision, workload and environment:
+
+```bash
+PYTHONPATH=src python3 -m inferproof stage-calibrate \
+  --runs baseline-1.json baseline-2.json baseline-3.json \
+  --out benchmarks/stage-noise/chat_template.json
+```
+
+The calibration reports the maximum pairwise p50/p95 variation and recommends
+conservative thresholds. A stage whose unchanged code varies by 12% cannot
+claim a 5% win.
+
 ```bash
 PYTHONPATH=src python3 -m inferproof stage-compare \
   --reference benchmarks/stage-baselines/chat_template.json \
   --candidate results/stage-candidate.json \
+  --calibration benchmarks/stage-noise/chat_template.json \
   --out results/stage-comparison.json
 ```
 
@@ -75,12 +90,15 @@ same stage. A candidate is `improved` only when:
 
 - the correctness artifact is identical;
 - the workload, environment, code paths and sample ids are identical;
-- p50 improves by at least `--min-improvement-pct`;
-- p95 does not regress beyond `--max-tail-regression-pct`.
+- p50 improves beyond both `--min-improvement-pct` and the calibration's
+  recommended threshold;
+- p95 does not regress beyond both `--max-tail-regression-pct` and the
+  calibration's recommended tail threshold.
 
 `mixed` means p50 improved but the tail regressed. `rejected` means the
-comparison itself is invalid. Only `improved` is eligible for baseline
-promotion.
+comparison itself is invalid. `uncalibrated` means the apparent improvement has
+no self-noise calibration and cannot be accepted. Only `improved` is eligible
+for baseline promotion.
 
 ## Promote only a win
 
@@ -120,6 +138,11 @@ The probe:
 - records per-sample nanoseconds and token units;
 - hashes the rendered prompt or token ids as the correctness artifact;
 - records code revision and package environment.
+
+The committed first calibration and negative control are recorded in
+[`../benchmarks/2026-12-22-cpu-stage-self-baseline.md`](../benchmarks/2026-12-22-cpu-stage-self-baseline.md).
+It rejected two apparent wins that were smaller than each stage's measured
+self-noise.
 
 More stages must be added the same way. Do not attach a metric to a stage until
 its probe actually crosses that stage's code boundary.

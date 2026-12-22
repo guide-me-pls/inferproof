@@ -1,0 +1,165 @@
+{
+  "schema_version": "0.1",
+  "kind": "stage_comparison",
+  "stage_id": "tokenize",
+  "reference_run_id": "tokenize-18f3833d250f4bb8",
+  "candidate_run_id": "tokenize-18f3834a5b6e3a68",
+  "code": {
+    "reference_revision": "dc6d82aa112d0ab1086eece353756337938979f0",
+    "candidate_revision": "dc6d82aa112d0ab1086eece353756337938979f0",
+    "paths_same": true,
+    "paths": [
+      "eval/stage_probe.py::_tokenize_prompt",
+      "transformers.PreTrainedTokenizerBase.__call__"
+    ]
+  },
+  "invariants": {
+    "stage_same": true,
+    "workload_same": true,
+    "code_paths_same": true,
+    "sample_set_same": true,
+    "environment_same": true
+  },
+  "correctness": {
+    "passed": true,
+    "artifact_same": true,
+    "reference_artifact_sha256": "650e6b6bac7fc6053dfa31e9523f7c7cc4a7aa81beb005294d2ab23bdec678fc",
+    "candidate_artifact_sha256": "650e6b6bac7fc6053dfa31e9523f7c7cc4a7aa81beb005294d2ab23bdec678fc"
+  },
+  "performance": {
+    "reference": {
+      "sample_count": 54,
+      "total_ns": 3846040,
+      "p50_ns": 46209,
+      "p95_ns": 184875,
+      "total_units": 2862.0,
+      "units_per_second": 744142.0266039876
+    },
+    "candidate": {
+      "sample_count": 54,
+      "total_ns": 3222337,
+      "p50_ns": 40250,
+      "p95_ns": 161750,
+      "total_units": 2862.0,
+      "units_per_second": 888175.259136459
+    },
+    "p50_delta_percent": -12.895756237962303,
+    "p95_delta_percent": -12.50845165652468,
+    "p50_speedup": 1.1480496894409937,
+    "throughput_delta_percent": 19.355610539803855
+  },
+  "thresholds": {
+    "min_improvement_percent": 28.105969113754917,
+    "max_tail_regression_percent": 32.69363796272506
+  },
+  "calibration": {
+    "schema_version": "0.1",
+    "kind": "stage_noise",
+    "stage_id": "tokenize",
+    "code": {
+      "revision": "dc6d82aa112d0ab1086eece353756337938979f0",
+      "paths": [
+        "eval/stage_probe.py::_tokenize_prompt",
+        "transformers.PreTrainedTokenizerBase.__call__"
+      ]
+    },
+    "workload": {
+      "id": "tokenize:Qwen3-0.6B:fixed-v1",
+      "digest": "4e4d4367043988737ee5fc4f7a565a4f41de7e1a1157e5507be416683dc5f976"
+    },
+    "environment": {
+      "python": "3.12.10",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "transformers": "5.22.0",
+      "tokenizers": "0.23.3",
+      "torch": null
+    },
+    "correctness_artifact_sha256": "650e6b6bac7fc6053dfa31e9523f7c7cc4a7aa81beb005294d2ab23bdec678fc",
+    "sample_ids": [
+      "arithmetic:000",
+      "arithmetic:001",
+      "arithmetic:002",
+      "arithmetic:003",
+      "arithmetic:004",
+      "arithmetic:005",
+      "arithmetic:006",
+      "arithmetic:007",
+      "arithmetic:008",
+      "code:000",
+      "code:001",
+      "code:002",
+      "code:003",
+      "code:004",
+      "code:005",
+      "code:006",
+      "code:007",
+      "code:008",
+      "json-extraction:000",
+      "json-extraction:001",
+      "json-extraction:002",
+      "json-extraction:003",
+      "json-extraction:004",
+      "json-extraction:005",
+      "json-extraction:006",
+      "json-extraction:007",
+      "json-extraction:008",
+      "kv-explanation:000",
+      "kv-explanation:001",
+      "kv-explanation:002",
+      "kv-explanation:003",
+      "kv-explanation:004",
+      "kv-explanation:005",
+      "kv-explanation:006",
+      "kv-explanation:007",
+      "kv-explanation:008",
+      "long-context:000",
+      "long-context:001",
+      "long-context:002",
+      "long-context:003",
+      "long-context:004",
+      "long-context:005",
+      "long-context:006",
+      "long-context:007",
+      "long-context:008",
+      "speed-reasoning:000",
+      "speed-reasoning:001",
+      "speed-reasoning:002",
+      "speed-reasoning:003",
+      "speed-reasoning:004",
+      "speed-reasoning:005",
+      "speed-reasoning:006",
+      "speed-reasoning:007",
+      "speed-reasoning:008"
+    ],
+    "run_count": 4,
+    "runs": [
+      {
+        "run_id": "tokenize-18f3833d250f4bb8",
+        "p50_ns": 46209,
+        "p95_ns": 184875
+      },
+      {
+        "run_id": "tokenize-18f3834a5b6e3a68",
+        "p50_ns": 40250,
+        "p95_ns": 161750
+      },
+      {
+        "run_id": "tokenize-18f3839f4bd3d748",
+        "p50_ns": 39750,
+        "p95_ns": 178375
+      },
+      {
+        "run_id": "tokenize-18f3839f8c413be0",
+        "p50_ns": 38917,
+        "p95_ns": 151791
+      }
+    ],
+    "p50_noise_percent": 18.737312742503278,
+    "p95_noise_percent": 21.79575864181671,
+    "recommended_min_improvement_percent": 28.105969113754917,
+    "recommended_max_tail_regression_percent": 32.69363796272506
+  },
+  "decision": "unchanged",
+  "accepted": false
+}

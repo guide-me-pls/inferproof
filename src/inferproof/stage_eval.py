@@ -9,6 +9,7 @@ from inferproof.metrics import percentile
 
 STAGE_EVAL_SCHEMA_VERSION = "0.1"
 STAGE_COMPARISON_SCHEMA_VERSION = "0.1"
+STAGE_NOISE_SCHEMA_VERSION = "0.1"
 
 
 class StageEvalError(ValueError):
@@ -171,12 +172,173 @@ def _same_string_set(left: list[str], right: list[str]) -> bool:
     return set(left) == set(right)
 
 
+def _sample_ids(document: Mapping[str, Any]) -> list[str]:
+    return sorted(sample["sample_id"] for sample in document["samples"])
+
+
+def _abs_delta_percent(left: float, right: float) -> float:
+    reference = min(left, right)
+    return abs(left - right) / reference * 100.0 if reference else 0.0
+
+
+def build_stage_noise_calibration(
+    runs: list[Mapping[str, Any]],
+    *,
+    minimum_runs: int = 3,
+) -> dict[str, Any]:
+    if minimum_runs < 2:
+        raise StageEvalError("minimum_runs must be at least 2")
+    if len(runs) < minimum_runs:
+        raise StageEvalError(
+            f"noise calibration needs at least {minimum_runs} baseline runs"
+        )
+    documents = [
+        validate_stage_eval(dict(run), side=f"baseline run {index}")
+        for index, run in enumerate(runs)
+    ]
+    first = documents[0]
+    for document in documents[1:]:
+        if document["stage_id"] != first["stage_id"]:
+            raise StageEvalError("calibration runs have different stage ids")
+        if document["workload"] != first["workload"]:
+            raise StageEvalError("calibration runs have different workloads")
+        if document["environment"] != first["environment"]:
+            raise StageEvalError("calibration runs have different environments")
+        if _same_string_set(
+            document["code"]["paths"],
+            first["code"]["paths"],
+        ) is False:
+            raise StageEvalError("calibration runs have different code paths")
+        if document["code"]["revision"] != first["code"]["revision"]:
+            raise StageEvalError("calibration runs have different code revisions")
+        if _sample_ids(document) != _sample_ids(first):
+            raise StageEvalError("calibration runs have different sample ids")
+        if (
+            document["correctness"]["artifact_sha256"]
+            != first["correctness"]["artifact_sha256"]
+        ):
+            raise StageEvalError("calibration runs have different artifacts")
+
+    summaries = [_summary(document["samples"]) for document in documents]
+    p50_noise = 0.0
+    p95_noise = 0.0
+    for left_index, left in enumerate(summaries):
+        for right in summaries[left_index + 1 :]:
+            p50_noise = max(
+                p50_noise,
+                _abs_delta_percent(left["p50_ns"], right["p50_ns"]),
+            )
+            p95_noise = max(
+                p95_noise,
+                _abs_delta_percent(left["p95_ns"], right["p95_ns"]),
+            )
+    return {
+        "schema_version": STAGE_NOISE_SCHEMA_VERSION,
+        "kind": "stage_noise",
+        "stage_id": first["stage_id"],
+        "code": first["code"],
+        "workload": first["workload"],
+        "environment": first["environment"],
+        "correctness_artifact_sha256": first["correctness"]["artifact_sha256"],
+        "sample_ids": _sample_ids(first),
+        "run_count": len(documents),
+        "runs": [
+            {
+                "run_id": document["run_id"],
+                "p50_ns": summary["p50_ns"],
+                "p95_ns": summary["p95_ns"],
+            }
+            for document, summary in zip(documents, summaries)
+        ],
+        "p50_noise_percent": p50_noise,
+        "p95_noise_percent": p95_noise,
+        "recommended_min_improvement_percent": max(2.0, p50_noise * 1.5),
+        "recommended_max_tail_regression_percent": max(
+            5.0,
+            p95_noise * 1.5,
+        ),
+    }
+
+
+def validate_stage_noise(document: Mapping[str, Any]) -> dict[str, Any]:
+    if not isinstance(document, Mapping):
+        raise StageEvalError("stage noise document must be an object")
+    if document.get("schema_version") != STAGE_NOISE_SCHEMA_VERSION:
+        raise StageEvalError("stage noise has unsupported schema_version")
+    if document.get("kind") != "stage_noise":
+        raise StageEvalError("stage noise kind must be 'stage_noise'")
+    stage_id = _require_text(document.get("stage_id"), "stage_noise.stage_id")
+    code = _require_object(document.get("code"), "stage_noise.code")
+    paths = code.get("paths")
+    if not isinstance(paths, list) or not paths:
+        raise StageEvalError("stage_noise.code.paths must be a non-empty array")
+    code_paths = [
+        _require_text(path, f"stage_noise.code.paths[{index}]")
+        for index, path in enumerate(paths)
+    ]
+    workload = _require_object(document.get("workload"), "stage_noise.workload")
+    environment = _require_object(
+        document.get("environment"),
+        "stage_noise.environment",
+    )
+    sample_ids = document.get("sample_ids")
+    if not isinstance(sample_ids, list) or not sample_ids:
+        raise StageEvalError("stage_noise.sample_ids must be non-empty")
+    sample_ids = [
+        _require_text(sample_id, f"stage_noise.sample_ids[{index}]")
+        for index, sample_id in enumerate(sample_ids)
+    ]
+    recommended_min = document.get("recommended_min_improvement_percent")
+    recommended_tail = document.get("recommended_max_tail_regression_percent")
+    if not isinstance(recommended_min, (int, float)) or recommended_min < 0:
+        raise StageEvalError("stage_noise recommended min threshold is invalid")
+    if not isinstance(recommended_tail, (int, float)) or recommended_tail < 0:
+        raise StageEvalError("stage_noise recommended tail threshold is invalid")
+    return {
+        "schema_version": STAGE_NOISE_SCHEMA_VERSION,
+        "kind": "stage_noise",
+        "stage_id": stage_id,
+        "code": {
+            "revision": _require_text(
+                code.get("revision"),
+                "stage_noise.code.revision",
+            ),
+            "paths": code_paths,
+        },
+        "workload": workload,
+        "environment": environment,
+        "correctness_artifact_sha256": _require_digest(
+            document.get("correctness_artifact_sha256"),
+            "stage_noise.correctness_artifact_sha256",
+        ),
+        "sample_ids": sample_ids,
+        "run_count": int(document.get("run_count", 0)),
+        "runs": document.get("runs", []),
+        "p50_noise_percent": float(document.get("p50_noise_percent", 0.0)),
+        "p95_noise_percent": float(document.get("p95_noise_percent", 0.0)),
+        "recommended_min_improvement_percent": float(recommended_min),
+        "recommended_max_tail_regression_percent": float(recommended_tail),
+    }
+
+
+def load_stage_noise(path: str | Path) -> dict[str, Any]:
+    source = Path(path)
+    try:
+        document = json.loads(source.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise StageEvalError(f"cannot read stage noise {source}: {exc}") from exc
+    except json.JSONDecodeError as exc:
+        raise StageEvalError(f"invalid JSON in {source}: {exc}") from exc
+    return validate_stage_noise(document)
+
+
 def compare_stage_evals(
     reference: Mapping[str, Any],
     candidate: Mapping[str, Any],
     *,
     min_improvement_pct: float = 2.0,
     max_tail_regression_pct: float = 5.0,
+    calibration: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     if min_improvement_pct < 0:
         raise StageEvalError("min_improvement_pct cannot be negative")
@@ -184,6 +346,34 @@ def compare_stage_evals(
         raise StageEvalError("max_tail_regression_pct cannot be negative")
     ref = validate_stage_eval(dict(reference), side="reference")
     cand = validate_stage_eval(dict(candidate), side="candidate")
+    if calibration is not None:
+        noise = validate_stage_noise(calibration)
+        if noise["stage_id"] != ref["stage_id"]:
+            raise StageEvalError("calibration stage does not match reference")
+        if noise["workload"] != ref["workload"]:
+            raise StageEvalError("calibration workload does not match reference")
+        if noise["environment"] != ref["environment"]:
+            raise StageEvalError("calibration environment does not match reference")
+        if _same_string_set(
+            noise["code"]["paths"],
+            ref["code"]["paths"],
+        ) is False:
+            raise StageEvalError("calibration code paths do not match reference")
+        if noise["sample_ids"] != _sample_ids(ref):
+            raise StageEvalError("calibration sample ids do not match reference")
+        if (
+            noise["correctness_artifact_sha256"]
+            != ref["correctness"]["artifact_sha256"]
+        ):
+            raise StageEvalError("calibration artifact does not match reference")
+        min_improvement_pct = max(
+            min_improvement_pct,
+            noise["recommended_min_improvement_percent"],
+        )
+        max_tail_regression_pct = max(
+            max_tail_regression_pct,
+            noise["recommended_max_tail_regression_percent"],
+        )
 
     stage_same = ref["stage_id"] == cand["stage_id"]
     workload_same = ref["workload"] == cand["workload"]
@@ -240,6 +430,8 @@ def compare_stage_evals(
         decision = "regressed"
     else:
         decision = "unchanged"
+    if decision == "improved" and calibration is None:
+        decision = "uncalibrated"
 
     return {
         "schema_version": STAGE_COMPARISON_SCHEMA_VERSION,
@@ -282,12 +474,23 @@ def compare_stage_evals(
             "min_improvement_percent": min_improvement_pct,
             "max_tail_regression_percent": max_tail_regression_pct,
         },
+        "calibration": None if calibration is None else noise,
         "decision": decision,
         "accepted": decision == "improved",
     }
 
 
 def write_stage_comparison(report: dict[str, Any], path: str | Path) -> Path:
+    destination = Path(path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return destination
+
+
+def write_stage_noise(report: dict[str, Any], path: str | Path) -> Path:
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(
