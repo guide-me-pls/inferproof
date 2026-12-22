@@ -334,6 +334,7 @@ def _optimization_config(document: dict[str, Any]) -> dict[str, Any]:
         "prefix_cache",
         "prefix_cache_size",
         "prefix_cache_recompute_tokens",
+        "chat_template_renderer",
     )
     return {
         key: backend_config[key]

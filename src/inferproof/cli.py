@@ -146,6 +146,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="preserve model thinking behavior when a chat template is used",
     )
     run_parser.add_argument(
+        "--chat-template-renderer",
+        choices=("optimized", "native", "compiled", "transformers"),
+        default="optimized",
+        help="chat-template implementation used by the MLX backend",
+    )
+    run_parser.add_argument(
         "--prefix-cache",
         action="store_true",
         help="reuse MLX prompt caches across requests with shared prefixes",
@@ -272,6 +278,7 @@ def _build_backend(name: str, workload_model: str, args: argparse.Namespace) -> 
             ignore_eos=not args.respect_eos,
             chat_template=not args.raw_prompt,
             enable_thinking=args.enable_thinking,
+            chat_template_renderer=args.chat_template_renderer,
             prefix_cache=args.prefix_cache,
             prefix_cache_size=args.prefix_cache_size,
             prefix_cache_recompute_tokens=args.prefix_cache_recompute_tokens,

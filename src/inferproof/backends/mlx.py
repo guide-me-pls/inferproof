@@ -3,6 +3,7 @@ from __future__ import annotations
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
+from inferproof.chat_template import format_user_prompt
 from inferproof.clock import Clock
 from inferproof.events import RequestTrace
 from inferproof.workload import RequestSpec
@@ -27,6 +28,7 @@ class MLXBackend:
         ignore_eos: bool = True,
         chat_template: bool = True,
         enable_thinking: bool = False,
+        chat_template_renderer: str = "optimized",
         prefix_cache: bool = False,
         prefix_cache_size: int = 4,
         prefix_cache_recompute_tokens: int = 32,
@@ -51,6 +53,15 @@ class MLXBackend:
             raise ValueError("kv_group_size must be positive")
         if quantized_kv_start < 0:
             raise ValueError("quantized_kv_start cannot be negative")
+        if chat_template_renderer not in {
+            "optimized",
+            "native",
+            "compiled",
+            "transformers",
+        }:
+            raise ValueError(
+                f"unknown chat_template_renderer: {chat_template_renderer}"
+            )
         if prefix_cache_size <= 0:
             raise ValueError("prefix_cache_size must be positive")
         if prefix_cache_recompute_tokens < 0:
@@ -66,6 +77,7 @@ class MLXBackend:
         self._ignore_eos = ignore_eos
         self._chat_template = chat_template
         self._enable_thinking = enable_thinking
+        self._chat_template_renderer = chat_template_renderer
         self._prefix_cache_size = prefix_cache_size
         self._prefix_cache_recompute_tokens = prefix_cache_recompute_tokens
         self._model_key = model_id or model_path
@@ -96,6 +108,7 @@ class MLXBackend:
             "ignore_eos": self._ignore_eos,
             "chat_template": self._chat_template,
             "enable_thinking": self._enable_thinking,
+            "chat_template_renderer": self._chat_template_renderer,
             "prefix_cache": self._prompt_cache is not None,
             "prefix_cache_size": self._prefix_cache_size,
             "prefix_cache_recompute_tokens": self._prefix_cache_recompute_tokens,
@@ -239,10 +252,10 @@ class MLXBackend:
 
     def _format_prompt(self, prompt: str) -> tuple[str, str]:
         if self._chat_template and hasattr(self._tokenizer, "apply_chat_template"):
-            formatted = self._tokenizer.apply_chat_template(
-                [{"role": "user", "content": prompt}],
-                tokenize=False,
-                add_generation_prompt=True,
+            formatted = format_user_prompt(
+                self._tokenizer,
+                prompt,
+                renderer=self._chat_template_renderer,
                 enable_thinking=self._enable_thinking,
             )
             return str(formatted), "chat_template"

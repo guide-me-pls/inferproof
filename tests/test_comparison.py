@@ -153,6 +153,8 @@ class ComparisonTest(unittest.TestCase):
         candidate = _result(token_ids=[1, 2, 3])
         reference["backend"]["config"]["kv_bits"] = None
         candidate["backend"]["config"]["kv_bits"] = 8
+        reference["backend"]["config"]["chat_template_renderer"] = "transformers"
+        candidate["backend"]["config"]["chat_template_renderer"] = "optimized"
 
         report = compare_run_documents(reference, candidate)
 
@@ -161,6 +163,10 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual(
             report["execution"]["optimization_diff"]["kv_bits"],
             {"reference": None, "candidate": 8},
+        )
+        self.assertEqual(
+            report["execution"]["optimization_diff"]["chat_template_renderer"],
+            {"reference": "transformers", "candidate": "optimized"},
         )
 
     def test_duplicate_request_ids_are_rejected(self) -> None:
