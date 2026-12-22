@@ -19,6 +19,10 @@ from pathlib import Path
 from typing import Any
 
 from eval.kaggle_eval import _format_prompt, load_tasks
+from inferproof.prefix_index import (
+    BlockPrefixIndex,
+    LinearPrefixIndex,
+)
 from inferproof.tokenize_cache import (
     ExactTokenizationCache,
     tokenizer_fingerprint,
@@ -43,6 +47,12 @@ STAGE_CODE_PATHS = {
         "eval/stage_probe.py::_tokenize_prompt",
         "src/inferproof/tokenize_cache.py::ExactTokenizationCache.get_or_compute",
         "src/inferproof/tokenize_cache.py::tokenizer_fingerprint",
+    ],
+    "prefix_cache_lookup": [
+        "eval/stage_probe.py::_build_prefix_workload",
+        "eval/stage_probe.py::_measure_prefix_stage",
+        "src/inferproof/prefix_index.py::BlockPrefixIndex.lookup",
+        "src/inferproof/prefix_index.py::LinearPrefixIndex.lookup",
     ],
 }
 
@@ -150,6 +160,114 @@ def _artifact_sha256(artifacts: list[Any]) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def _build_prefix_workload(
+    tokenizer: Any,
+    tasks: list[dict[str, Any]],
+    *,
+    target_tokens: int,
+    cached_sequences: int,
+    query_sequences: int,
+    block_size: int,
+    renderer: str,
+) -> dict[str, Any]:
+    if target_tokens <= 0:
+        raise ValueError("prefix target_tokens must be positive")
+    if cached_sequences <= 0 or query_sequences <= 0:
+        raise ValueError("prefix sequence counts must be positive")
+    if block_size <= 0:
+        raise ValueError("prefix block_size must be positive")
+    source: list[int] = []
+    for task in tasks:
+        rendered = _format_prompt(tokenizer, task["prompt"], renderer=renderer)
+        source.extend(_tokenize_prompt(tokenizer, rendered))
+    if not source:
+        raise ValueError("prefix workload has no source tokens")
+    shared = [source[index % len(source)] for index in range(target_tokens)]
+    prefix_lengths = [
+        target_tokens - (cached_sequences - 1 - index) * block_size
+        for index in range(cached_sequences)
+    ]
+    if min(prefix_lengths) < block_size:
+        raise ValueError("prefix target is too short for the block layout")
+    cached = []
+    for index in range(cached_sequences):
+        suffix = _tokenize_prompt(
+            tokenizer,
+            f"Cached runbook variant {index}. Answer with the variant number only.",
+        )
+        cached.append(shared[: prefix_lengths[index]] + suffix)
+    queries = []
+    for index in range(query_sequences):
+        suffix = _tokenize_prompt(
+            tokenizer,
+            f"Query runbook variant {index}. Answer with the variant number only.",
+        )
+        prefix_length = prefix_lengths[index % len(prefix_lengths)]
+        queries.append(shared[:prefix_length] + suffix)
+    digest_payload = json.dumps(
+        {"cached": cached, "queries": queries},
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return {
+        "cached": cached,
+        "queries": queries,
+        "block_size": block_size,
+        "digest": hashlib.sha256(digest_payload).hexdigest(),
+    }
+
+
+def _measure_prefix_stage(
+    prefix_workload: dict[str, Any],
+    *,
+    repeats: int,
+    warmup: int,
+    prefix_index_impl: str,
+) -> tuple[list[dict[str, Any]], str]:
+    cached = prefix_workload["cached"]
+    queries = prefix_workload["queries"]
+    block_size = prefix_workload["block_size"]
+    if prefix_index_impl not in {"linear", "block"}:
+        raise ValueError("prefix_index_impl must be linear or block")
+    reference = LinearPrefixIndex(cached, block_size=block_size)
+    if prefix_index_impl == "linear":
+        index = reference
+    else:
+        index = BlockPrefixIndex(cached, block_size=block_size)
+    expected = [reference.lookup(query).token_count for query in queries]
+    artifacts = [
+        {
+            "query": query,
+            "matched_tokens": query[:matched],
+        }
+        for query, matched in zip(queries, expected, strict=True)
+    ]
+    for _ in range(warmup):
+        for query, matched in zip(queries, expected, strict=True):
+            result = index.lookup(query)
+            if result.token_count != matched:
+                raise RuntimeError("warmup changed the prefix artifact")
+
+    samples: list[dict[str, Any]] = []
+    for query_index, (query, matched) in enumerate(
+        zip(queries, expected, strict=True)
+    ):
+        for repetition in range(repeats):
+            started = time.perf_counter_ns()
+            result = index.lookup(query)
+            finished = time.perf_counter_ns()
+            if result.token_count != matched:
+                raise RuntimeError("prefix artifact changed during measurement")
+            samples.append(
+                {
+                    "sample_id": f"prefix-{query_index:03d}:{repetition:03d}",
+                    "duration_ns": max(1, finished - started),
+                    "units": matched,
+                }
+            )
+    return samples, _artifact_sha256(artifacts)
+
+
 def measure_stage(
     stage: str,
     tokenizer: Any,
@@ -162,6 +280,8 @@ def measure_stage(
     tokenize_batch_size: int = 1,
     tokenize_impl: str = "call",
     cache: ExactTokenizationCache | None = None,
+    prefix_workload: dict[str, Any] | None = None,
+    prefix_index_impl: str = "linear",
 ) -> tuple[list[dict[str, Any]], str]:
     if stage not in STAGE_CODE_PATHS:
         raise ValueError(f"unsupported stage: {stage}")
@@ -186,6 +306,19 @@ def measure_stage(
         raise ValueError("batch tokenize options are only supported for tokenize")
     if stage != "tokenize" and tokenize_impl != "call":
         raise ValueError("tokenize_impl is only supported for tokenize")
+    if stage == "prefix_cache_lookup":
+        if prefix_workload is None:
+            raise ValueError("prefix_cache_lookup requires a prefix_workload")
+        return _measure_prefix_stage(
+            prefix_workload,
+            repeats=repeats,
+            warmup=warmup,
+            prefix_index_impl=prefix_index_impl,
+        )
+    if prefix_workload is not None or prefix_index_impl != "linear":
+        raise ValueError(
+            "prefix options are only supported for prefix_cache_lookup"
+        )
 
     rendered = {
         task["id"]: _format_prompt(
@@ -317,6 +450,7 @@ def build_workload(
     repeats: int,
     warmup: int,
     tokenize_batch_size: int = 1,
+    extra: dict[str, Any] | None = None,
 ) -> dict[str, str]:
     fixed_inputs = [
         {
@@ -334,6 +468,8 @@ def build_workload(
         "warmup": warmup,
         "tokenize_batch_size": tokenize_batch_size,
     }
+    if extra is not None:
+        digest_payload["extra"] = extra
     digest = hashlib.sha256(
         json.dumps(
             digest_payload,
@@ -364,6 +500,11 @@ def build_stage_eval(
     tokenize_impl: str = "call",
     exact_cache_enabled: bool = False,
     exact_cache_max_entries: int = 4096,
+    prefix_index_impl: str = "linear",
+    prefix_block_size: int = 16,
+    prefix_target_tokens: int = 1536,
+    prefix_cached_sequences: int = 16,
+    prefix_query_sequences: int = 16,
 ) -> dict[str, Any]:
     if stage == "tokenize_cache":
         cache = ExactTokenizationCache(
@@ -375,6 +516,27 @@ def build_stage_eval(
         raise ValueError("exact cache options are only supported for tokenize_cache")
     else:
         cache = None
+    prefix_workload = None
+    if stage == "prefix_cache_lookup":
+        prefix_workload = _build_prefix_workload(
+            tokenizer,
+            tasks,
+            target_tokens=prefix_target_tokens,
+            cached_sequences=prefix_cached_sequences,
+            query_sequences=prefix_query_sequences,
+            block_size=prefix_block_size,
+            renderer=renderer,
+        )
+    elif (
+        prefix_index_impl != "linear"
+        or prefix_block_size != 16
+        or prefix_target_tokens != 1536
+        or prefix_cached_sequences != 16
+        or prefix_query_sequences != 16
+    ):
+        raise ValueError(
+            "prefix options are only supported for prefix_cache_lookup"
+        )
     samples, artifact_sha256 = measure_stage(
         stage,
         tokenizer,
@@ -386,6 +548,18 @@ def build_stage_eval(
         tokenize_batch_size=tokenize_batch_size,
         tokenize_impl=tokenize_impl,
         cache=cache,
+        prefix_workload=prefix_workload,
+        prefix_index_impl=prefix_index_impl,
+    )
+    workload_extra = (
+        {
+            "prefix_sequences_sha256": prefix_workload["digest"],
+            "prefix_block_size": prefix_block_size,
+            "prefix_cached_sequences": prefix_cached_sequences,
+            "prefix_query_sequences": prefix_query_sequences,
+        }
+        if prefix_workload is not None
+        else None
     )
     document = {
         "schema_version": "0.1",
@@ -403,6 +577,7 @@ def build_stage_eval(
             repeats=repeats,
             warmup=warmup,
             tokenize_batch_size=tokenize_batch_size,
+            extra=workload_extra,
         ),
         "config": {
             "model_id": model_id,
@@ -419,6 +594,17 @@ def build_stage_eval(
                     "exact_cache_max_entries": exact_cache_max_entries,
                 }
                 if stage == "tokenize_cache"
+                else {}
+            ),
+            **(
+                {
+                    "prefix_index_impl": prefix_index_impl,
+                    "prefix_block_size": prefix_block_size,
+                    "prefix_target_tokens": prefix_target_tokens,
+                    "prefix_cached_sequences": prefix_cached_sequences,
+                    "prefix_query_sequences": prefix_query_sequences,
+                }
+                if stage == "prefix_cache_lookup"
                 else {}
             ),
         },
@@ -460,6 +646,15 @@ def main() -> int:
     )
     parser.add_argument("--exact-cache", action="store_true")
     parser.add_argument("--exact-cache-max-entries", type=int, default=4096)
+    parser.add_argument(
+        "--prefix-index-impl",
+        choices=("linear", "block"),
+        default="linear",
+    )
+    parser.add_argument("--prefix-block-size", type=int, default=16)
+    parser.add_argument("--prefix-target-tokens", type=int, default=1536)
+    parser.add_argument("--prefix-cached-sequences", type=int, default=16)
+    parser.add_argument("--prefix-query-sequences", type=int, default=16)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -484,6 +679,11 @@ def main() -> int:
         tokenize_impl=args.tokenize_impl,
         exact_cache_enabled=args.exact_cache,
         exact_cache_max_entries=args.exact_cache_max_entries,
+        prefix_index_impl=args.prefix_index_impl,
+        prefix_block_size=args.prefix_block_size,
+        prefix_target_tokens=args.prefix_target_tokens,
+        prefix_cached_sequences=args.prefix_cached_sequences,
+        prefix_query_sequences=args.prefix_query_sequences,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(

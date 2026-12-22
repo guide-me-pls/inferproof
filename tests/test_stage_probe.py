@@ -197,6 +197,40 @@ class StageProbeTest(unittest.TestCase):
         self.assertEqual(cache_stats["misses"], 2)
         self.assertEqual(cache_stats["hits"], 4)
 
+    def test_prefix_block_index_preserves_artifact(self) -> None:
+        common = {
+            "stage": "prefix_cache_lookup",
+            "model_id": "model-a",
+            "tokenizer": FakeTokenizer(),
+            "tasks": TASKS,
+            "repeats": 2,
+            "warmup": 1,
+            "code_revision": "rev-1",
+            "environment": {"python": "3.12", "machine": "test"},
+            "prefix_block_size": 8,
+            "prefix_target_tokens": 64,
+            "prefix_cached_sequences": 4,
+            "prefix_query_sequences": 4,
+        }
+        linear = build_stage_eval(**common, prefix_index_impl="linear")
+        block = build_stage_eval(**common, prefix_index_impl="block")
+
+        self.assertEqual(
+            linear["correctness"]["artifact_sha256"],
+            block["correctness"]["artifact_sha256"],
+        )
+        self.assertEqual(
+            [sample["sample_id"] for sample in linear["samples"]],
+            [sample["sample_id"] for sample in block["samples"]],
+        )
+        self.assertEqual(
+            [sample["units"] for sample in linear["samples"]],
+            [sample["units"] for sample in block["samples"]],
+        )
+        self.assertTrue(
+            all(sample["units"] in {40, 48, 56, 64} for sample in block["samples"])
+        )
+
     def test_workload_digest_depends_on_fixed_inputs(self) -> None:
         first = build_workload(
             "tokenize",
