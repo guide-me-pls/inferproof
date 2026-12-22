@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.26
+
+- Add a `batch_build` stage covering continuous-batching plan construction.
+  The reference allocates candidate dictionaries and sorts every step; the
+  persistent candidate reuses a stable request order and progress arrays.
+- Accept the stage comparison: p50 falls from 8.727 ms to 2.221 ms per
+  512-step trace (74.55%, 3.93x), and all scheduled request indices and
+  prefill/decode token counts match exactly. The 4.90% noise gate and unchanged
+  negative control pass.
+- Add deterministic scheduler tests, stage-probe workload/digest plumbing and
+  four raw baseline plus four candidate traces.
+- Document that this is host batch-construction evidence, not an end-to-end
+  model throughput claim.
+
 ## 0.3.25
 
 - Wire the digest-guarded ChatML renderer into `MLXBackend` and expose

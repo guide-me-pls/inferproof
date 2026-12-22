@@ -141,6 +141,11 @@ PYTHONPATH=src python3 -m eval.stage_probe \
   --model Qwen/Qwen3-0.6B \
   --prefix-index-impl block \
   --out results/stage-prefix-cache-lookup.json
+
+PYTHONPATH=src python3 -m eval.stage_probe \
+  --stage batch_build \
+  --batch-impl persistent \
+  --out results/stage-batch-build.json
 ```
 
 The probe:
@@ -163,6 +168,11 @@ fast-block candidate uses native hashes plus exact matched-prefix verification.
 The correctness artifact includes every matched prefix token. It measures only
 the host lookup decision, not KV materialization or GPU prefill.
 
+`batch_build` compares a per-step dictionary/sort scheduler with a persistent
+array builder. The artifact contains every scheduled request index and
+prefill/decode token count for the fixed 512-step trace. It measures host
+batch construction only, not GPU execution.
+
 The committed first calibration and negative control are recorded in
 [`../benchmarks/2026-12-22-cpu-stage-self-baseline.md`](../benchmarks/2026-12-22-cpu-stage-self-baseline.md).
 It rejected two apparent wins that were smaller than each stage's measured
@@ -177,7 +187,8 @@ its probe actually crosses that stage's code boundary.
    needed.
 2. `prefix_cache_lookup` - CPU block-hash microbenchmark plus exact cached
    tokens.
-3. `batch_build` and `decode_step_schedule` - host step-time probes.
+3. `batch_build` - persistent scheduler state with an exact plan trace;
+   `decode_step_schedule` remains the next host step-time probe.
 4. `prefill_qkv_projection`, `prefill_attention`, `decode_qkv_attention` -
    GPU kernel probes using backend profiling hooks.
 5. `prefill_collectives` and `decode_collectives` - communication probes.

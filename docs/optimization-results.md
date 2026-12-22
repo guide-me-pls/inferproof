@@ -3,6 +3,29 @@
 Only optimizations that passed the project's correctness gate are listed here.
 Rejected experiments remain in the benchmark notes and result files.
 
+## 2026-12-22: Persistent batch construction
+
+Claim: on 128 requests over 512 continuous-batching steps, replacing per-step
+candidate dictionaries, sorting and request-id lookups with a stable order and
+persistent arrays reduced `batch_build` p50 from 8.727 ms to 2.221 ms (3.93x,
+74.55% lower) and p95 from 8.819 ms to 2.252 ms. All 512 scheduled steps,
+request order and prefill/decode token counts were identical.
+
+The four-run baseline noise required a 4.90% gain; the candidate cleared it
+and the unchanged-run negative control remained `unchanged`. This is a host
+scheduler-stage result, not an end-to-end model throughput claim.
+
+Evidence:
+
+- [Experiment note](../benchmarks/2026-12-22-batch-build-persistent.md)
+- [Self-comparison](../benchmarks/stage-comparisons/batch-build-persistent.json)
+- [Self-noise calibration](../benchmarks/stage-noise/batch_build.json)
+- [Accepted self-baseline](../benchmarks/stage-baselines/batch_build.json)
+
+Reversal: any plan divergence under dynamic arrivals, priorities,
+cancellation, preemption or prefix-aware routing, or loss of the calibrated
+host saving under the full engine loop.
+
 ## 2026-12-22: Fast block index against the trie baseline
 
 Claim: on 16 cached sequences and 16 queries with 1,296-1,536-token shared

@@ -319,6 +319,11 @@ only a toy linear scan. A two-hash fast block index cuts p50 from 30.750 us to
 block variant was 68.84% slower and is retained as a rejected control. This is
 host lookup only; KV materialization and prefill are separate stages. Evidence:
 [`benchmarks/2026-12-22-prefix-cache-lookup-trie-fast-block.md`](benchmarks/2026-12-22-prefix-cache-lookup-trie-fast-block.md).
+The scheduler `batch_build` stage now uses persistent arrays and a stable
+request order instead of rebuilding dictionaries and sorting every step:
+`8.727 ms -> 2.221 ms` per 512-step trace (3.93x), with an identical complete
+plan. Evidence:
+[`benchmarks/2026-12-22-batch-build-persistent.md`](benchmarks/2026-12-22-batch-build-persistent.md).
 
 ## Known limits
 

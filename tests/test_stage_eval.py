@@ -397,6 +397,45 @@ class StageEvalTest(unittest.TestCase):
         self.assertFalse(comparison["accepted"])
         self.assertTrue(comparison["correctness"]["artifact_same"])
 
+    def test_committed_batch_build_win_stays_exact(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        comparison = json.loads(
+            (
+                root
+                / "benchmarks"
+                / "stage-comparisons"
+                / "batch-build-persistent.json"
+            ).read_text(encoding="utf-8")
+        )
+        baseline = load_stage_eval(
+            root / "benchmarks" / "stage-baselines" / "batch_build.json"
+        )
+
+        self.assertEqual(comparison["decision"], "improved")
+        self.assertTrue(comparison["accepted"])
+        self.assertTrue(comparison["correctness"]["artifact_same"])
+        self.assertGreater(comparison["performance"]["p50_speedup"], 3.9)
+        self.assertEqual(baseline["config"]["batch_impl"], "persistent")
+        self.assertEqual(
+            baseline["correctness"]["artifact_sha256"],
+            "7ccae8de8edad0f35572921781c447bd362b17743d15e7f7338f1ed71e3361ea",
+        )
+
+    def test_committed_batch_build_negative_control_stays_unchanged(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        comparison = json.loads(
+            (
+                root
+                / "benchmarks"
+                / "stage-comparisons"
+                / "batch-build-negative-control.json"
+            ).read_text(encoding="utf-8")
+        )
+
+        self.assertEqual(comparison["decision"], "unchanged")
+        self.assertFalse(comparison["accepted"])
+        self.assertTrue(comparison["correctness"]["artifact_same"])
+
 
 if __name__ == "__main__":
     unittest.main()

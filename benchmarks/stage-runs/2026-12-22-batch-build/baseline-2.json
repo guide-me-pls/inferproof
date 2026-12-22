@@ -1,0 +1,92 @@
+{
+  "schema_version": "0.1",
+  "kind": "stage_eval",
+  "stage_id": "batch_build",
+  "run_id": "batch_build-18f38b8c3f3f2100",
+  "code": {
+    "revision": "5e5a006dfd49c4452a941c2a73e47a2e7034ebf2",
+    "paths": [
+      "src/inferproof/batch_schedule.py::PersistentBatchBuilder.run",
+      "src/inferproof/batch_schedule.py::ReferenceBatchBuilder.run"
+    ]
+  },
+  "workload": {
+    "id": "batch_build:Qwen3-0.6B:fixed-v1",
+    "digest": "3743f5b5b0baea17872a9fb034d16fa35de1f967d88ff686e8d311ea010e311d"
+  },
+  "config": {
+    "model_id": "Qwen/Qwen3-0.6B",
+    "repeats": 9,
+    "warmup": 3,
+    "add_special_tokens": false,
+    "renderer": "optimized",
+    "tokenize_mode": "sequential",
+    "tokenize_batch_size": 1,
+    "tokenize_impl": "call",
+    "batch_impl": "reference",
+    "batch_requests": 128,
+    "batch_steps": 512,
+    "batch_max_tokens": 512,
+    "batch_max_seqs": 32,
+    "batch_prefill_chunk_tokens": 128
+  },
+  "correctness": {
+    "passed": true,
+    "artifact_sha256": "7ccae8de8edad0f35572921781c447bd362b17743d15e7f7338f1ed71e3361ea"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "transformers": "5.22.0",
+    "tokenizers": "0.23.3",
+    "torch": null
+  },
+  "samples": [
+    {
+      "sample_id": "trace:000",
+      "duration_ns": 8911875,
+      "units": 512
+    },
+    {
+      "sample_id": "trace:001",
+      "duration_ns": 8920083,
+      "units": 512
+    },
+    {
+      "sample_id": "trace:002",
+      "duration_ns": 8855208,
+      "units": 512
+    },
+    {
+      "sample_id": "trace:003",
+      "duration_ns": 8828667,
+      "units": 512
+    },
+    {
+      "sample_id": "trace:004",
+      "duration_ns": 8878250,
+      "units": 512
+    },
+    {
+      "sample_id": "trace:005",
+      "duration_ns": 8947667,
+      "units": 512
+    },
+    {
+      "sample_id": "trace:006",
+      "duration_ns": 8741000,
+      "units": 512
+    },
+    {
+      "sample_id": "trace:007",
+      "duration_ns": 8713458,
+      "units": 512
+    },
+    {
+      "sample_id": "trace:008",
+      "duration_ns": 8768792,
+      "units": 512
+    }
+  ]
+}

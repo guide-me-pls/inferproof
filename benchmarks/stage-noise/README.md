@@ -8,6 +8,7 @@ Current calibrations:
 
 | Stage | p50 noise | p95 noise | Minimum accepted p50 gain |
 |---|---:|---:|---:|
+| `batch_build` | 3.27% | 20.87% | 4.90% |
 | `chat_template` | 5.77% | 42.02% | 8.66% |
 | `prefix_cache_lookup` | 1.90% | 4.91% | 2.84% |
 | `tokenize` | 18.74% | 21.80% | 28.11% |
