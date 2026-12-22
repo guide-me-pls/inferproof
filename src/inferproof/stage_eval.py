@@ -109,6 +109,7 @@ def validate_stage_eval(document: Any, *, side: str = "stage eval") -> dict[str,
 
     environment = _require_object(root.get("environment"), f"{side}.environment")
     config = _require_object(root.get("config", {}), f"{side}.config")
+    diagnostics = _require_object(root.get("diagnostics", {}), f"{side}.diagnostics")
     samples = _validate_samples(root.get("samples"))
     return {
         "schema_version": STAGE_EVAL_SCHEMA_VERSION,
@@ -123,6 +124,7 @@ def validate_stage_eval(document: Any, *, side: str = "stage eval") -> dict[str,
             "artifact_sha256": artifact_digest,
         },
         "environment": environment,
+        "diagnostics": diagnostics,
         "samples": samples,
     }
 

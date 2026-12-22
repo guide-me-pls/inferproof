@@ -47,6 +47,7 @@ def stage_eval(
             "python": "3.12",
             "machine": "arm64",
         },
+        "diagnostics": {"probe": "fixture"},
         "samples": [
             {
                 "sample_id": f"task-{index}",
@@ -72,6 +73,7 @@ class StageEvalTest(unittest.TestCase):
         document = validate_stage_eval(stage_eval())
         self.assertEqual(document["stage_id"], "chat_template")
         self.assertEqual(len(document["samples"]), 3)
+        self.assertEqual(document["diagnostics"]["probe"], "fixture")
 
     def test_self_comparison_improves_with_identical_artifact(self) -> None:
         reference = stage_eval()

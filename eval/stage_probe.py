@@ -19,6 +19,10 @@ from pathlib import Path
 from typing import Any
 
 from eval.kaggle_eval import _format_prompt, load_tasks
+from inferproof.tokenize_cache import (
+    ExactTokenizationCache,
+    tokenizer_fingerprint,
+)
 
 DEFAULT_TASKS = Path(__file__).resolve().parent / "tasks.jsonl"
 DEFAULT_MODEL = "Qwen/Qwen3-0.6B"
@@ -27,11 +31,18 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 STAGE_CODE_PATHS = {
     "chat_template": [
         "eval/kaggle_eval.py::_format_prompt",
+        "src/inferproof/chat_template.py::format_user_prompt",
     ],
     "tokenize": [
         "eval/stage_probe.py::_tokenize_prompt",
         "eval/stage_probe.py::_tokenize_batch",
         "transformers.PreTrainedTokenizerBase.__call__",
+    ],
+    "tokenize_cache": [
+        "eval/stage_probe.py::_tokenize_cached",
+        "eval/stage_probe.py::_tokenize_prompt",
+        "src/inferproof/tokenize_cache.py::ExactTokenizationCache.get_or_compute",
+        "src/inferproof/tokenize_cache.py::tokenizer_fingerprint",
     ],
 }
 
@@ -111,6 +122,25 @@ def _tokenize_batch(tokenizer: Any, prompts: list[str]) -> list[list[int]]:
     ]
 
 
+def _tokenize_cached(
+    cache: ExactTokenizationCache,
+    tokenizer: Any,
+    prompt: str,
+    *,
+    tokenize_impl: str = "call",
+) -> list[int]:
+    return list(
+        cache.get_or_compute(
+            prompt,
+            lambda value: _tokenize_prompt(
+                tokenizer,
+                value,
+                tokenize_impl=tokenize_impl,
+            ),
+        )
+    )
+
+
 def _artifact_sha256(artifacts: list[Any]) -> str:
     payload = json.dumps(
         artifacts,
@@ -131,6 +161,7 @@ def measure_stage(
     tokenize_mode: str = "sequential",
     tokenize_batch_size: int = 1,
     tokenize_impl: str = "call",
+    cache: ExactTokenizationCache | None = None,
 ) -> tuple[list[dict[str, Any]], str]:
     if stage not in STAGE_CODE_PATHS:
         raise ValueError(f"unsupported stage: {stage}")
@@ -144,12 +175,17 @@ def measure_stage(
         raise ValueError("tokenize_batch_size must be positive")
     if tokenize_impl not in {"call", "backend"}:
         raise ValueError("tokenize_impl must be call or backend")
+    if stage == "tokenize_cache" and cache is None:
+        raise ValueError("tokenize_cache requires a cache")
+    if stage != "tokenize_cache" and cache is not None:
+        raise ValueError("cache is only supported for tokenize_cache")
     if stage != "tokenize" and (
         tokenize_mode != "sequential"
         or tokenize_batch_size != 1
-        or tokenize_impl != "call"
     ):
-        raise ValueError("tokenize options are only supported for tokenize")
+        raise ValueError("batch tokenize options are only supported for tokenize")
+    if stage != "tokenize" and tokenize_impl != "call":
+        raise ValueError("tokenize_impl is only supported for tokenize")
 
     rendered = {
         task["id"]: _format_prompt(
@@ -185,6 +221,13 @@ def measure_stage(
                 task["prompt"] for task in tasks if task["id"] == task_id
             )
             return _format_prompt(tokenizer, prompt, renderer=renderer)
+        if stage == "tokenize_cache":
+            return _tokenize_cached(
+                cache,
+                tokenizer,
+                rendered[task_id],
+                tokenize_impl=tokenize_impl,
+            )
         return _tokenize_prompt(
             tokenizer,
             rendered[task_id],
@@ -319,7 +362,19 @@ def build_stage_eval(
     tokenize_mode: str = "sequential",
     tokenize_batch_size: int = 1,
     tokenize_impl: str = "call",
+    exact_cache_enabled: bool = False,
+    exact_cache_max_entries: int = 4096,
 ) -> dict[str, Any]:
+    if stage == "tokenize_cache":
+        cache = ExactTokenizationCache(
+            tokenizer_fingerprint(tokenizer, model_id=model_id),
+            max_entries=exact_cache_max_entries,
+            enabled=exact_cache_enabled,
+        )
+    elif exact_cache_enabled or exact_cache_max_entries != 4096:
+        raise ValueError("exact cache options are only supported for tokenize_cache")
+    else:
+        cache = None
     samples, artifact_sha256 = measure_stage(
         stage,
         tokenizer,
@@ -330,8 +385,9 @@ def build_stage_eval(
         tokenize_mode=tokenize_mode,
         tokenize_batch_size=tokenize_batch_size,
         tokenize_impl=tokenize_impl,
+        cache=cache,
     )
-    return {
+    document = {
         "schema_version": "0.1",
         "kind": "stage_eval",
         "stage_id": stage,
@@ -357,6 +413,14 @@ def build_stage_eval(
             "tokenize_mode": tokenize_mode,
             "tokenize_batch_size": tokenize_batch_size,
             "tokenize_impl": tokenize_impl,
+            **(
+                {
+                    "exact_cache_enabled": exact_cache_enabled,
+                    "exact_cache_max_entries": exact_cache_max_entries,
+                }
+                if stage == "tokenize_cache"
+                else {}
+            ),
         },
         "correctness": {
             "passed": True,
@@ -365,6 +429,9 @@ def build_stage_eval(
         "environment": environment or _environment(),
         "samples": samples,
     }
+    if cache is not None:
+        document["diagnostics"] = {"tokenize_cache": cache.stats()}
+    return document
 
 
 def main() -> int:
@@ -391,6 +458,8 @@ def main() -> int:
         choices=("call", "backend"),
         default="call",
     )
+    parser.add_argument("--exact-cache", action="store_true")
+    parser.add_argument("--exact-cache-max-entries", type=int, default=4096)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -413,6 +482,8 @@ def main() -> int:
         tokenize_mode=args.tokenize_mode,
         tokenize_batch_size=args.tokenize_batch_size,
         tokenize_impl=args.tokenize_impl,
+        exact_cache_enabled=args.exact_cache,
+        exact_cache_max_entries=args.exact_cache_max_entries,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(

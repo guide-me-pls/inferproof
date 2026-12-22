@@ -13,6 +13,10 @@ from inferproof.stage_eval import (
     compare_stage_evals,
     validate_stage_eval,
 )
+from inferproof.tokenize_cache import (
+    ExactTokenizationCache,
+    tokenizer_fingerprint,
+)
 
 
 class FakeTokenizer:
@@ -156,6 +160,42 @@ class StageProbeTest(unittest.TestCase):
             [sample["sample_id"] for sample in call_samples],
             [sample["sample_id"] for sample in backend_samples],
         )
+
+    def test_exact_cache_preserves_artifact_and_records_hits(self) -> None:
+        tokenizer = FakeBatchTokenizer()
+        document = build_stage_eval(
+            "tokenize_cache",
+            "Qwen/Qwen3-0.6B",
+            tokenizer,
+            TASKS,
+            repeats=2,
+            warmup=1,
+            code_revision="rev-1",
+            environment={"python": "3.12", "machine": "test"},
+            exact_cache_enabled=True,
+        )
+        uncached_cache = ExactTokenizationCache(
+            tokenizer_fingerprint(tokenizer),
+            enabled=False,
+        )
+        uncached_samples, uncached_artifact = measure_stage(
+            "tokenize_cache",
+            tokenizer,
+            TASKS,
+            repeats=2,
+            warmup=1,
+            cache=uncached_cache,
+        )
+
+        self.assertEqual(document["correctness"]["artifact_sha256"], uncached_artifact)
+        self.assertEqual(
+            [sample["sample_id"] for sample in document["samples"]],
+            [sample["sample_id"] for sample in uncached_samples],
+        )
+        cache_stats = document["diagnostics"]["tokenize_cache"]
+        self.assertEqual(cache_stats["entries"], 2)
+        self.assertEqual(cache_stats["misses"], 2)
+        self.assertEqual(cache_stats["hits"], 4)
 
     def test_workload_digest_depends_on_fixed_inputs(self) -> None:
         first = build_workload(
