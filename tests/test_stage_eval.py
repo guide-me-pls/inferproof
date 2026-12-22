@@ -362,7 +362,7 @@ class StageEvalTest(unittest.TestCase):
                 root
                 / "benchmarks"
                 / "stage-comparisons"
-                / "prefix-cache-block-index.json"
+                / "prefix-cache-fast-block-vs-trie.json"
             ).read_text(encoding="utf-8")
         )
         baseline = load_stage_eval(
@@ -372,14 +372,30 @@ class StageEvalTest(unittest.TestCase):
         self.assertEqual(comparison["decision"], "improved")
         self.assertTrue(comparison["accepted"])
         self.assertTrue(comparison["correctness"]["artifact_same"])
-        self.assertGreater(comparison["performance"]["p50_speedup"], 4)
+        self.assertGreater(comparison["performance"]["p50_speedup"], 1.1)
         self.assertEqual(
             baseline["config"]["prefix_index_impl"],
-            "block",
+            "fast-block",
         )
-        self.assertEqual(baseline["correctness"]["artifact_sha256"], (
-            "337f5f2fba9bea3bc63b208e0aa704ea298bbd6373c1d4c604b35886f916e226"
-        ))
+        self.assertEqual(
+            baseline["correctness"]["artifact_sha256"],
+            "337f5f2fba9bea3bc63b208e0aa704ea298bbd6373c1d4c604b35886f916e226",
+        )
+
+    def test_committed_blake2b_block_control_stays_rejected(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        comparison = json.loads(
+            (
+                root
+                / "benchmarks"
+                / "stage-comparisons"
+                / "prefix-cache-blake2b-vs-trie.json"
+            ).read_text(encoding="utf-8")
+        )
+
+        self.assertEqual(comparison["decision"], "regressed")
+        self.assertFalse(comparison["accepted"])
+        self.assertTrue(comparison["correctness"]["artifact_same"])
 
 
 if __name__ == "__main__":

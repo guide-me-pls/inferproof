@@ -1,0 +1,770 @@
+{
+  "schema_version": "0.1",
+  "kind": "stage_eval",
+  "stage_id": "prefix_cache_lookup",
+  "run_id": "prefix_cache_lookup-18f389b906a5c490",
+  "code": {
+    "revision": "c8213510ea6cd631ae2620e3997bf0849e384bce",
+    "paths": [
+      "eval/stage_probe.py::_build_prefix_workload",
+      "eval/stage_probe.py::_measure_prefix_stage",
+      "src/inferproof/prefix_index.py::BlockPrefixIndex.lookup",
+      "src/inferproof/prefix_index.py::FastBlockPrefixIndex.lookup",
+      "src/inferproof/prefix_index.py::LinearPrefixIndex.lookup",
+      "src/inferproof/prefix_index.py::TriePrefixIndex.lookup"
+    ]
+  },
+  "workload": {
+    "id": "prefix_cache_lookup:Qwen3-0.6B:fixed-v1",
+    "digest": "083f994e67535fac531e5b8dfe4c1e9d184b5537fd6978322d6f0e0c280925e9"
+  },
+  "config": {
+    "model_id": "Qwen/Qwen3-0.6B",
+    "repeats": 9,
+    "warmup": 3,
+    "add_special_tokens": false,
+    "renderer": "optimized",
+    "tokenize_mode": "sequential",
+    "tokenize_batch_size": 1,
+    "tokenize_impl": "call",
+    "prefix_index_impl": "trie",
+    "prefix_block_size": 16,
+    "prefix_target_tokens": 1536,
+    "prefix_cached_sequences": 16,
+    "prefix_query_sequences": 16
+  },
+  "correctness": {
+    "passed": true,
+    "artifact_sha256": "337f5f2fba9bea3bc63b208e0aa704ea298bbd6373c1d4c604b35886f916e226"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "transformers": "5.22.0",
+    "tokenizers": "0.23.3",
+    "torch": null
+  },
+  "samples": [
+    {
+      "sample_id": "prefix-000:000",
+      "duration_ns": 28709,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:001",
+      "duration_ns": 28875,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:002",
+      "duration_ns": 31250,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:003",
+      "duration_ns": 28084,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:004",
+      "duration_ns": 28292,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:005",
+      "duration_ns": 28208,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:006",
+      "duration_ns": 28083,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:007",
+      "duration_ns": 28792,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-000:008",
+      "duration_ns": 28541,
+      "units": 1296
+    },
+    {
+      "sample_id": "prefix-001:000",
+      "duration_ns": 29042,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:001",
+      "duration_ns": 28500,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:002",
+      "duration_ns": 28417,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:003",
+      "duration_ns": 28292,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:004",
+      "duration_ns": 28708,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:005",
+      "duration_ns": 28541,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:006",
+      "duration_ns": 28083,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:007",
+      "duration_ns": 28375,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-001:008",
+      "duration_ns": 28250,
+      "units": 1312
+    },
+    {
+      "sample_id": "prefix-002:000",
+      "duration_ns": 28875,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:001",
+      "duration_ns": 28541,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:002",
+      "duration_ns": 28458,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:003",
+      "duration_ns": 28542,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:004",
+      "duration_ns": 28208,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:005",
+      "duration_ns": 28333,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:006",
+      "duration_ns": 28375,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:007",
+      "duration_ns": 28500,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-002:008",
+      "duration_ns": 28250,
+      "units": 1328
+    },
+    {
+      "sample_id": "prefix-003:000",
+      "duration_ns": 28792,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:001",
+      "duration_ns": 56833,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:002",
+      "duration_ns": 32208,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:003",
+      "duration_ns": 29667,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:004",
+      "duration_ns": 29708,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:005",
+      "duration_ns": 29208,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:006",
+      "duration_ns": 29333,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:007",
+      "duration_ns": 29417,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-003:008",
+      "duration_ns": 28916,
+      "units": 1344
+    },
+    {
+      "sample_id": "prefix-004:000",
+      "duration_ns": 29333,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:001",
+      "duration_ns": 29334,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:002",
+      "duration_ns": 32875,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:003",
+      "duration_ns": 29250,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:004",
+      "duration_ns": 29416,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:005",
+      "duration_ns": 29375,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:006",
+      "duration_ns": 29125,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:007",
+      "duration_ns": 29375,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-004:008",
+      "duration_ns": 29416,
+      "units": 1360
+    },
+    {
+      "sample_id": "prefix-005:000",
+      "duration_ns": 30167,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:001",
+      "duration_ns": 29833,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:002",
+      "duration_ns": 30000,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:003",
+      "duration_ns": 29583,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:004",
+      "duration_ns": 29208,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:005",
+      "duration_ns": 29875,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:006",
+      "duration_ns": 30042,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:007",
+      "duration_ns": 29625,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-005:008",
+      "duration_ns": 29625,
+      "units": 1376
+    },
+    {
+      "sample_id": "prefix-006:000",
+      "duration_ns": 30083,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:001",
+      "duration_ns": 30125,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:002",
+      "duration_ns": 29292,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:003",
+      "duration_ns": 28875,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:004",
+      "duration_ns": 29750,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:005",
+      "duration_ns": 29833,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:006",
+      "duration_ns": 29750,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:007",
+      "duration_ns": 30208,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-006:008",
+      "duration_ns": 30125,
+      "units": 1392
+    },
+    {
+      "sample_id": "prefix-007:000",
+      "duration_ns": 30417,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:001",
+      "duration_ns": 30583,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:002",
+      "duration_ns": 29709,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:003",
+      "duration_ns": 30125,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:004",
+      "duration_ns": 33750,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:005",
+      "duration_ns": 30792,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:006",
+      "duration_ns": 31167,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:007",
+      "duration_ns": 30916,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-007:008",
+      "duration_ns": 30458,
+      "units": 1408
+    },
+    {
+      "sample_id": "prefix-008:000",
+      "duration_ns": 32583,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:001",
+      "duration_ns": 30667,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:002",
+      "duration_ns": 31667,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:003",
+      "duration_ns": 31750,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:004",
+      "duration_ns": 30750,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:005",
+      "duration_ns": 30083,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:006",
+      "duration_ns": 30583,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:007",
+      "duration_ns": 30333,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-008:008",
+      "duration_ns": 30625,
+      "units": 1424
+    },
+    {
+      "sample_id": "prefix-009:000",
+      "duration_ns": 31250,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:001",
+      "duration_ns": 34084,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:002",
+      "duration_ns": 30417,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:003",
+      "duration_ns": 30708,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:004",
+      "duration_ns": 33583,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:005",
+      "duration_ns": 30958,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:006",
+      "duration_ns": 30834,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:007",
+      "duration_ns": 31125,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-009:008",
+      "duration_ns": 31208,
+      "units": 1440
+    },
+    {
+      "sample_id": "prefix-010:000",
+      "duration_ns": 31667,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:001",
+      "duration_ns": 31458,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:002",
+      "duration_ns": 31500,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:003",
+      "duration_ns": 31333,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:004",
+      "duration_ns": 31625,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:005",
+      "duration_ns": 31542,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:006",
+      "duration_ns": 31791,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:007",
+      "duration_ns": 31208,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-010:008",
+      "duration_ns": 30875,
+      "units": 1456
+    },
+    {
+      "sample_id": "prefix-011:000",
+      "duration_ns": 32333,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:001",
+      "duration_ns": 31667,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:002",
+      "duration_ns": 32041,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:003",
+      "duration_ns": 31792,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:004",
+      "duration_ns": 31792,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:005",
+      "duration_ns": 31833,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:006",
+      "duration_ns": 31667,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:007",
+      "duration_ns": 31625,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-011:008",
+      "duration_ns": 30833,
+      "units": 1472
+    },
+    {
+      "sample_id": "prefix-012:000",
+      "duration_ns": 32084,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:001",
+      "duration_ns": 31542,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:002",
+      "duration_ns": 31291,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:003",
+      "duration_ns": 32125,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:004",
+      "duration_ns": 32500,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:005",
+      "duration_ns": 32417,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:006",
+      "duration_ns": 32125,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:007",
+      "duration_ns": 32292,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-012:008",
+      "duration_ns": 32125,
+      "units": 1488
+    },
+    {
+      "sample_id": "prefix-013:000",
+      "duration_ns": 32875,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:001",
+      "duration_ns": 32541,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:002",
+      "duration_ns": 32250,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:003",
+      "duration_ns": 32625,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:004",
+      "duration_ns": 32333,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:005",
+      "duration_ns": 31875,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:006",
+      "duration_ns": 32709,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:007",
+      "duration_ns": 32750,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-013:008",
+      "duration_ns": 32541,
+      "units": 1504
+    },
+    {
+      "sample_id": "prefix-014:000",
+      "duration_ns": 33333,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:001",
+      "duration_ns": 32958,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:002",
+      "duration_ns": 32875,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:003",
+      "duration_ns": 33083,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:004",
+      "duration_ns": 32000,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:005",
+      "duration_ns": 32875,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:006",
+      "duration_ns": 32167,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:007",
+      "duration_ns": 32166,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-014:008",
+      "duration_ns": 32958,
+      "units": 1520
+    },
+    {
+      "sample_id": "prefix-015:000",
+      "duration_ns": 32291,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:001",
+      "duration_ns": 32250,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:002",
+      "duration_ns": 32417,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:003",
+      "duration_ns": 32833,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:004",
+      "duration_ns": 33041,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:005",
+      "duration_ns": 33250,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:006",
+      "duration_ns": 32875,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:007",
+      "duration_ns": 32625,
+      "units": 1536
+    },
+    {
+      "sample_id": "prefix-015:008",
+      "duration_ns": 33667,
+      "units": 1536
+    }
+  ]
+}

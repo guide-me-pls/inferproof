@@ -2,6 +2,12 @@
 
 Recorded 2026-12-22 on the local Apple Silicon host.
 
+> **Superseded measurement scope:** the result below compares against a linear
+> scanner. The stricter trie baseline and the retained fast-block candidate are
+> recorded in
+> [`2026-12-22-prefix-cache-lookup-trie-fast-block.md`](2026-12-22-prefix-cache-lookup-trie-fast-block.md).
+> The BLAKE2b block path is a negative result against that trie baseline.
+
 This is a CPU lookup-stage result. It does not claim a GPU prefill or KV-copy
 improvement. It measures the host work that decides how many cached prompt
 tokens can be reused before prefill begins.

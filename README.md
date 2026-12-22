@@ -309,11 +309,12 @@ tokenization with an exact prompt/tokenizer cache: p50 falls from 40.917 us to
 0.375 us (109.11x) while the token-id artifact remains identical. Its scope and
 the first-seen-prompt limitation are recorded in
 [`benchmarks/2026-12-22-tokenize-cache.md`](benchmarks/2026-12-22-tokenize-cache.md).
-The prefix-cache lookup stage now uses a parent-linked 16-token block index:
-median p50 across four runs falls from 232.771 us to 52.792 us (4.41x) with an
-identical matched-prefix artifact. This is host lookup only; KV materialization
-and prefill are separate stages. Evidence:
-[`benchmarks/2026-12-22-prefix-cache-lookup-block-index.md`](benchmarks/2026-12-22-prefix-cache-lookup-block-index.md).
+The prefix-cache lookup stage is measured against an MLX-style token trie, not
+only a toy linear scan. A two-hash fast block index cuts p50 from 30.750 us to
+26.667 us (1.153x) with an identical matched-prefix artifact; a BLAKE2b
+block variant was 68.84% slower and is retained as a rejected control. This is
+host lookup only; KV materialization and prefill are separate stages. Evidence:
+[`benchmarks/2026-12-22-prefix-cache-lookup-trie-fast-block.md`](benchmarks/2026-12-22-prefix-cache-lookup-trie-fast-block.md).
 
 ## Known limits
 

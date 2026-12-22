@@ -3,29 +3,35 @@
 Only optimizations that passed the project's correctness gate are listed here.
 Rejected experiments remain in the benchmark notes and result files.
 
-## 2026-12-22: Parent-linked block index for prefix lookup
+## 2026-12-22: Fast block index against the trie baseline
 
 Claim: on 16 cached sequences and 16 queries with 1,296-1,536-token shared
-prefixes, a 16-token parent-linked block index reduced
-`prefix_cache_lookup` p50 from 231.083 us to 52.750 us (4.38x, 77.17% lower)
-and p95 from 453.125 us to 57.833 us (87.24% lower). All 144 sample ids,
-matched lengths and matched-prefix token artifacts were identical.
+prefixes, a parent-linked block index using a two-64-bit native hash chain
+reduced `prefix_cache_lookup` p50 from 30.750 us to 26.667 us (1.153x, 13.28%
+lower) and p95 from 33.083 us to 29.750 us (10.07% lower) against the MLX-style
+token-trie reference. All 144 sample ids and matched-prefix token artifacts
+were identical.
 
-The four-run linear-scan self-noise required a 9.54% p50 gain. The candidate
-cleared it, while the unchanged-run negative control remained `unchanged`
-(`+4.92%` p50). This is a host lookup-stage result; it does not include KV
-materialization, prefill kernels or end-to-end TTFT.
+The four-run trie self-noise required a 2.84% p50 gain. The candidate cleared
+it. The BLAKE2b block candidate, measured against the same trie baseline, was
+`+68.84%` p50 slower and remains rejected; the earlier linear-scan comparison
+is preserved as a historical scope note, not the current upstream-relevant
+claim.
 
 Evidence:
 
-- [Experiment note](../benchmarks/2026-12-22-prefix-cache-lookup-block-index.md)
-- [Self-comparison](../benchmarks/stage-comparisons/prefix-cache-block-index.json)
+- [Experiment note](../benchmarks/2026-12-22-prefix-cache-lookup-trie-fast-block.md)
+- [Self-comparison](../benchmarks/stage-comparisons/prefix-cache-fast-block-vs-trie.json)
+- [Rejected BLAKE2b control](../benchmarks/stage-comparisons/prefix-cache-blake2b-vs-trie.json)
 - [Self-noise calibration](../benchmarks/stage-noise/prefix_cache_lookup.json)
 - [Accepted self-baseline](../benchmarks/stage-baselines/prefix_cache_lookup.json)
 
-Reversal: any matched-prefix mismatch, changed block boundaries, a regression
-under a larger cache/concurrency workload, loss of the calibrated gain, or tail
-regression beyond the calibrated band.
+Reversal: any matched-prefix mismatch, a verification fallback on the
+representative workload, a regression under a larger cache/concurrency shape,
+loss of the calibrated gain, or tail regression beyond the calibrated band.
+
+This is a host lookup-stage result; it does not include KV materialization,
+prefill kernels or end-to-end TTFT.
 
 ## 2026-12-22: Exact tokenization cache hit path
 

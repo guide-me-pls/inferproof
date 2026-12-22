@@ -2,14 +2,16 @@
   "schema_version": "0.1",
   "kind": "stage_eval",
   "stage_id": "prefix_cache_lookup",
-  "run_id": "prefix_cache_lookup-18f3890fcbe587e0",
+  "run_id": "prefix_cache_lookup-18f389be4fdf9460",
   "code": {
-    "revision": "6bb1363f8d4b3a6d222d946ed1b6284cd23975f8",
+    "revision": "c8213510ea6cd631ae2620e3997bf0849e384bce",
     "paths": [
       "eval/stage_probe.py::_build_prefix_workload",
       "eval/stage_probe.py::_measure_prefix_stage",
       "src/inferproof/prefix_index.py::BlockPrefixIndex.lookup",
-      "src/inferproof/prefix_index.py::LinearPrefixIndex.lookup"
+      "src/inferproof/prefix_index.py::FastBlockPrefixIndex.lookup",
+      "src/inferproof/prefix_index.py::LinearPrefixIndex.lookup",
+      "src/inferproof/prefix_index.py::TriePrefixIndex.lookup"
     ]
   },
   "workload": {
@@ -25,7 +27,7 @@
     "tokenize_mode": "sequential",
     "tokenize_batch_size": 1,
     "tokenize_impl": "call",
-    "prefix_index_impl": "block",
+    "prefix_index_impl": "fast-block",
     "prefix_block_size": 16,
     "prefix_target_tokens": 1536,
     "prefix_cached_sequences": 16,
@@ -47,722 +49,722 @@
   "samples": [
     {
       "sample_id": "prefix-000:000",
-      "duration_ns": 64417,
+      "duration_ns": 25791,
       "units": 1296
     },
     {
       "sample_id": "prefix-000:001",
-      "duration_ns": 54208,
+      "duration_ns": 25500,
       "units": 1296
     },
     {
       "sample_id": "prefix-000:002",
-      "duration_ns": 49584,
+      "duration_ns": 24875,
       "units": 1296
     },
     {
       "sample_id": "prefix-000:003",
-      "duration_ns": 48542,
+      "duration_ns": 24666,
       "units": 1296
     },
     {
       "sample_id": "prefix-000:004",
-      "duration_ns": 48041,
+      "duration_ns": 24125,
       "units": 1296
     },
     {
       "sample_id": "prefix-000:005",
-      "duration_ns": 47541,
+      "duration_ns": 24417,
       "units": 1296
     },
     {
       "sample_id": "prefix-000:006",
-      "duration_ns": 47458,
+      "duration_ns": 24084,
       "units": 1296
     },
     {
       "sample_id": "prefix-000:007",
-      "duration_ns": 47500,
+      "duration_ns": 24333,
       "units": 1296
     },
     {
       "sample_id": "prefix-000:008",
-      "duration_ns": 47291,
+      "duration_ns": 23708,
       "units": 1296
     },
     {
       "sample_id": "prefix-001:000",
-      "duration_ns": 48583,
+      "duration_ns": 24625,
       "units": 1312
     },
     {
       "sample_id": "prefix-001:001",
-      "duration_ns": 48042,
+      "duration_ns": 25000,
       "units": 1312
     },
     {
       "sample_id": "prefix-001:002",
-      "duration_ns": 48041,
+      "duration_ns": 24833,
       "units": 1312
     },
     {
       "sample_id": "prefix-001:003",
-      "duration_ns": 48042,
+      "duration_ns": 24334,
       "units": 1312
     },
     {
       "sample_id": "prefix-001:004",
-      "duration_ns": 48083,
+      "duration_ns": 24417,
       "units": 1312
     },
     {
       "sample_id": "prefix-001:005",
-      "duration_ns": 48125,
+      "duration_ns": 24708,
       "units": 1312
     },
     {
       "sample_id": "prefix-001:006",
-      "duration_ns": 48125,
+      "duration_ns": 24458,
       "units": 1312
     },
     {
       "sample_id": "prefix-001:007",
-      "duration_ns": 47959,
+      "duration_ns": 24792,
       "units": 1312
     },
     {
       "sample_id": "prefix-001:008",
-      "duration_ns": 47875,
+      "duration_ns": 24667,
       "units": 1312
     },
     {
       "sample_id": "prefix-002:000",
-      "duration_ns": 50292,
+      "duration_ns": 25167,
       "units": 1328
     },
     {
       "sample_id": "prefix-002:001",
-      "duration_ns": 48500,
+      "duration_ns": 24584,
       "units": 1328
     },
     {
       "sample_id": "prefix-002:002",
-      "duration_ns": 48042,
+      "duration_ns": 24916,
       "units": 1328
     },
     {
       "sample_id": "prefix-002:003",
-      "duration_ns": 48875,
+      "duration_ns": 24542,
       "units": 1328
     },
     {
       "sample_id": "prefix-002:004",
-      "duration_ns": 48166,
+      "duration_ns": 24750,
       "units": 1328
     },
     {
       "sample_id": "prefix-002:005",
-      "duration_ns": 49125,
+      "duration_ns": 24791,
       "units": 1328
     },
     {
       "sample_id": "prefix-002:006",
-      "duration_ns": 49209,
+      "duration_ns": 25042,
       "units": 1328
     },
     {
       "sample_id": "prefix-002:007",
-      "duration_ns": 48750,
+      "duration_ns": 24459,
       "units": 1328
     },
     {
       "sample_id": "prefix-002:008",
-      "duration_ns": 49167,
+      "duration_ns": 25166,
       "units": 1328
     },
     {
       "sample_id": "prefix-003:000",
-      "duration_ns": 50584,
+      "duration_ns": 25208,
       "units": 1344
     },
     {
       "sample_id": "prefix-003:001",
-      "duration_ns": 50041,
+      "duration_ns": 25084,
       "units": 1344
     },
     {
       "sample_id": "prefix-003:002",
-      "duration_ns": 49583,
+      "duration_ns": 25667,
       "units": 1344
     },
     {
       "sample_id": "prefix-003:003",
-      "duration_ns": 49917,
+      "duration_ns": 24792,
       "units": 1344
     },
     {
       "sample_id": "prefix-003:004",
-      "duration_ns": 49084,
+      "duration_ns": 25541,
       "units": 1344
     },
     {
       "sample_id": "prefix-003:005",
-      "duration_ns": 48875,
+      "duration_ns": 24875,
       "units": 1344
     },
     {
       "sample_id": "prefix-003:006",
-      "duration_ns": 48750,
+      "duration_ns": 25250,
       "units": 1344
     },
     {
       "sample_id": "prefix-003:007",
-      "duration_ns": 48959,
+      "duration_ns": 24917,
       "units": 1344
     },
     {
       "sample_id": "prefix-003:008",
-      "duration_ns": 48791,
+      "duration_ns": 25083,
       "units": 1344
     },
     {
       "sample_id": "prefix-004:000",
-      "duration_ns": 53125,
+      "duration_ns": 24916,
       "units": 1360
     },
     {
       "sample_id": "prefix-004:001",
-      "duration_ns": 51583,
+      "duration_ns": 24875,
       "units": 1360
     },
     {
       "sample_id": "prefix-004:002",
-      "duration_ns": 51625,
+      "duration_ns": 25709,
       "units": 1360
     },
     {
       "sample_id": "prefix-004:003",
-      "duration_ns": 50208,
+      "duration_ns": 25166,
       "units": 1360
     },
     {
       "sample_id": "prefix-004:004",
-      "duration_ns": 52167,
+      "duration_ns": 25417,
       "units": 1360
     },
     {
       "sample_id": "prefix-004:005",
-      "duration_ns": 51084,
+      "duration_ns": 24958,
       "units": 1360
     },
     {
       "sample_id": "prefix-004:006",
-      "duration_ns": 50625,
+      "duration_ns": 25458,
       "units": 1360
     },
     {
       "sample_id": "prefix-004:007",
-      "duration_ns": 49792,
+      "duration_ns": 25292,
       "units": 1360
     },
     {
       "sample_id": "prefix-004:008",
-      "duration_ns": 51250,
+      "duration_ns": 25375,
       "units": 1360
     },
     {
       "sample_id": "prefix-005:000",
-      "duration_ns": 53084,
+      "duration_ns": 25667,
       "units": 1376
     },
     {
       "sample_id": "prefix-005:001",
-      "duration_ns": 52292,
+      "duration_ns": 26000,
       "units": 1376
     },
     {
       "sample_id": "prefix-005:002",
-      "duration_ns": 50875,
+      "duration_ns": 25542,
       "units": 1376
     },
     {
       "sample_id": "prefix-005:003",
-      "duration_ns": 50667,
+      "duration_ns": 25541,
       "units": 1376
     },
     {
       "sample_id": "prefix-005:004",
-      "duration_ns": 50792,
+      "duration_ns": 25542,
       "units": 1376
     },
     {
       "sample_id": "prefix-005:005",
-      "duration_ns": 50042,
+      "duration_ns": 25708,
       "units": 1376
     },
     {
       "sample_id": "prefix-005:006",
-      "duration_ns": 50042,
+      "duration_ns": 25792,
       "units": 1376
     },
     {
       "sample_id": "prefix-005:007",
-      "duration_ns": 49833,
+      "duration_ns": 25667,
       "units": 1376
     },
     {
       "sample_id": "prefix-005:008",
-      "duration_ns": 49792,
+      "duration_ns": 26541,
       "units": 1376
     },
     {
       "sample_id": "prefix-006:000",
-      "duration_ns": 50833,
+      "duration_ns": 26417,
       "units": 1392
     },
     {
       "sample_id": "prefix-006:001",
-      "duration_ns": 50500,
+      "duration_ns": 26000,
       "units": 1392
     },
     {
       "sample_id": "prefix-006:002",
-      "duration_ns": 50667,
+      "duration_ns": 25916,
       "units": 1392
     },
     {
       "sample_id": "prefix-006:003",
-      "duration_ns": 50375,
+      "duration_ns": 26458,
       "units": 1392
     },
     {
       "sample_id": "prefix-006:004",
-      "duration_ns": 50625,
+      "duration_ns": 25792,
       "units": 1392
     },
     {
       "sample_id": "prefix-006:005",
-      "duration_ns": 50666,
+      "duration_ns": 25958,
       "units": 1392
     },
     {
       "sample_id": "prefix-006:006",
-      "duration_ns": 50416,
+      "duration_ns": 26917,
       "units": 1392
     },
     {
       "sample_id": "prefix-006:007",
-      "duration_ns": 50708,
+      "duration_ns": 26125,
       "units": 1392
     },
     {
       "sample_id": "prefix-006:008",
-      "duration_ns": 61084,
+      "duration_ns": 25750,
       "units": 1392
     },
     {
       "sample_id": "prefix-007:000",
-      "duration_ns": 52750,
+      "duration_ns": 26792,
       "units": 1408
     },
     {
       "sample_id": "prefix-007:001",
-      "duration_ns": 51541,
+      "duration_ns": 26708,
       "units": 1408
     },
     {
       "sample_id": "prefix-007:002",
-      "duration_ns": 53000,
+      "duration_ns": 27042,
       "units": 1408
     },
     {
       "sample_id": "prefix-007:003",
-      "duration_ns": 87042,
+      "duration_ns": 26167,
       "units": 1408
     },
     {
       "sample_id": "prefix-007:004",
-      "duration_ns": 69584,
+      "duration_ns": 26500,
       "units": 1408
     },
     {
       "sample_id": "prefix-007:005",
-      "duration_ns": 54792,
+      "duration_ns": 26667,
       "units": 1408
     },
     {
       "sample_id": "prefix-007:006",
-      "duration_ns": 53041,
+      "duration_ns": 25834,
       "units": 1408
     },
     {
       "sample_id": "prefix-007:007",
-      "duration_ns": 52000,
+      "duration_ns": 26083,
       "units": 1408
     },
     {
       "sample_id": "prefix-007:008",
-      "duration_ns": 51667,
+      "duration_ns": 25875,
       "units": 1408
     },
     {
       "sample_id": "prefix-008:000",
-      "duration_ns": 52708,
+      "duration_ns": 26958,
       "units": 1424
     },
     {
       "sample_id": "prefix-008:001",
-      "duration_ns": 52291,
+      "duration_ns": 26791,
       "units": 1424
     },
     {
       "sample_id": "prefix-008:002",
-      "duration_ns": 52375,
+      "duration_ns": 26500,
       "units": 1424
     },
     {
       "sample_id": "prefix-008:003",
-      "duration_ns": 52167,
+      "duration_ns": 26708,
       "units": 1424
     },
     {
       "sample_id": "prefix-008:004",
-      "duration_ns": 52167,
+      "duration_ns": 26875,
       "units": 1424
     },
     {
       "sample_id": "prefix-008:005",
-      "duration_ns": 52458,
+      "duration_ns": 27209,
       "units": 1424
     },
     {
       "sample_id": "prefix-008:006",
-      "duration_ns": 52375,
+      "duration_ns": 26542,
       "units": 1424
     },
     {
       "sample_id": "prefix-008:007",
-      "duration_ns": 52292,
+      "duration_ns": 26625,
       "units": 1424
     },
     {
       "sample_id": "prefix-008:008",
-      "duration_ns": 52167,
+      "duration_ns": 26667,
       "units": 1424
     },
     {
       "sample_id": "prefix-009:000",
-      "duration_ns": 53292,
+      "duration_ns": 26959,
       "units": 1440
     },
     {
       "sample_id": "prefix-009:001",
-      "duration_ns": 55542,
+      "duration_ns": 27042,
       "units": 1440
     },
     {
       "sample_id": "prefix-009:002",
-      "duration_ns": 52792,
+      "duration_ns": 27667,
       "units": 1440
     },
     {
       "sample_id": "prefix-009:003",
-      "duration_ns": 52958,
+      "duration_ns": 27334,
       "units": 1440
     },
     {
       "sample_id": "prefix-009:004",
-      "duration_ns": 52750,
+      "duration_ns": 27791,
       "units": 1440
     },
     {
       "sample_id": "prefix-009:005",
-      "duration_ns": 52541,
+      "duration_ns": 30375,
       "units": 1440
     },
     {
       "sample_id": "prefix-009:006",
-      "duration_ns": 52750,
+      "duration_ns": 27875,
       "units": 1440
     },
     {
       "sample_id": "prefix-009:007",
-      "duration_ns": 54959,
+      "duration_ns": 27375,
       "units": 1440
     },
     {
       "sample_id": "prefix-009:008",
-      "duration_ns": 54666,
+      "duration_ns": 27458,
       "units": 1440
     },
     {
       "sample_id": "prefix-010:000",
-      "duration_ns": 54833,
+      "duration_ns": 27792,
       "units": 1456
     },
     {
       "sample_id": "prefix-010:001",
-      "duration_ns": 54917,
+      "duration_ns": 29083,
       "units": 1456
     },
     {
       "sample_id": "prefix-010:002",
-      "duration_ns": 53708,
+      "duration_ns": 27625,
       "units": 1456
     },
     {
       "sample_id": "prefix-010:003",
-      "duration_ns": 57125,
+      "duration_ns": 28250,
       "units": 1456
     },
     {
       "sample_id": "prefix-010:004",
-      "duration_ns": 53625,
+      "duration_ns": 28125,
       "units": 1456
     },
     {
       "sample_id": "prefix-010:005",
-      "duration_ns": 53416,
+      "duration_ns": 27041,
       "units": 1456
     },
     {
       "sample_id": "prefix-010:006",
-      "duration_ns": 53458,
+      "duration_ns": 27708,
       "units": 1456
     },
     {
       "sample_id": "prefix-010:007",
-      "duration_ns": 54417,
+      "duration_ns": 27167,
       "units": 1456
     },
     {
       "sample_id": "prefix-010:008",
-      "duration_ns": 53042,
+      "duration_ns": 28250,
       "units": 1456
     },
     {
       "sample_id": "prefix-011:000",
-      "duration_ns": 55541,
+      "duration_ns": 78958,
       "units": 1472
     },
     {
       "sample_id": "prefix-011:001",
-      "duration_ns": 54167,
+      "duration_ns": 36458,
       "units": 1472
     },
     {
       "sample_id": "prefix-011:002",
-      "duration_ns": 54750,
+      "duration_ns": 29042,
       "units": 1472
     },
     {
       "sample_id": "prefix-011:003",
-      "duration_ns": 54875,
+      "duration_ns": 28000,
       "units": 1472
     },
     {
       "sample_id": "prefix-011:004",
-      "duration_ns": 54375,
+      "duration_ns": 27541,
       "units": 1472
     },
     {
       "sample_id": "prefix-011:005",
-      "duration_ns": 54250,
+      "duration_ns": 26875,
       "units": 1472
     },
     {
       "sample_id": "prefix-011:006",
-      "duration_ns": 53708,
+      "duration_ns": 27459,
       "units": 1472
     },
     {
       "sample_id": "prefix-011:007",
-      "duration_ns": 54292,
+      "duration_ns": 27250,
       "units": 1472
     },
     {
       "sample_id": "prefix-011:008",
-      "duration_ns": 54000,
+      "duration_ns": 28791,
       "units": 1472
     },
     {
       "sample_id": "prefix-012:000",
-      "duration_ns": 54291,
+      "duration_ns": 28542,
       "units": 1488
     },
     {
       "sample_id": "prefix-012:001",
-      "duration_ns": 54834,
+      "duration_ns": 28459,
       "units": 1488
     },
     {
       "sample_id": "prefix-012:002",
-      "duration_ns": 54125,
+      "duration_ns": 28750,
       "units": 1488
     },
     {
       "sample_id": "prefix-012:003",
-      "duration_ns": 54083,
+      "duration_ns": 28625,
       "units": 1488
     },
     {
       "sample_id": "prefix-012:004",
-      "duration_ns": 53834,
+      "duration_ns": 28291,
       "units": 1488
     },
     {
       "sample_id": "prefix-012:005",
-      "duration_ns": 54125,
+      "duration_ns": 27667,
       "units": 1488
     },
     {
       "sample_id": "prefix-012:006",
-      "duration_ns": 54000,
+      "duration_ns": 28459,
       "units": 1488
     },
     {
       "sample_id": "prefix-012:007",
-      "duration_ns": 53834,
+      "duration_ns": 27875,
       "units": 1488
     },
     {
       "sample_id": "prefix-012:008",
-      "duration_ns": 54042,
+      "duration_ns": 54458,
       "units": 1488
     },
     {
       "sample_id": "prefix-013:000",
-      "duration_ns": 54875,
+      "duration_ns": 34291,
       "units": 1504
     },
     {
       "sample_id": "prefix-013:001",
-      "duration_ns": 54625,
+      "duration_ns": 30250,
       "units": 1504
     },
     {
       "sample_id": "prefix-013:002",
-      "duration_ns": 54875,
+      "duration_ns": 29125,
       "units": 1504
     },
     {
       "sample_id": "prefix-013:003",
-      "duration_ns": 54792,
+      "duration_ns": 29042,
       "units": 1504
     },
     {
       "sample_id": "prefix-013:004",
-      "duration_ns": 54500,
+      "duration_ns": 28375,
       "units": 1504
     },
     {
       "sample_id": "prefix-013:005",
-      "duration_ns": 54625,
+      "duration_ns": 27917,
       "units": 1504
     },
     {
       "sample_id": "prefix-013:006",
-      "duration_ns": 54583,
+      "duration_ns": 28792,
       "units": 1504
     },
     {
       "sample_id": "prefix-013:007",
-      "duration_ns": 54750,
+      "duration_ns": 27625,
       "units": 1504
     },
     {
       "sample_id": "prefix-013:008",
-      "duration_ns": 54583,
+      "duration_ns": 29292,
       "units": 1504
     },
     {
       "sample_id": "prefix-014:000",
-      "duration_ns": 61083,
+      "duration_ns": 29209,
       "units": 1520
     },
     {
       "sample_id": "prefix-014:001",
-      "duration_ns": 55417,
+      "duration_ns": 29333,
       "units": 1520
     },
     {
       "sample_id": "prefix-014:002",
-      "duration_ns": 55083,
+      "duration_ns": 28959,
       "units": 1520
     },
     {
       "sample_id": "prefix-014:003",
-      "duration_ns": 56042,
+      "duration_ns": 29583,
       "units": 1520
     },
     {
       "sample_id": "prefix-014:004",
-      "duration_ns": 55208,
+      "duration_ns": 27917,
       "units": 1520
     },
     {
       "sample_id": "prefix-014:005",
-      "duration_ns": 55125,
+      "duration_ns": 29459,
       "units": 1520
     },
     {
       "sample_id": "prefix-014:006",
-      "duration_ns": 55584,
+      "duration_ns": 28792,
       "units": 1520
     },
     {
       "sample_id": "prefix-014:007",
-      "duration_ns": 55167,
+      "duration_ns": 28834,
       "units": 1520
     },
     {
       "sample_id": "prefix-014:008",
-      "duration_ns": 55208,
+      "duration_ns": 28250,
       "units": 1520
     },
     {
       "sample_id": "prefix-015:000",
-      "duration_ns": 58000,
+      "duration_ns": 29375,
       "units": 1536
     },
     {
       "sample_id": "prefix-015:001",
-      "duration_ns": 57750,
+      "duration_ns": 28833,
       "units": 1536
     },
     {
       "sample_id": "prefix-015:002",
-      "duration_ns": 57833,
+      "duration_ns": 29542,
       "units": 1536
     },
     {
       "sample_id": "prefix-015:003",
-      "duration_ns": 58084,
+      "duration_ns": 28541,
       "units": 1536
     },
     {
       "sample_id": "prefix-015:004",
-      "duration_ns": 56958,
+      "duration_ns": 29458,
       "units": 1536
     },
     {
       "sample_id": "prefix-015:005",
-      "duration_ns": 57584,
+      "duration_ns": 28500,
       "units": 1536
     },
     {
       "sample_id": "prefix-015:006",
-      "duration_ns": 56166,
+      "duration_ns": 28708,
       "units": 1536
     },
     {
       "sample_id": "prefix-015:007",
-      "duration_ns": 56459,
+      "duration_ns": 29750,
       "units": 1536
     },
     {
       "sample_id": "prefix-015:008",
-      "duration_ns": 55792,
+      "duration_ns": 29959,
       "units": 1536
     }
   ]

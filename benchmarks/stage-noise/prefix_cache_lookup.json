@@ -3,12 +3,14 @@
   "kind": "stage_noise",
   "stage_id": "prefix_cache_lookup",
   "code": {
-    "revision": "6bb1363f8d4b3a6d222d946ed1b6284cd23975f8",
+    "revision": "c8213510ea6cd631ae2620e3997bf0849e384bce",
     "paths": [
       "eval/stage_probe.py::_build_prefix_workload",
       "eval/stage_probe.py::_measure_prefix_stage",
       "src/inferproof/prefix_index.py::BlockPrefixIndex.lookup",
-      "src/inferproof/prefix_index.py::LinearPrefixIndex.lookup"
+      "src/inferproof/prefix_index.py::FastBlockPrefixIndex.lookup",
+      "src/inferproof/prefix_index.py::LinearPrefixIndex.lookup",
+      "src/inferproof/prefix_index.py::TriePrefixIndex.lookup"
     ]
   },
   "workload": {
@@ -173,28 +175,28 @@
   "run_count": 4,
   "runs": [
     {
-      "run_id": "prefix_cache_lookup-18f3890eb9cc0940",
-      "p50_ns": 231083,
-      "p95_ns": 453125
+      "run_id": "prefix_cache_lookup-18f389b906a5c490",
+      "p50_ns": 30750,
+      "p95_ns": 33083
     },
     {
-      "run_id": "prefix_cache_lookup-18f3890f0315d4c8",
-      "p50_ns": 242459,
-      "p95_ns": 450833
+      "run_id": "prefix_cache_lookup-18f389b9412f1aa8",
+      "p50_ns": 30750,
+      "p95_ns": 34291
     },
     {
-      "run_id": "prefix_cache_lookup-18f3890f4140ee68",
-      "p50_ns": 227958,
-      "p95_ns": 451000
+      "run_id": "prefix_cache_lookup-18f389b979ae3940",
+      "p50_ns": 31250,
+      "p95_ns": 33792
     },
     {
-      "run_id": "prefix_cache_lookup-18f3890f89e30458",
-      "p50_ns": 234458,
-      "p95_ns": 453167
+      "run_id": "prefix_cache_lookup-18f389b9bbb23b98",
+      "p50_ns": 31333,
+      "p95_ns": 34708
     }
   ],
-  "p50_noise_percent": 6.3612595302643475,
-  "p95_noise_percent": 0.5177083310227956,
-  "recommended_min_improvement_percent": 9.54188929539652,
-  "recommended_max_tail_regression_percent": 5.0
+  "p50_noise_percent": 1.8959349593495933,
+  "p95_noise_percent": 4.911888280990237,
+  "recommended_min_improvement_percent": 2.84390243902439,
+  "recommended_max_tail_regression_percent": 7.367832421485355
 }

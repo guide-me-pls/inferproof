@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.24
+
+- Correct the 0.3.23 prefix-cache attribution. The 4.38x result used a linear
+  scanner, but the relevant `mlx-lm` implementation uses a token-trie-like
+  prompt cache. The linear comparison remains preserved as a historical scope
+  note, not the current upstream-relevant baseline.
+- Add `TriePrefixIndex` as the stricter reference. Against it, the BLAKE2b block
+  candidate is 68.84% slower and remains rejected.
+- Add `FastBlockPrefixIndex`: a two-64-bit native hash chain with exact
+  matched-prefix verification and a linear fallback. It reduces trie p50 from
+  30.750 us to 26.667 us (13.28%, 1.153x) with an identical 144-sample artifact
+  and clears the 2.84% trie self-noise gate.
+- Preserve the linear and BLAKE2b baselines/calibrations under `history/` and
+  add four trie runs, four fast-block runs and two BLAKE2b negative-control
+  runs.
+
 ## 0.3.23
 
 - Add `prefix_cache_lookup` as a code-anchored CPU stage. The reference scans

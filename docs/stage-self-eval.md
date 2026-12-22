@@ -157,10 +157,11 @@ serialized tokenizer fingerprint, so a model revision or tokenizer change
 misses instead of silently reusing stale ids. The result is a steady-state
 hit-path measurement, not a unique-prompt or end-to-end TTFT claim.
 
-`prefix_cache_lookup` compares a token-by-token linear scan with a
-parent-linked block index. The correctness artifact includes every matched
-prefix token. It measures only the host lookup decision, not KV materialization
-or GPU prefill.
+`prefix_cache_lookup` compares a token-trie reference with a parent-linked
+block index. The BLAKE2b-only block candidate remains a rejected control; the
+fast-block candidate uses native hashes plus exact matched-prefix verification.
+The correctness artifact includes every matched prefix token. It measures only
+the host lookup decision, not KV materialization or GPU prefill.
 
 The committed first calibration and negative control are recorded in
 [`../benchmarks/2026-12-22-cpu-stage-self-baseline.md`](../benchmarks/2026-12-22-cpu-stage-self-baseline.md).
