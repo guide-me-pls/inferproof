@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.25
+
+- Wire the digest-guarded ChatML renderer into `MLXBackend` and expose
+  `--chat-template-renderer {optimized,native,compiled,transformers}`. The
+  renderer choice is recorded as an optimization variable, not a prompt
+  behavior invariant.
+- Record four real MLX Qwen3-0.6B-4bit runs per side: all four paired
+  comparisons are `accepted_exact` (12/12 requests, identical output token
+  ids). The throughput delta ranges from `+2.85%` to `+18.97%`, so no
+  end-to-end speedup is claimed; the accepted renderer result remains
+  stage-local.
+- Add committed regression coverage for the real MLX wiring and its
+  optimization-config diff.
+
 ## 0.3.24
 
 - Correct the 0.3.23 prefix-cache attribution. The 4.38x result used a linear

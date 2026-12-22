@@ -1,0 +1,169 @@
+{
+  "schema_version": "0.1",
+  "reference_run_id": "mlx-qwen3-0.6b-4bit-smoke-18f38a6c03abf530",
+  "candidate_run_id": "mlx-qwen3-0.6b-4bit-smoke-18f38a72e7126c68",
+  "workload": {
+    "name": "mlx-qwen3-0.6b-4bit-smoke",
+    "model": "mlx-community/Qwen3-0.6B-4bit",
+    "same": true
+  },
+  "backends": {
+    "reference": "mlx",
+    "candidate": "mlx"
+  },
+  "environment": {
+    "reference": {
+      "python": "3.12.10",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "processor": "arm"
+    },
+    "candidate": {
+      "python": "3.12.10",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "processor": "arm"
+    }
+  },
+  "execution": {
+    "same": true,
+    "identical": false,
+    "optimization_diff": {
+      "chat_template_renderer": {
+        "reference": "transformers",
+        "candidate": "optimized"
+      }
+    },
+    "reference": {
+      "concurrency": 1,
+      "warmup_runs": 1,
+      "reset_after_warmup": true,
+      "clock": "RealClock",
+      "behavior": {
+        "ignore_eos": true,
+        "chat_template": true,
+        "enable_thinking": false,
+        "temp": 0.0,
+        "model_id": "mlx-community/Qwen3-0.6B-4bit"
+      }
+    },
+    "candidate": {
+      "concurrency": 1,
+      "warmup_runs": 1,
+      "reset_after_warmup": true,
+      "clock": "RealClock",
+      "behavior": {
+        "ignore_eos": true,
+        "chat_template": true,
+        "enable_thinking": false,
+        "temp": 0.0,
+        "model_id": "mlx-community/Qwen3-0.6B-4bit"
+      }
+    }
+  },
+  "accepted": true,
+  "correctness": {
+    "passed": true,
+    "request_count": 3,
+    "exact_matches": 3,
+    "mismatches": 0,
+    "unverifiable": 0,
+    "missing_requests": 0,
+    "matching_token_positions": 56,
+    "compared_token_positions": 56,
+    "token_agreement": 1.0,
+    "requests": [
+      {
+        "request_id": "short",
+        "status": "match",
+        "output_tokens": 8,
+        "matching_token_positions": 8,
+        "compared_token_positions": 8
+      },
+      {
+        "request_id": "medium",
+        "status": "match",
+        "output_tokens": 16,
+        "matching_token_positions": 16,
+        "compared_token_positions": 16
+      },
+      {
+        "request_id": "long",
+        "status": "match",
+        "output_tokens": 32,
+        "matching_token_positions": 32,
+        "compared_token_positions": 32
+      }
+    ]
+  },
+  "performance": {
+    "wall_time_ms": {
+      "reference": 254.093917,
+      "candidate": 213.571,
+      "absolute_delta": -40.52291700000001,
+      "percent_delta": -15.948007523533123,
+      "direction": "lower_is_better"
+    },
+    "output_tokens_per_second": {
+      "reference": 220.3909509569251,
+      "candidate": 262.2078840291987,
+      "absolute_delta": 41.81693307227357,
+      "percent_delta": 18.973979145108636,
+      "direction": "higher_is_better"
+    },
+    "ttft_p50_ms": {
+      "reference": 17.696083,
+      "candidate": 16.057375,
+      "absolute_delta": -1.6387080000000012,
+      "percent_delta": -9.260286584324911,
+      "direction": "lower_is_better"
+    },
+    "ttft_p95_ms": {
+      "reference": 18.120583,
+      "candidate": 16.878917,
+      "absolute_delta": -1.2416659999999986,
+      "percent_delta": -6.852240901962142,
+      "direction": "lower_is_better"
+    },
+    "tpot_p50_ms": {
+      "reference": 3.7323806,
+      "candidate": 3.2918056,
+      "absolute_delta": -0.44057499999999994,
+      "percent_delta": -11.804128442849583,
+      "direction": "lower_is_better"
+    },
+    "tpot_p95_ms": {
+      "reference": 4.795904857142857,
+      "candidate": 3.600744,
+      "absolute_delta": -1.1951608571428571,
+      "percent_delta": -24.920445520574187,
+      "direction": "lower_is_better"
+    },
+    "end_to_end_p50_ms": {
+      "reference": 73.681792,
+      "candidate": 65.434459,
+      "absolute_delta": -8.247332999999998,
+      "percent_delta": -11.193176463460603,
+      "direction": "lower_is_better"
+    },
+    "end_to_end_p95_ms": {
+      "reference": 128.629375,
+      "candidate": 105.967458,
+      "absolute_delta": -22.661917000000017,
+      "percent_delta": -17.61799511192526,
+      "direction": "lower_is_better"
+    },
+    "peak_memory_gb_max": {
+      "reference": 0.444905984,
+      "candidate": 0.452297068,
+      "absolute_delta": 0.007391084000000048,
+      "percent_delta": 1.6612687322272672,
+      "direction": "lower_is_better"
+    }
+  },
+  "decision_schema_version": "0.1",
+  "decision": "accepted_exact",
+  "exact_accepted": true,
+  "quality_compatible": false,
+  "quality": null
+}

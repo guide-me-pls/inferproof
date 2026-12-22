@@ -70,9 +70,15 @@ The pre-optimization self-noise gate required at least a 16.27% p50 gain; the
 candidate passed. This is a CPU stage-local result and does not yet claim a
 fixed end-to-end TTFT improvement.
 
+The renderer is now wired into the real MLX backend. Four paired real-model
+runs produced 12/12 exact request matches and identical output token ids.
+Their throughput deltas ranged from `+2.85%` to `+18.97%`, far wider than the
+renderer-stage saving, so no end-to-end speedup is claimed from this wiring.
+
 Evidence:
 
 - [Experiment note](../benchmarks/2026-12-22-chat-template-native.md)
+- [Real MLX wiring evidence](../benchmarks/2026-12-22-mlx-chat-renderer-wiring.md)
 - [Self-comparison](../benchmarks/stage-comparisons/chat-template-native.json)
 - [Accepted self-baseline](../benchmarks/stage-baselines/chat_template.json)
 

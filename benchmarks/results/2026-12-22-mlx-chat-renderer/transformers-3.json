@@ -1,0 +1,327 @@
+{
+  "schema_version": "0.1",
+  "run_id": "mlx-qwen3-0.6b-4bit-smoke-18f38a6b81c4b570",
+  "workload": {
+    "schema_version": "0.1",
+    "name": "mlx-qwen3-0.6b-4bit-smoke",
+    "model": "mlx-community/Qwen3-0.6B-4bit",
+    "seed": 42,
+    "shared_prefix": "",
+    "requests": [
+      {
+        "id": "short",
+        "prompt": "Explain KV cache in one sentence.",
+        "max_new_tokens": 8,
+        "metadata": {}
+      },
+      {
+        "id": "medium",
+        "prompt": "Why does continuous batching improve GPU utilization?",
+        "max_new_tokens": 16,
+        "metadata": {}
+      },
+      {
+        "id": "long",
+        "prompt": "Compare TTFT and TPOT for interactive and batch workloads.",
+        "max_new_tokens": 32,
+        "metadata": {}
+      }
+    ]
+  },
+  "backend": {
+    "name": "mlx",
+    "config": {
+      "model_path": ".models/Qwen3-0.6B-4bit",
+      "model_id": "mlx-community/Qwen3-0.6B-4bit",
+      "temp": 0.0,
+      "max_kv_size": null,
+      "kv_bits": null,
+      "kv_group_size": 64,
+      "quantized_kv_start": 0,
+      "ignore_eos": true,
+      "chat_template": true,
+      "enable_thinking": false,
+      "chat_template_renderer": "transformers",
+      "prefix_cache": false,
+      "prefix_cache_size": 4,
+      "prefix_cache_recompute_tokens": 32,
+      "token_count_source": "stream_generate_yields",
+      "device": {
+        "device_name": "Apple M5 Pro",
+        "max_recommended_working_set_size": 19069665280,
+        "memory_size": 25769803776,
+        "architecture": "applegpu_g17s",
+        "max_buffer_length": 14302248960,
+        "resource_limit": 499000
+      },
+      "libraries": {
+        "mlx": "0.33.0",
+        "mlx-lm": "0.32.2",
+        "transformers": "5.27.1"
+      }
+    }
+  },
+  "concurrency": 1,
+  "warmup_runs": 1,
+  "reset_after_warmup": true,
+  "clock": "RealClock",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm"
+  },
+  "started_ns": 193016729723666,
+  "finished_ns": 193016959624500,
+  "metrics": {
+    "request_count": 3,
+    "success_count": 3,
+    "error_count": 0,
+    "output_tokens": 56,
+    "wall_time_ms": 229.900834,
+    "output_tokens_per_second": 243.5832833907858,
+    "peak_memory_gb_max": 0.453476716,
+    "latency_ms": {
+      "ttft": {
+        "p50": 14.556917,
+        "p95": 16.147208
+      },
+      "tpot": {
+        "p50": 3.496588866666667,
+        "p95": 3.6968154285714285
+      },
+      "end_to_end": {
+        "p50": 68.596041,
+        "p95": 121.732584
+      }
+    }
+  },
+  "requests": [
+    {
+      "request_id": "short",
+      "started_ns": 193016729734541,
+      "first_token_ns": 193016743351458,
+      "finished_ns": 193016769229166,
+      "token_timestamps_ns": [
+        193016743351458,
+        193016746238916,
+        193016749929416,
+        193016752529541,
+        193016754748791,
+        193016759797208,
+        193016762029291,
+        193016766623666
+      ],
+      "output_tokens": 8,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          785,
+          84648,
+          6500,
+          374,
+          264,
+          943,
+          315,
+          4938
+        ],
+        "text": "The KV cache is a type of memory",
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prefix_cache": false,
+        "prefix_cache_hit_tokens": 0,
+        "prefix_cache_recompute_tokens": 32,
+        "prompt_tokens": 20,
+        "generation_tps": 343.6727420909311,
+        "peak_memory_gb": 0.453476716
+      },
+      "metrics": {
+        "request_id": "short",
+        "status": "ok",
+        "output_tokens": 8,
+        "ttft_ms": 13.616917,
+        "tpot_ms": 3.6968154285714285,
+        "end_to_end_ms": 39.494625,
+        "output_tokens_per_second": 202.55920900628882,
+        "peak_memory_gb": 0.453476716
+      }
+    },
+    {
+      "request_id": "medium",
+      "started_ns": 193016769251875,
+      "first_token_ns": 193016785399083,
+      "finished_ns": 193016837847916,
+      "token_timestamps_ns": [
+        193016785399083,
+        193016787834958,
+        193016792647125,
+        193016794800583,
+        193016797367875,
+        193016801859125,
+        193016804117958,
+        193016809252583,
+        193016811620958,
+        193016814047416,
+        193016818946375,
+        193016821383916,
+        193016826018708,
+        193016829491458,
+        193016831905291,
+        193016835586458
+      ],
+      "output_tokens": 16,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          94780,
+          84256,
+          320,
+          18654,
+          3881,
+          438,
+          3070,
+          14049,
+          287,
+          334,
+          304,
+          24231,
+          8,
+          19257,
+          311,
+          279
+        ],
+        "text": "Continuous batching (also known as **batching** in computing) refers to the",
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prefix_cache": false,
+        "prefix_cache_hit_tokens": 0,
+        "prefix_cache_recompute_tokens": 32,
+        "prompt_tokens": 20,
+        "generation_tps": 318.746262587688,
+        "peak_memory_gb": 0.453476716
+      },
+      "metrics": {
+        "request_id": "medium",
+        "status": "ok",
+        "output_tokens": 16,
+        "ttft_ms": 16.147208,
+        "tpot_ms": 3.496588866666667,
+        "end_to_end_ms": 68.596041,
+        "output_tokens_per_second": 233.249612758264,
+        "peak_memory_gb": 0.453476716
+      }
+    },
+    {
+      "request_id": "long",
+      "started_ns": 193016837870541,
+      "first_token_ns": 193016852427458,
+      "finished_ns": 193016959603125,
+      "token_timestamps_ns": [
+        193016852427458,
+        193016855435041,
+        193016859380333,
+        193016861958750,
+        193016865659041,
+        193016868715083,
+        193016871364458,
+        193016875882166,
+        193016878220708,
+        193016880943791,
+        193016885394458,
+        193016887571333,
+        193016892508500,
+        193016895666500,
+        193016898342333,
+        193016902105750,
+        193016905234625,
+        193016909554000,
+        193016912301250,
+        193016914939416,
+        193016919079416,
+        193016921544416,
+        193016925998625,
+        193016929397208,
+        193016931765875,
+        193016935623333,
+        193016939179208,
+        193016942553791,
+        193016945421791,
+        193016947922500,
+        193016952323166,
+        193016954991833
+      ],
+      "output_tokens": 32,
+      "status": "ok",
+      "error": null,
+      "metadata": {
+        "synthetic": false,
+        "token_ids": [
+          334,
+          14903,
+          3994,
+          334,
+          320,
+          334,
+          51,
+          9300,
+          291,
+          11,
+          4120,
+          12,
+          23750,
+          292,
+          11,
+          323,
+          42380,
+          12,
+          23750,
+          292,
+          334,
+          8,
+          323,
+          3070,
+          4239,
+          1793,
+          334,
+          320,
+          334,
+          1462,
+          12,
+          23750
+        ],
+        "text": "**TTFT** (**Trended, Time-Periodic, and Frequency-Periodic**) and **TPOT** (**Time-Period",
+        "token_count_source": "stream_generate_yields",
+        "finish_reason": "length",
+        "eos_blocked": true,
+        "prompt_format": "chat_template",
+        "thinking_disabled": true,
+        "prefix_cache": false,
+        "prefix_cache_hit_tokens": 0,
+        "prefix_cache_recompute_tokens": 32,
+        "prompt_tokens": 25,
+        "generation_tps": 311.9758501046795,
+        "peak_memory_gb": 0.453476716
+      },
+      "metrics": {
+        "request_id": "long",
+        "status": "ok",
+        "output_tokens": 32,
+        "ttft_ms": 14.556917,
+        "tpot_ms": 3.457279580645161,
+        "end_to_end_ms": 121.732584,
+        "output_tokens_per_second": 262.8712785723829,
+        "peak_memory_gb": 0.453476716
+      }
+    }
+  ]
+}

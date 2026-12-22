@@ -57,6 +57,31 @@ class CommittedBenchmarkTest(unittest.TestCase):
                 "mlx-community/Qwen3-0.6B-4bit",
             )
 
+    def test_mlx_chat_renderer_preserves_exact_tokens(self) -> None:
+        results = (
+            Path(__file__).resolve().parents[1]
+            / "benchmarks"
+            / "results"
+            / "2026-12-22-mlx-chat-renderer"
+        )
+        for run in range(1, 5):
+            document = json.loads(
+                (results / f"comparison-{run}.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(document["decision"], "accepted_exact")
+            self.assertEqual(document["correctness"]["exact_matches"], 3)
+            self.assertEqual(document["correctness"]["token_agreement"], 1.0)
+            self.assertEqual(
+                document["correctness"]["compared_token_positions"],
+                56,
+            )
+            self.assertEqual(
+                document["execution"]["optimization_diff"][
+                    "chat_template_renderer"
+                ],
+                {"reference": "transformers", "candidate": "optimized"},
+            )
+
     def test_rejected_kv_quantization_evidence_stays_rejected(self) -> None:
         results = Path(__file__).resolve().parents[1] / "benchmarks" / "results"
         reference = load_run_document(

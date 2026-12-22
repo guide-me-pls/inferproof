@@ -1,0 +1,184 @@
+{
+  "schema_version": "0.1",
+  "kind": "aggregate",
+  "run_count": 4,
+  "run_ids": [
+    "mlx-qwen3-0.6b-4bit-smoke-18f38a71a4a49190",
+    "mlx-qwen3-0.6b-4bit-smoke-18f38a7217014968",
+    "mlx-qwen3-0.6b-4bit-smoke-18f38a7285337618",
+    "mlx-qwen3-0.6b-4bit-smoke-18f38a72e7126c68"
+  ],
+  "workload": {
+    "name": "mlx-qwen3-0.6b-4bit-smoke",
+    "model": "mlx-community/Qwen3-0.6B-4bit"
+  },
+  "backend": {
+    "name": "mlx",
+    "config": {
+      "model_path": ".models/Qwen3-0.6B-4bit",
+      "model_id": "mlx-community/Qwen3-0.6B-4bit",
+      "temp": 0.0,
+      "max_kv_size": null,
+      "kv_bits": null,
+      "kv_group_size": 64,
+      "quantized_kv_start": 0,
+      "ignore_eos": true,
+      "chat_template": true,
+      "enable_thinking": false,
+      "chat_template_renderer": "optimized",
+      "prefix_cache": false,
+      "prefix_cache_size": 4,
+      "prefix_cache_recompute_tokens": 32,
+      "token_count_source": "stream_generate_yields",
+      "device": {
+        "device_name": "Apple M5 Pro",
+        "max_recommended_working_set_size": 19069665280,
+        "memory_size": 25769803776,
+        "architecture": "applegpu_g17s",
+        "max_buffer_length": 14302248960,
+        "resource_limit": 499000
+      },
+      "libraries": {
+        "mlx": "0.33.0",
+        "mlx-lm": "0.32.2",
+        "transformers": "5.27.1"
+      }
+    }
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm"
+  },
+  "execution": {
+    "concurrency": 1,
+    "warmup_runs": 1,
+    "reset_after_warmup": true,
+    "clock": "RealClock"
+  },
+  "correctness": {
+    "passed": true,
+    "exact_matches": 4
+  },
+  "metrics": {
+    "wall_time_ms": {
+      "n": 4,
+      "median": 216.104604,
+      "mean": 217.32988525,
+      "min": 213.571,
+      "max": 223.539333,
+      "values": [
+        214.555083,
+        217.654125,
+        223.539333,
+        213.571
+      ]
+    },
+    "output_tokens_per_second": {
+      "n": 4,
+      "median": 259.1470898783184,
+      "mean": 257.7543151475373,
+      "min": 250.51519680431363,
+      "max": 262.2078840291987,
+      "values": [
+        261.00523565782873,
+        257.28894409880814,
+        250.51519680431363,
+        262.2078840291987
+      ]
+    },
+    "peak_memory_gb_max": {
+      "n": 4,
+      "median": 0.453476716,
+      "mean": 0.453181804,
+      "min": 0.452297068,
+      "max": 0.453476716,
+      "values": [
+        0.453476716,
+        0.453476716,
+        0.453476716,
+        0.452297068
+      ]
+    },
+    "ttft_p50_ms": {
+      "n": 4,
+      "median": 15.5648545,
+      "mean": 15.07384375,
+      "min": 13.037333,
+      "max": 16.128333,
+      "values": [
+        13.037333,
+        15.072334,
+        16.128333,
+        16.057375
+      ]
+    },
+    "ttft_p95_ms": {
+      "n": 4,
+      "median": 16.4003125,
+      "mean": 15.6916145,
+      "min": 13.086916,
+      "max": 16.878917,
+      "values": [
+        13.086916,
+        16.588708,
+        16.211917,
+        16.878917
+      ]
+    },
+    "tpot_p50_ms": {
+      "n": 4,
+      "median": 3.3052898967741937,
+      "mean": 3.309786077419355,
+      "min": 3.274322580645161,
+      "max": 3.354241935483871,
+      "values": [
+        3.318774193548387,
+        3.274322580645161,
+        3.354241935483871,
+        3.2918056
+      ]
+    },
+    "tpot_p95_ms": {
+      "n": 4,
+      "median": 3.4288825523809523,
+      "mean": 3.450014169047619,
+      "min": 3.3415475714285714,
+      "max": 3.600744,
+      "values": [
+        3.3415475714285714,
+        3.4804345714285714,
+        3.377330533333333,
+        3.600744
+      ]
+    },
+    "end_to_end_p50_ms": {
+      "n": 4,
+      "median": 63.6563125,
+      "mean": 63.19994825,
+      "min": 60.052709,
+      "max": 65.434459,
+      "values": [
+        62.204708,
+        60.052709,
+        65.107917,
+        65.434459
+      ]
+    },
+    "end_to_end_p95_ms": {
+      "n": 4,
+      "median": 116.2478335,
+      "mean": 114.6641355,
+      "min": 105.967458,
+      "max": 120.193417,
+      "values": [
+        115.919333,
+        116.576334,
+        120.193417,
+        105.967458
+      ]
+    }
+  },
+  "output_tokens": 56
+}
