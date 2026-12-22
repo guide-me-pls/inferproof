@@ -35,6 +35,10 @@
   2.208 us (6.94x) and p95 falls by 88.38%, with an identical rendered-prompt
   SHA-256 across all 54 samples. The calibrated pre-optimization noise floor
   required a 16.27% gain.
+- Add `backend` and batched tokenization probe modes. Batched `encode_batch`
+  regressed by 35.93% on the six-prompt workload and was rejected; the
+  single-request backend path preserves token ids while reducing the measured
+  tokenizer stage.
 
 ## 0.3.20
 

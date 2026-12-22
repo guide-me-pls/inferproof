@@ -30,6 +30,7 @@ STAGE_CODE_PATHS = {
     ],
     "tokenize": [
         "eval/stage_probe.py::_tokenize_prompt",
+        "eval/stage_probe.py::_tokenize_batch",
         "transformers.PreTrainedTokenizerBase.__call__",
     ],
 }
@@ -74,7 +75,22 @@ def _environment() -> dict[str, Any]:
     }
 
 
-def _tokenize_prompt(tokenizer: Any, prompt: str) -> list[int]:
+def _tokenize_prompt(
+    tokenizer: Any,
+    prompt: str,
+    *,
+    tokenize_impl: str = "call",
+) -> list[int]:
+    if tokenize_impl not in {"call", "backend"}:
+        raise ValueError(f"unknown tokenize_impl: {tokenize_impl}")
+    if tokenize_impl == "backend":
+        backend = getattr(tokenizer, "backend_tokenizer", None)
+        if backend is not None:
+            encoding = backend.encode(
+                prompt,
+                add_special_tokens=False,
+            )
+            return [int(token_id) for token_id in encoding.ids]
     encoded = tokenizer(prompt, add_special_tokens=False)
     token_ids = encoded["input_ids"]
     if isinstance(token_ids, list) and all(
@@ -82,6 +98,17 @@ def _tokenize_prompt(tokenizer: Any, prompt: str) -> list[int]:
     ):
         return token_ids
     return [int(token_id) for token_id in token_ids]
+
+
+def _tokenize_batch(tokenizer: Any, prompts: list[str]) -> list[list[int]]:
+    backend = getattr(tokenizer, "backend_tokenizer", None)
+    if backend is None:
+        return [_tokenize_prompt(tokenizer, prompt) for prompt in prompts]
+    encodings = backend.encode_batch(prompts, add_special_tokens=False)
+    return [
+        [int(token_id) for token_id in encoding.ids]
+        for encoding in encodings
+    ]
 
 
 def _artifact_sha256(artifacts: list[Any]) -> str:
@@ -101,6 +128,9 @@ def measure_stage(
     repeats: int,
     warmup: int,
     renderer: str = "optimized",
+    tokenize_mode: str = "sequential",
+    tokenize_batch_size: int = 1,
+    tokenize_impl: str = "call",
 ) -> tuple[list[dict[str, Any]], str]:
     if stage not in STAGE_CODE_PATHS:
         raise ValueError(f"unsupported stage: {stage}")
@@ -108,6 +138,18 @@ def measure_stage(
         raise ValueError("repeats must be positive")
     if warmup < 0:
         raise ValueError("warmup cannot be negative")
+    if tokenize_mode not in {"sequential", "batched"}:
+        raise ValueError("tokenize_mode must be sequential or batched")
+    if tokenize_batch_size <= 0:
+        raise ValueError("tokenize_batch_size must be positive")
+    if tokenize_impl not in {"call", "backend"}:
+        raise ValueError("tokenize_impl must be call or backend")
+    if stage != "tokenize" and (
+        tokenize_mode != "sequential"
+        or tokenize_batch_size != 1
+        or tokenize_impl != "call"
+    ):
+        raise ValueError("tokenize options are only supported for tokenize")
 
     rendered = {
         task["id"]: _format_prompt(
@@ -119,13 +161,21 @@ def measure_stage(
     }
     expected: dict[str, Any] = {}
     units: dict[str, int] = {}
+    ordered_prompts: list[str] = []
+    ordered_task_ids: list[str] = []
     for task in tasks:
         task_id = task["id"]
+        ordered_task_ids.append(task_id)
+        ordered_prompts.append(rendered[task_id])
         if stage == "chat_template":
             expected[task_id] = rendered[task_id]
             units[task_id] = 1
         else:
-            token_ids = _tokenize_prompt(tokenizer, rendered[task_id])
+            token_ids = _tokenize_prompt(
+                tokenizer,
+                rendered[task_id],
+                tokenize_impl=tokenize_impl,
+            )
             expected[task_id] = token_ids
             units[task_id] = len(token_ids)
 
@@ -135,30 +185,82 @@ def measure_stage(
                 task["prompt"] for task in tasks if task["id"] == task_id
             )
             return _format_prompt(tokenizer, prompt, renderer=renderer)
-        return _tokenize_prompt(tokenizer, rendered[task_id])
+        return _tokenize_prompt(
+            tokenizer,
+            rendered[task_id],
+            tokenize_impl=tokenize_impl,
+        )
+
+    use_batches = stage == "tokenize" and tokenize_batch_size > 1
+    batches = [
+        (
+            ordered_task_ids[index : index + tokenize_batch_size],
+            ordered_prompts[index : index + tokenize_batch_size],
+        )
+        for index in range(0, len(tasks), tokenize_batch_size)
+    ]
+
+    def invoke_batch(
+        task_ids: list[str],
+        prompts: list[str],
+    ) -> list[Any]:
+        if tokenize_mode == "batched":
+            results = _tokenize_batch(tokenizer, prompts)
+        else:
+            results = [
+                _tokenize_prompt(
+                    tokenizer,
+                    prompt,
+                    tokenize_impl=tokenize_impl,
+                )
+                for prompt in prompts
+            ]
+        expected_results = [expected[task_id] for task_id in task_ids]
+        if results != expected_results:
+            raise RuntimeError("batch artifact changed during measurement")
+        return results
 
     for _ in range(warmup):
-        for task in tasks:
-            result = invoke(task["id"])
-            if result != expected[task["id"]]:
-                raise RuntimeError("warmup changed the stage artifact")
+        if use_batches:
+            for task_ids, prompts in batches:
+                invoke_batch(task_ids, prompts)
+        else:
+            for task in tasks:
+                result = invoke(task["id"])
+                if result != expected[task["id"]]:
+                    raise RuntimeError("warmup changed the stage artifact")
 
     samples: list[dict[str, Any]] = []
-    for task in tasks:
-        task_id = task["id"]
-        for repetition in range(repeats):
-            started = time.perf_counter_ns()
-            result = invoke(task_id)
-            finished = time.perf_counter_ns()
-            if result != expected[task_id]:
-                raise RuntimeError("stage artifact changed during measurement")
-            samples.append(
-                {
-                    "sample_id": f"{task_id}:{repetition:03d}",
-                    "duration_ns": max(1, finished - started),
-                    "units": units[task_id],
-                }
-            )
+    if use_batches:
+        for batch_index, (task_ids, prompts) in enumerate(batches):
+            batch_units = sum(units[task_id] for task_id in task_ids)
+            for repetition in range(repeats):
+                started = time.perf_counter_ns()
+                invoke_batch(task_ids, prompts)
+                finished = time.perf_counter_ns()
+                samples.append(
+                    {
+                        "sample_id": f"batch-{batch_index:03d}:{repetition:03d}",
+                        "duration_ns": max(1, finished - started),
+                        "units": batch_units,
+                    }
+                )
+    else:
+        for task in tasks:
+            task_id = task["id"]
+            for repetition in range(repeats):
+                started = time.perf_counter_ns()
+                result = invoke(task_id)
+                finished = time.perf_counter_ns()
+                if result != expected[task_id]:
+                    raise RuntimeError("stage artifact changed during measurement")
+                samples.append(
+                    {
+                        "sample_id": f"{task_id}:{repetition:03d}",
+                        "duration_ns": max(1, finished - started),
+                        "units": units[task_id],
+                    }
+                )
 
     ordered_artifacts = [expected[task["id"]] for task in tasks]
     return samples, _artifact_sha256(ordered_artifacts)
@@ -171,6 +273,7 @@ def build_workload(
     *,
     repeats: int,
     warmup: int,
+    tokenize_batch_size: int = 1,
 ) -> dict[str, str]:
     fixed_inputs = [
         {
@@ -186,6 +289,7 @@ def build_workload(
         "tasks": fixed_inputs,
         "repeats": repeats,
         "warmup": warmup,
+        "tokenize_batch_size": tokenize_batch_size,
     }
     digest = hashlib.sha256(
         json.dumps(
@@ -212,6 +316,9 @@ def build_stage_eval(
     code_revision: str,
     environment: dict[str, Any] | None = None,
     renderer: str = "optimized",
+    tokenize_mode: str = "sequential",
+    tokenize_batch_size: int = 1,
+    tokenize_impl: str = "call",
 ) -> dict[str, Any]:
     samples, artifact_sha256 = measure_stage(
         stage,
@@ -220,6 +327,9 @@ def build_stage_eval(
         repeats=repeats,
         warmup=warmup,
         renderer=renderer,
+        tokenize_mode=tokenize_mode,
+        tokenize_batch_size=tokenize_batch_size,
+        tokenize_impl=tokenize_impl,
     )
     return {
         "schema_version": "0.1",
@@ -236,6 +346,7 @@ def build_stage_eval(
             tasks,
             repeats=repeats,
             warmup=warmup,
+            tokenize_batch_size=tokenize_batch_size,
         ),
         "config": {
             "model_id": model_id,
@@ -243,6 +354,9 @@ def build_stage_eval(
             "warmup": warmup,
             "add_special_tokens": False,
             "renderer": renderer,
+            "tokenize_mode": tokenize_mode,
+            "tokenize_batch_size": tokenize_batch_size,
+            "tokenize_impl": tokenize_impl,
         },
         "correctness": {
             "passed": True,
@@ -266,6 +380,17 @@ def main() -> int:
         choices=("optimized", "native", "compiled", "transformers"),
         default="optimized",
     )
+    parser.add_argument(
+        "--tokenize-mode",
+        choices=("sequential", "batched"),
+        default="sequential",
+    )
+    parser.add_argument("--tokenize-batch-size", type=int, default=1)
+    parser.add_argument(
+        "--tokenize-impl",
+        choices=("call", "backend"),
+        default="call",
+    )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -285,6 +410,9 @@ def main() -> int:
         warmup=args.warmup,
         code_revision=_code_revision(args.code_revision),
         renderer=args.renderer,
+        tokenize_mode=args.tokenize_mode,
+        tokenize_batch_size=args.tokenize_batch_size,
+        tokenize_impl=args.tokenize_impl,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(

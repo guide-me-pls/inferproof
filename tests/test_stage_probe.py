@@ -35,6 +35,29 @@ class FakeTokenizer:
         return "\n".join(parts) + ("\n<assistant>" if add_generation_prompt else "")
 
 
+class FakeBackendTokenizer:
+    def encode(
+        self,
+        prompt: str,
+        add_special_tokens: bool = False,
+    ) -> object:
+        return type("Encoding", (), {"ids": [len(word) for word in prompt.split()]})
+
+    def encode_batch(
+        self,
+        prompts: list[str],
+        add_special_tokens: bool = False,
+    ) -> list[object]:
+        return [
+            type("Encoding", (), {"ids": [len(word) for word in prompt.split()]})
+            for prompt in prompts
+        ]
+
+
+class FakeBatchTokenizer(FakeTokenizer):
+    backend_tokenizer = FakeBackendTokenizer()
+
+
 TASKS = [
     {"id": "one", "prompt": "alpha beta"},
     {"id": "two", "prompt": "gamma delta epsilon"},
@@ -94,6 +117,45 @@ class StageProbeTest(unittest.TestCase):
         self.assertEqual(by_id["one:000"]["units"], 3)
         self.assertEqual(by_id["two:000"]["units"], 4)
         self.assertEqual(len(artifact), 64)
+
+    def test_batched_tokenize_probe_records_batch_units(self) -> None:
+        samples, artifact = measure_stage(
+            "tokenize",
+            FakeBatchTokenizer(),
+            TASKS,
+            repeats=2,
+            warmup=1,
+            tokenize_mode="batched",
+            tokenize_batch_size=2,
+        )
+
+        self.assertEqual(len(samples), 2)
+        self.assertEqual(samples[0]["sample_id"], "batch-000:000")
+        self.assertEqual(samples[0]["units"], 7)
+        self.assertEqual(len(artifact), 64)
+
+    def test_backend_tokenize_impl_preserves_artifact(self) -> None:
+        call_samples, call_artifact = measure_stage(
+            "tokenize",
+            FakeBatchTokenizer(),
+            TASKS,
+            repeats=2,
+            warmup=1,
+        )
+        backend_samples, backend_artifact = measure_stage(
+            "tokenize",
+            FakeBatchTokenizer(),
+            TASKS,
+            repeats=2,
+            warmup=1,
+            tokenize_impl="backend",
+        )
+
+        self.assertEqual(call_artifact, backend_artifact)
+        self.assertEqual(
+            [sample["sample_id"] for sample in call_samples],
+            [sample["sample_id"] for sample in backend_samples],
+        )
 
     def test_workload_digest_depends_on_fixed_inputs(self) -> None:
         first = build_workload(
