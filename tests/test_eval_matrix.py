@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 from eval.kaggle_eval import (
+    _generation_output,
     check_quality,
     load_model_matrix,
     load_tasks,
@@ -22,6 +23,10 @@ class EvalMatrixTest(unittest.TestCase):
             len(tasks),
         )
         self.assertEqual(select_model(matrix, "qwen3-4b-instruct-2507")["engine"], "vllm")
+        int4 = select_model(matrix, "qwen3.8-27b-int4")
+        self.assertEqual(int4["hf_id"], "RedHatAI/Qwen3.8-27B-INT4")
+        self.assertEqual(int4["engine"], "vllm")
+        self.assertEqual(int4["min_vram_gb"], 24)
 
     def test_quality_rules_are_case_insensitive(self) -> None:
         task = {
@@ -38,6 +43,16 @@ class EvalMatrixTest(unittest.TestCase):
         )
         self.assertFalse(result["passed"])
         self.assertEqual(len(result["failures"]), 1)
+
+    def test_generation_output_surfaces_worker_error(self) -> None:
+        error = RuntimeError("CUDA out of memory")
+        with self.assertRaisesRegex(RuntimeError, "generation failed") as raised:
+            _generation_output({"error": error})
+        self.assertIs(raised.exception.__cause__, error)
+
+    def test_generation_output_rejects_missing_result(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "produced no output"):
+            _generation_output({})
 
 
 if __name__ == "__main__":

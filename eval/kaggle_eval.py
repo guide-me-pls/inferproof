@@ -15,6 +15,10 @@ DEFAULT_MATRIX = EVAL_DIR / "model_matrix.json"
 DEFAULT_TASKS = EVAL_DIR / "tasks.jsonl"
 
 
+def _log(message: str) -> None:
+    print(f"[inferproof-eval] {message}", flush=True)
+
+
 def load_model_matrix(path: str | Path = DEFAULT_MATRIX) -> dict[str, Any]:
     document = json.loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(document, dict) or not isinstance(document.get("models"), list):
@@ -177,6 +181,18 @@ def _task_result(
     }
 
 
+def _generation_output(holder: dict[str, Any]) -> Any:
+    error = holder.get("error")
+    if error is not None:
+        raise RuntimeError("generation failed in the worker thread") from error
+    output = holder.get("output")
+    if output is None:
+        raise RuntimeError(
+            "generation produced no output; inspect the worker-thread traceback"
+        )
+    return output
+
+
 def run_transformers(
     model: dict[str, Any],
     tasks: list[dict[str, Any]],
@@ -187,6 +203,7 @@ def run_transformers(
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, TextIteratorStreamer
 
+    _log(f"loading {model['hf_id']} with transformers")
     tokenizer = AutoTokenizer.from_pretrained(
         model["hf_id"],
         trust_remote_code=True,
@@ -204,6 +221,7 @@ def run_transformers(
 
     results: list[dict[str, Any]] = []
     for task in tasks:
+        _log(f"task {task['id']} (transformers)")
         prompt = _format_prompt(tokenizer, task["prompt"])
         inputs = tokenizer(prompt, return_tensors="pt").to("cuda:0")
         streamer = TextIteratorStreamer(
@@ -223,7 +241,10 @@ def run_transformers(
             holder: dict[str, Any] = holder,
             generation_kwargs: dict[str, Any] = generation_kwargs,
         ) -> None:
-            holder["output"] = language_model.generate(**generation_kwargs)
+            try:
+                holder["output"] = language_model.generate(**generation_kwargs)
+            except Exception as error:  # noqa: BLE001 - re-raised on the main thread
+                holder["error"] = error
 
         torch.cuda.reset_peak_memory_stats()
         torch.cuda.synchronize()
@@ -239,7 +260,9 @@ def run_transformers(
                 text_parts.append(part)
         worker.join()
         finished = time.perf_counter()
-        output_ids = holder["output"][0][inputs["input_ids"].shape[-1] :].tolist()
+        output_ids = _generation_output(holder)[0][
+            inputs["input_ids"].shape[-1] :
+        ].tolist()
         text = tokenizer.decode(output_ids, skip_special_tokens=True)
         results.append(
             _task_result(
@@ -281,6 +304,10 @@ def run_vllm(
     from transformers import AutoTokenizer
     from vllm import EngineArgs, LLMEngine, SamplingParams
 
+    _log(
+        f"loading {model['hf_id']} with vLLM "
+        f"(tp={tensor_parallel_size}, max_model_len={max_model_len})"
+    )
     tokenizer = AutoTokenizer.from_pretrained(
         model["hf_id"],
         trust_remote_code=True,
@@ -302,6 +329,7 @@ def run_vllm(
         )
     )
     load_s = time.perf_counter() - load_started
+    _log(f"engine ready in {load_s:.1f}s")
     results: list[dict[str, Any]] = []
 
     def device_memory_gb() -> float | None:
@@ -357,6 +385,7 @@ def run_vllm(
             "peak_memory_gb": peak_memory,
         }
 
+    _log("warmup request")
     generate(
         "warmup",
         _format_prompt(tokenizer, "Reply with the single word ready."),
@@ -364,6 +393,7 @@ def run_vllm(
     )
 
     for index, task in enumerate(tasks):
+        _log(f"task {task['id']} ({index + 1}/{len(tasks)})")
         prompt = _format_prompt(tokenizer, task["prompt"])
         output = generate(
             f"task-{index}",

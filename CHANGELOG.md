@@ -1,7 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.3.19
 
+- Record that `RedHatAI/Qwen3.8-27B-INT4` fits two T4s in memory but vLLM 0.35
+  cannot initialize it on SM75: TP=2, PP=2, and text-only all stall at
+  `Using LBNHC KV cache layout` with `shm_broadcast` timeouts. The failure
+  matches upstream vLLM #36589; the repository records the negative result
+  instead of filing a duplicate issue.
+- Document the capability-preserving 27B path: one 24 GB GPU with the W4A16
+  INT4 checkpoint, `tensor_parallel_size=1`, and `kv_cache_dtype=float16`.
+- Add the minimal Kaggle vLLM install recipe (`--no-deps` wheel plus pinned
+  Transformers/FlashInfer) because `pip install -U vllm` spent minutes in
+  dependency resolution and the base image's FlashInfer was incomplete.
+- Surface worker-thread generation exceptions in `eval/kaggle_eval.py` instead
+  of failing later with `KeyError: output`, and print stage progress from the
+  transformers and vLLM runners.
 - Record `Qwen3-8B-AWQ` on the same Kaggle T4: 35.9 output tok/s and 12.65 GB
   peak device memory versus 25.4 tok/s and 13.10 GB for
   `Qwen3-4B-Instruct-2507` in FP16, with the same 5/6 quality result.
