@@ -1,11 +1,17 @@
 from __future__ import annotations
 
+import json
+import os
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from eval.kaggle_eval import (
+    _build_parser,
     _generation_output,
     _result_filename,
     check_quality,
+    configure_vllm_environment,
     load_model_matrix,
     load_tasks,
     select_model,
@@ -27,7 +33,7 @@ class EvalMatrixTest(unittest.TestCase):
         int4 = select_model(matrix, "qwen3.8-27b-int4")
         self.assertEqual(int4["hf_id"], "RedHatAI/Qwen3.8-27B-INT4")
         self.assertEqual(int4["engine"], "vllm")
-        self.assertEqual(int4["min_vram_gb"], 24)
+        self.assertEqual(int4["min_vram_gb"], 12)
 
     def test_quality_rules_are_case_insensitive(self) -> None:
         task = {
@@ -59,6 +65,55 @@ class EvalMatrixTest(unittest.TestCase):
         self.assertEqual(
             _result_filename("RedHatAI/Qwen3.8-27B-INT4", "vllm"),
             "RedHatAI-Qwen3.8-27B-INT4-vllm.json",
+        )
+
+    def test_vllm_force_first_config_sets_environment(self) -> None:
+        key = "VLLM_TRITON_FORCE_FIRST_CONFIG"
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop(key, None)
+            self.assertFalse(
+                configure_vllm_environment(triton_force_first_config=False)
+            )
+            self.assertNotIn(key, os.environ)
+            self.assertTrue(
+                configure_vllm_environment(triton_force_first_config=True)
+            )
+            self.assertEqual(os.environ[key], "1")
+
+    def test_vllm_force_first_config_cli_flag(self) -> None:
+        args = _build_parser().parse_args(
+            [
+                "--model",
+                "qwen3.8-27b-int4",
+                "--triton-force-first-config",
+            ]
+        )
+        self.assertTrue(args.triton_force_first_config)
+
+    def test_27b_force_first_evidence_preserves_tokens(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        results = root / "benchmarks" / "results" / "2026-12-22-kaggle-t4-27b"
+        force_first = json.loads(
+            (results / "qwen3.8-27b-int4-force-first.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        warm_baseline = json.loads(
+            (
+                results
+                / "qwen3.8-27b-int4-default-autotune-warm-cache.json"
+            ).read_text(encoding="utf-8")
+        )
+
+        self.assertEqual(force_first["summary"]["quality_passed"], 5)
+        self.assertEqual(warm_baseline["summary"]["quality_passed"], 5)
+        self.assertEqual(
+            [task["token_ids"] for task in force_first["tasks"]],
+            [task["token_ids"] for task in warm_baseline["tasks"]],
+        )
+        self.assertEqual(
+            len(force_first["tasks"]),
+            len(warm_baseline["tasks"]),
         )
 
 

@@ -20,7 +20,7 @@ See [`model_matrix.json`](model_matrix.json):
 | core | `Qwen/Qwen3-4B-Instruct-2507` | strong small dense model |
 | core | `Qwen/Qwen3.5-4B` | newer Qwen release |
 | quantization | `Qwen/Qwen3-8B-AWQ` | 4-bit memory/throughput experiment |
-| large-multimodal | `RedHatAI/Qwen3.8-27B-INT4` | 27B VLM on one 24 GB GPU with near-lossless W4A16; T4 x2 init is blocked by vLLM #36589 |
+| large-multimodal | `RedHatAI/Qwen3.8-27B-INT4` | 27B VLM with near-lossless W4A16; T4 x2 needs `--triton-force-first-config` on a cold vLLM 0.35 start |
 
 Do not use `Qwen3.8-27B` or `Qwen4-35B-A3B` in BF16 on a 16 GB T4 as the
 first experiment. The BF16 27B checkpoint is 55.6 GB, so it cannot fit even
@@ -67,7 +67,7 @@ The 27.8B checkpoint has three relevant weight sizes:
 |---|---:|---|
 | BF16 | 55.6 GB | no |
 | FP8 | 30.9 GB | no: weights alone exceed both cards, and T4 has no FP8 compute |
-| W4A16 INT4 | 19.5 GB | fits in memory (9.7 GB per card before KV cache), but vLLM 0.35 init fails on SM75 (see below) |
+| W4A16 INT4 | 19.5 GB | yes, with TP=2 and the cold-start Triton workaround below |
 
 There is therefore no bit-exact or FP8 deployment of the 27B model on free
 T4s. The least damaging option is `RedHatAI/Qwen3.8-27B-INT4`, which quantizes
@@ -88,31 +88,52 @@ BF16 model (3 seeds; AIME 8 seeds):
 That is a 98.5%-101.1% recovery on the published suite, not a claim that the
 weights are identical.
 
-#### T4 x2 cannot initialize this model
+#### T4 x2 initialization: Triton autotune, not a deadlock
 
-The 19.5 GB INT4 weights fit across two T4s, but vLLM 0.35 cannot initialize
-the model on SM75. Four configurations were measured on 2026-12-22:
+InferProof 0.3.19 reported this path as an SM75 initialization deadlock based on
+vLLM's `shm_broadcast` timeout. That attribution was wrong. Captured stacks
+from both TP workers show each worker inside Triton `do_bench` while autotuning
+`chunk_fwd_kernel_o` in vLLM's GDN prefill warmup. The parent process is only
+waiting for those workers, so the broadcast warning is a symptom rather than the
+fault.
 
-| Configuration | Result |
-|---|---|
-| INT4, TP=2, full multimodal | weights load; `Using LBNHC KV cache layout`; then `shm_broadcast` reports no block for >5 min |
-| INT4, PP=2, full multimodal | same stall after KV layout |
-| INT4, TP=2, `--language-model-only` | same stall after KV layout (vision tower skipped) |
-| NVFP4, TP=2 | same stall after KV layout |
+vLLM 0.35 has a built-in escape hatch: set
+`VLLM_TRITON_FORCE_FIRST_CONFIG=1` **before importing vLLM**. It skips the
+autotune sweep and runs the first valid Triton config. The evaluation runner
+now exposes this as `--triton-force-first-config` and records the effective
+value in the result JSON. The measured T4 x2 command is:
 
-The stall is not caused by the quantization format, tensor parallelism, pipeline
-parallelism, or the vision tower. The T4 + Qwen3.5/3.8-27B + `shm_broadcast`
-combination is already reported in
-[vLLM issue #36589](https://github.com/vllm-project/vllm/issues/36589); this run
-adds vLLM 0.35 + INT4 + PP + text-only evidence. No flag combination tested
-here gets past it, so this repository records the negative result instead of
-filing a duplicate issue. See
-[`../benchmarks/2026-12-22-qwen3.8-27b-t4-deadlock.md`](../benchmarks/2026-12-22-qwen3.8-27b-t4-deadlock.md).
+```bash
+python -m eval.kaggle_eval \
+    --model qwen3.8-27b-int4 \
+    --engine vllm \
+    --tensor-parallel-size 2 \
+    --skip-mm-profiling \
+    --kv-cache-dtype float16 \
+    --max-model-len 2048 \
+    --enforce-eager \
+    --triton-force-first-config \
+    --out-dir results/qwen3.8-27b-int4
+```
 
-#### The capability-preserving deployment: one 24 GB GPU
+The force-first run completed engine initialization in 129.0 s, all six tasks,
+and the same 5/6 quality checks. Relative to a default-autotune run with a warm
+Triton disk cache, every output token id was identical. TTFT was 0.4430 s vs
+0.4471 s and output throughput was 5.022 vs 5.083 tok/s; those differences are
+measurement noise, not a speedup claim.
 
-Use a single 24 GB card (A10, L4, or better) and the INT4 checkpoint with no
-tensor or pipeline parallelism:
+This is a deployability workaround, not a general performance recommendation.
+It deliberately gives up autotuning and should be enabled only when a cold
+hybrid-model start is stuck in this GDN sweep. The cold default-autotune run did
+not reach engine-ready after six minutes, while the force-first run did; the
+baseline's 114.8 s load measurement was taken only after the Triton cache was
+warm, so it must not be presented as a cold-start comparison. Raw evidence is in
+[`../benchmarks/2026-12-22-qwen3.8-27b-t4-triton-autotune.md`](../benchmarks/2026-12-22-qwen3.8-27b-t4-triton-autotune.md).
+
+#### Alternative deployment: one 24 GB GPU
+
+A single 24 GB card (A10, L4, or better) avoids tensor parallelism and the
+cold-start workaround:
 
 ```bash
 python -m eval.kaggle_eval \
@@ -126,9 +147,9 @@ python -m eval.kaggle_eval \
     --out-dir results/qwen3.8-27b-int4
 ```
 
-On a 24 GB card the 19.5 GB weights leave roughly 3-4 GB for KV cache and
-activations. If that still runs out of memory, lower `--max-model-len` to 1024
-or `--gpu-memory-utilization` to 0.90. `--kv-cache-dtype float16` is mandatory:
+The 19.5 GB weights leave roughly 3-4 GB for KV cache and activations. If that
+runs out of memory, lower `--max-model-len` to 1024 or
+`--gpu-memory-utilization` to 0.90. `--kv-cache-dtype float16` is mandatory:
 the checkpoint requests FP8 KV cache, which T4 cannot execute. The vision tower,
 GDN `linear_attn` projections, embeddings, `lm_head`, and MTP head stay in their
 original precision, which is why this is the least capability-damaging option;
@@ -139,6 +160,18 @@ bit-exact claim.
 
 Enable **Phone verification** first. Kaggle disables GPU/TPU and Internet until
 that is complete.
+
+For a clean vLLM 0.35 environment, the pinned setup used for the committed T4
+results is:
+
+```bash
+!pip install --no-cache-dir --no-deps vllm==0.35.0
+!pip install --no-cache-dir -U transformers==5.22.0
+!pip install --no-cache-dir --only-binary=:all: \
+    flashinfer-python==0.7.6.post1
+!pip install --no-cache-dir compressed-tensors pybase64 msgspec cbor2 \
+    openai-harmony model-hosting-container-standards
+```
 
 ```bash
 !nvidia-smi

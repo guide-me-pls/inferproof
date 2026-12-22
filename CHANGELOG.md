@@ -1,6 +1,25 @@
 # Changelog
 
+## 0.3.20
+
+- Correct the 0.3.19 Qwen3.8-27B attribution: the T4 x2 run was not stuck in an
+  SM75 initialization deadlock. Worker stacks show Triton `do_bench` autotuning
+  the GDN `chunk_fwd_kernel_o` prefill kernel; `shm_broadcast` timeouts were a
+  symptom of the waiting parent process.
+- Add `--triton-force-first-config` to `eval/kaggle_eval.py`. It sets
+  `VLLM_TRITON_FORCE_FIRST_CONFIG=1` before vLLM is imported, records the
+  effective value in the result, and provides a cold-start deployment path for
+  hybrid models on SM75.
+- Record `RedHatAI/Qwen3.8-27B-INT4` on Kaggle T4 x2: engine-ready in 129.0 s,
+  5/6 quality checks, 12.456 GB peak device memory, and all six output token-id
+  sequences identical to a default-autotune run with a warm Triton cache.
+- Replace the incorrect 27B deadlock note with a root-cause and deployment
+  correction. Mark the T4 x2 INT4 path runnable in the model matrix, and mark
+  the NVFP4 entry as Blackwell-only rather than a T4 target.
+
 ## 0.3.19
+
+> Superseded: the Qwen3.8-27B SM75 attribution below was corrected in 0.3.20.
 
 - Record that `RedHatAI/Qwen3.8-27B-INT4` fits two T4s in memory but vLLM 0.35
   cannot initialize it on SM75: TP=2, PP=2, and text-only all stall at

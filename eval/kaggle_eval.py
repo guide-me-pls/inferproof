@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import statistics
 import threading
@@ -117,6 +118,14 @@ def _format_prompt(tokenizer: Any, prompt: str) -> str:
                 add_generation_prompt=True,
             )
         )
+
+
+def configure_vllm_environment(*, triton_force_first_config: bool) -> bool:
+    """Configure vLLM before its first import and return the effective setting."""
+    if triton_force_first_config:
+        os.environ["VLLM_TRITON_FORCE_FIRST_CONFIG"] = "1"
+    value = os.environ.get("VLLM_TRITON_FORCE_FIRST_CONFIG", "")
+    return value.strip().casefold() not in {"", "0", "false", "no", "off"}
 
 
 def _environment() -> dict[str, Any]:
@@ -304,7 +313,11 @@ def run_vllm(
     skip_mm_profiling: bool,
     mm_encoder_attn_backend: str | None,
     kv_cache_dtype: str | None,
+    triton_force_first_config: bool,
 ) -> dict[str, Any]:
+    triton_force_first_config = configure_vllm_environment(
+        triton_force_first_config=triton_force_first_config
+    )
     from transformers import AutoTokenizer
     from vllm import EngineArgs, LLMEngine, SamplingParams
 
@@ -434,6 +447,7 @@ def run_vllm(
             "skip_mm_profiling": skip_mm_profiling,
             "mm_encoder_attn_backend": mm_encoder_attn_backend,
             "kv_cache_dtype": kv_cache_dtype,
+            "triton_force_first_config": triton_force_first_config,
         },
         "tasks": results,
     }
@@ -453,6 +467,7 @@ def evaluate(
     skip_mm_profiling: bool,
     mm_encoder_attn_backend: str | None,
     kv_cache_dtype: str | None,
+    triton_force_first_config: bool,
 ) -> dict[str, Any]:
     if engine == "transformers":
         result = run_transformers(
@@ -474,6 +489,7 @@ def evaluate(
             skip_mm_profiling=skip_mm_profiling,
             mm_encoder_attn_backend=mm_encoder_attn_backend,
             kv_cache_dtype=kv_cache_dtype,
+            triton_force_first_config=triton_force_first_config,
         )
     else:
         raise ValueError(f"unknown engine: {engine}")
@@ -532,6 +548,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--skip-mm-profiling", action="store_true")
     parser.add_argument("--mm-encoder-attn-backend")
     parser.add_argument("--kv-cache-dtype")
+    parser.add_argument("--triton-force-first-config", action="store_true")
     parser.add_argument("--enforce-eager", action="store_true")
     parser.add_argument("--enable-prefix-caching", action="store_true")
     parser.add_argument("--list-models", action="store_true")
@@ -596,6 +613,7 @@ def main() -> int:
         skip_mm_profiling=args.skip_mm_profiling,
         mm_encoder_attn_backend=args.mm_encoder_attn_backend,
         kv_cache_dtype=args.kv_cache_dtype,
+        triton_force_first_config=args.triton_force_first_config,
     )
     args.out_dir.mkdir(parents=True, exist_ok=True)
     output = args.out_dir / _result_filename(model["id"], engine)

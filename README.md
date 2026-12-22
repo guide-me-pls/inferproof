@@ -286,9 +286,10 @@ Its baseline and candidate both pass the deterministic
 but the candidate remains rejected by the exact gate.
 The Kaggle T4 model matrix and runner are documented in
 [`eval/README.md`](eval/README.md).
-That includes the negative 27B result: the INT4 weights fit two T4s, but vLLM
-0.35 stalls during SM75 initialization (upstream #36589), so the documented
-capability-preserving path is one 24 GB GPU.
+That includes a corrected 27B result: the apparent SM75 "deadlock" was a cold
+GDN Triton autotune sweep. vLLM 0.35's force-first-config switch makes the
+INT4 checkpoint initialize on two T4s with output-identical tokens to the
+default-autotune run.
 The first real NVIDIA result, a 12.97× TTFT reduction from vLLM prefix caching
 on a shared 1.5k-token prefix with 6/6 exact token matches, is recorded in
 [`benchmarks/2026-12-21-kaggle-t4-vllm-prefix-cache.md`](benchmarks/2026-12-21-kaggle-t4-vllm-prefix-cache.md).

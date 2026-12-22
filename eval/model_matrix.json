@@ -88,7 +88,7 @@
       "engine": "vllm",
       "min_vram_gb": 20,
       "max_model_len": 2048,
-      "notes": "Needs T4 x2 (TP=2), --skip-mm-profiling and --kv-cache-dtype float16 on SM75."
+      "notes": "Blackwell-only NVFP4 checkpoint catalogued for format comparison; not runnable natively on T4 SM75."
     },
     {
       "id": "qwen3.8-27b-int4",
@@ -97,9 +97,9 @@
       "parameters_b": 27.8,
       "tier": "large-multimodal",
       "engine": "vllm",
-      "min_vram_gb": 24,
+      "min_vram_gb": 12,
       "max_model_len": 2048,
-      "notes": "W4A16 with vision tower and GDN layers in BF16; use one 24 GB GPU. T4 x2 TP/PP/text-only all stall at init (vLLM #36589)."
+      "notes": "W4A16 with BF16 vision/GDN layers. Fits T4 x2 with TP=2 when --triton-force-first-config avoids the cold GDN Triton autotune stall; one 24 GB GPU is simpler."
     }
   ]
 }
