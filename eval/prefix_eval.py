@@ -14,6 +14,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from eval.kaggle_eval import configure_vllm_environment
+
 DEFAULT_OUT_DIR = Path(__file__).resolve().parent / "results" / "prefix"
 
 RUNBOOK_PARAGRAPH = (
@@ -121,8 +123,11 @@ def run_once(
             import pynvml
 
             pynvml.nvmlInit()
-            handle = pynvml.nvmlDeviceGetHandleByIndex(0)
-            return pynvml.nvmlDeviceGetMemoryInfo(handle).used / 1_000_000_000
+            used = []
+            for index in range(pynvml.nvmlDeviceGetCount()):
+                handle = pynvml.nvmlDeviceGetHandleByIndex(index)
+                used.append(pynvml.nvmlDeviceGetMemoryInfo(handle).used)
+            return max(used) / 1_000_000_000 if used else None
         except Exception:  # noqa: BLE001 - NVML failures must not abort a run
             return None
 
@@ -277,10 +282,18 @@ def main() -> int:
     parser.add_argument("--max-new-tokens", type=int, default=32)
     parser.add_argument("--max-model-len", type=int, default=4096)
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.85)
+    parser.add_argument("--tensor-parallel-size", type=int, default=1)
+    parser.add_argument("--kv-cache-dtype")
+    parser.add_argument("--skip-mm-profiling", action="store_true")
+    parser.add_argument("--triton-force-first-config", action="store_true")
     parser.add_argument("--enforce-eager", action="store_true")
+    parser.add_argument("--output-name")
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     args = parser.parse_args()
 
+    triton_force_first_config = configure_vllm_environment(
+        triton_force_first_config=args.triton_force_first_config
+    )
     import torch
     from transformers import AutoTokenizer
     from vllm import EngineArgs, LLMEngine
@@ -317,6 +330,9 @@ def main() -> int:
                 gpu_memory_utilization=args.gpu_memory_utilization,
                 enforce_eager=args.enforce_eager,
                 enable_prefix_caching=enabled,
+                tensor_parallel_size=args.tensor_parallel_size,
+                skip_mm_profiling=args.skip_mm_profiling,
+                kv_cache_dtype=args.kv_cache_dtype or "auto",
                 trust_remote_code=True,
             )
         )
@@ -357,8 +373,12 @@ def main() -> int:
             "ignore_eos": True,
             "throughput_scope": "per_request_sequential",
             "dtype": "float16",
+            "kv_cache_dtype": args.kv_cache_dtype,
             "enforce_eager": args.enforce_eager,
             "gpu_memory_utilization": args.gpu_memory_utilization,
+            "tensor_parallel_size": args.tensor_parallel_size,
+            "skip_mm_profiling": args.skip_mm_profiling,
+            "triton_force_first_config": triton_force_first_config,
             "questions": [question for _, question in QUESTIONS],
         },
         "runs": runs,
@@ -366,7 +386,10 @@ def main() -> int:
     }
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    output = args.out_dir / "prefix-cache-qwen3-4b.json"
+    output_name = args.output_name or (
+        f"prefix-cache-{args.model.rsplit('/', 1)[-1].lower()}.json"
+    )
+    output = args.out_dir / output_name
     output.write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

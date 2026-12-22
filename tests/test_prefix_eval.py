@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 MODULE_PATH = Path(__file__).resolve().parents[1] / "eval" / "prefix_eval.py"
 
@@ -96,3 +98,14 @@ def test_summary_handles_missing_values() -> None:
     assert summary["median"] is None
     assert summary["p95"] is None
     assert module._percentile([1.0, 2.0, 3.0, 4.0], 0.5) == 2.5
+
+
+def test_force_first_config_sets_environment_before_vllm_import() -> None:
+    module = load_module()
+    key = "VLLM_TRITON_FORCE_FIRST_CONFIG"
+    with patch.dict(os.environ, {}, clear=False):
+        os.environ.pop(key, None)
+        assert module.configure_vllm_environment(
+            triton_force_first_config=True
+        )
+        assert os.environ[key] == "1"
