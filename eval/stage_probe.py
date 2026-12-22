@@ -19,6 +19,12 @@ from pathlib import Path
 from typing import Any
 
 from eval.kaggle_eval import _format_prompt, load_tasks
+from inferproof.batch_schedule import (
+    BatchConfig,
+    PersistentBatchBuilder,
+    ReferenceBatchBuilder,
+    RequestInput,
+)
 from inferproof.prefix_index import (
     BlockPrefixIndex,
     FastBlockPrefixIndex,
@@ -57,6 +63,10 @@ STAGE_CODE_PATHS = {
         "src/inferproof/prefix_index.py::FastBlockPrefixIndex.lookup",
         "src/inferproof/prefix_index.py::LinearPrefixIndex.lookup",
         "src/inferproof/prefix_index.py::TriePrefixIndex.lookup",
+    ],
+    "batch_build": [
+        "src/inferproof/batch_schedule.py::PersistentBatchBuilder.run",
+        "src/inferproof/batch_schedule.py::ReferenceBatchBuilder.run",
     ],
 }
 
@@ -278,6 +288,121 @@ def _measure_prefix_stage(
     return samples, _artifact_sha256(artifacts)
 
 
+def _build_batch_workload(
+    *,
+    request_count: int,
+    steps: int,
+    max_batch_tokens: int,
+    max_num_seqs: int,
+    prefill_chunk_tokens: int,
+) -> dict[str, Any]:
+    if request_count <= 0 or steps <= 0:
+        raise ValueError("batch request_count and steps must be positive")
+    arrival_span = max(1, steps // 8)
+    requests = [
+        RequestInput(
+            request_id=f"req-{index:04d}",
+            arrival_step=(index * 7) % arrival_span,
+            priority=(index * 5) % 8,
+            prompt_tokens=64 + (index * 37) % 1024,
+            output_tokens=8 + (index * 11) % 128,
+        )
+        for index in range(request_count)
+    ]
+    config = BatchConfig(
+        max_batch_tokens=max_batch_tokens,
+        max_num_seqs=max_num_seqs,
+        prefill_chunk_tokens=prefill_chunk_tokens,
+    )
+    payload = {
+        "requests": [
+            {
+                "id": request.request_id,
+                "arrival": request.arrival_step,
+                "priority": request.priority,
+                "prompt_tokens": request.prompt_tokens,
+                "output_tokens": request.output_tokens,
+            }
+            for request in requests
+        ],
+        "steps": steps,
+        "config": {
+            "max_batch_tokens": config.max_batch_tokens,
+            "max_num_seqs": config.max_num_seqs,
+            "prefill_chunk_tokens": config.prefill_chunk_tokens,
+        },
+    }
+    return {
+        "requests": requests,
+        "config": config,
+        "steps": steps,
+        "digest": hashlib.sha256(
+            json.dumps(
+                payload,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        ).hexdigest(),
+    }
+
+
+def _batch_trace_payload(
+    trace: tuple[Any, ...],
+) -> list[dict[str, list[int]]]:
+    return [
+        {
+            "request_indices": list(step.request_indices),
+            "prefill_tokens": list(step.prefill_tokens),
+            "decode_tokens": list(step.decode_tokens),
+        }
+        for step in trace
+    ]
+
+
+def _measure_batch_stage(
+    batch_workload: dict[str, Any],
+    *,
+    repeats: int,
+    warmup: int,
+    batch_impl: str,
+) -> tuple[list[dict[str, Any]], str]:
+    if batch_impl not in {"reference", "persistent"}:
+        raise ValueError("batch_impl must be reference or persistent")
+    requests = batch_workload["requests"]
+    config = batch_workload["config"]
+    steps = batch_workload["steps"]
+    reference = ReferenceBatchBuilder(requests, config).run(steps)
+    expected = _batch_trace_payload(reference)
+    artifact = _artifact_sha256(expected)
+
+    def make_builder() -> Any:
+        if batch_impl == "reference":
+            return ReferenceBatchBuilder(requests, config)
+        return PersistentBatchBuilder(requests, config)
+
+    for _ in range(warmup):
+        trace = make_builder().run(steps)
+        if _batch_trace_payload(trace) != expected:
+            raise RuntimeError("batch plan changed during warmup")
+
+    samples: list[dict[str, Any]] = []
+    for repetition in range(repeats):
+        started = time.perf_counter_ns()
+        trace = make_builder().run(steps)
+        finished = time.perf_counter_ns()
+        if _batch_trace_payload(trace) != expected:
+            raise RuntimeError("batch plan changed during measurement")
+        samples.append(
+            {
+                "sample_id": f"trace:{repetition:03d}",
+                "duration_ns": max(1, finished - started),
+                "units": steps,
+            }
+        )
+    return samples, artifact
+
+
 def measure_stage(
     stage: str,
     tokenizer: Any,
@@ -292,6 +417,8 @@ def measure_stage(
     cache: ExactTokenizationCache | None = None,
     prefix_workload: dict[str, Any] | None = None,
     prefix_index_impl: str = "trie",
+    batch_workload: dict[str, Any] | None = None,
+    batch_impl: str = "persistent",
 ) -> tuple[list[dict[str, Any]], str]:
     if stage not in STAGE_CODE_PATHS:
         raise ValueError(f"unsupported stage: {stage}")
@@ -325,10 +452,21 @@ def measure_stage(
             warmup=warmup,
             prefix_index_impl=prefix_index_impl,
         )
+    if stage == "batch_build":
+        if batch_workload is None:
+            raise ValueError("batch_build requires a batch_workload")
+        return _measure_batch_stage(
+            batch_workload,
+            repeats=repeats,
+            warmup=warmup,
+            batch_impl=batch_impl,
+        )
     if prefix_workload is not None or prefix_index_impl != "trie":
         raise ValueError(
             "prefix options are only supported for prefix_cache_lookup"
         )
+    if batch_workload is not None or batch_impl != "persistent":
+        raise ValueError("batch options are only supported for batch_build")
 
     rendered = {
         task["id"]: _format_prompt(
@@ -515,6 +653,12 @@ def build_stage_eval(
     prefix_target_tokens: int = 1536,
     prefix_cached_sequences: int = 16,
     prefix_query_sequences: int = 16,
+    batch_impl: str = "persistent",
+    batch_requests: int = 128,
+    batch_steps: int = 512,
+    batch_max_tokens: int = 512,
+    batch_max_seqs: int = 32,
+    batch_prefill_chunk_tokens: int = 128,
 ) -> dict[str, Any]:
     if stage == "tokenize_cache":
         cache = ExactTokenizationCache(
@@ -547,6 +691,24 @@ def build_stage_eval(
         raise ValueError(
             "prefix options are only supported for prefix_cache_lookup"
         )
+    batch_workload = None
+    if stage == "batch_build":
+        batch_workload = _build_batch_workload(
+            request_count=batch_requests,
+            steps=batch_steps,
+            max_batch_tokens=batch_max_tokens,
+            max_num_seqs=batch_max_seqs,
+            prefill_chunk_tokens=batch_prefill_chunk_tokens,
+        )
+    elif (
+        batch_impl != "persistent"
+        or batch_requests != 128
+        or batch_steps != 512
+        or batch_max_tokens != 512
+        or batch_max_seqs != 32
+        or batch_prefill_chunk_tokens != 128
+    ):
+        raise ValueError("batch options are only supported for batch_build")
     samples, artifact_sha256 = measure_stage(
         stage,
         tokenizer,
@@ -560,6 +722,8 @@ def build_stage_eval(
         cache=cache,
         prefix_workload=prefix_workload,
         prefix_index_impl=prefix_index_impl,
+        batch_workload=batch_workload,
+        batch_impl=batch_impl,
     )
     workload_extra = (
         {
@@ -571,6 +735,15 @@ def build_stage_eval(
         if prefix_workload is not None
         else None
     )
+    if batch_workload is not None:
+        workload_extra = {
+            "batch_workload_sha256": batch_workload["digest"],
+            "batch_requests": batch_requests,
+            "batch_steps": batch_steps,
+            "batch_max_tokens": batch_max_tokens,
+            "batch_max_seqs": batch_max_seqs,
+            "batch_prefill_chunk_tokens": batch_prefill_chunk_tokens,
+        }
     document = {
         "schema_version": "0.1",
         "kind": "stage_eval",
@@ -615,6 +788,18 @@ def build_stage_eval(
                     "prefix_query_sequences": prefix_query_sequences,
                 }
                 if stage == "prefix_cache_lookup"
+                else {}
+            ),
+            **(
+                {
+                    "batch_impl": batch_impl,
+                    "batch_requests": batch_requests,
+                    "batch_steps": batch_steps,
+                    "batch_max_tokens": batch_max_tokens,
+                    "batch_max_seqs": batch_max_seqs,
+                    "batch_prefill_chunk_tokens": batch_prefill_chunk_tokens,
+                }
+                if stage == "batch_build"
                 else {}
             ),
         },
@@ -665,6 +850,16 @@ def main() -> int:
     parser.add_argument("--prefix-target-tokens", type=int, default=1536)
     parser.add_argument("--prefix-cached-sequences", type=int, default=16)
     parser.add_argument("--prefix-query-sequences", type=int, default=16)
+    parser.add_argument(
+        "--batch-impl",
+        choices=("reference", "persistent"),
+        default="persistent",
+    )
+    parser.add_argument("--batch-requests", type=int, default=128)
+    parser.add_argument("--batch-steps", type=int, default=512)
+    parser.add_argument("--batch-max-tokens", type=int, default=512)
+    parser.add_argument("--batch-max-seqs", type=int, default=32)
+    parser.add_argument("--batch-prefill-chunk-tokens", type=int, default=128)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -694,6 +889,12 @@ def main() -> int:
         prefix_target_tokens=args.prefix_target_tokens,
         prefix_cached_sequences=args.prefix_cached_sequences,
         prefix_query_sequences=args.prefix_query_sequences,
+        batch_impl=args.batch_impl,
+        batch_requests=args.batch_requests,
+        batch_steps=args.batch_steps,
+        batch_max_tokens=args.batch_max_tokens,
+        batch_max_seqs=args.batch_max_seqs,
+        batch_prefill_chunk_tokens=args.batch_prefill_chunk_tokens,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(

@@ -231,6 +231,38 @@ class StageProbeTest(unittest.TestCase):
             all(sample["units"] in {40, 48, 56, 64} for sample in block["samples"])
         )
 
+    def test_batch_builder_preserves_plan_and_sample_ids(self) -> None:
+        common = {
+            "stage": "batch_build",
+            "model_id": "model-a",
+            "tokenizer": FakeTokenizer(),
+            "tasks": TASKS,
+            "repeats": 2,
+            "warmup": 1,
+            "code_revision": "rev-1",
+            "environment": {"python": "3.12", "machine": "test"},
+            "batch_requests": 16,
+            "batch_steps": 32,
+            "batch_max_tokens": 64,
+            "batch_max_seqs": 8,
+            "batch_prefill_chunk_tokens": 16,
+        }
+        reference = build_stage_eval(**common, batch_impl="reference")
+        persistent = build_stage_eval(**common, batch_impl="persistent")
+
+        self.assertEqual(
+            reference["correctness"]["artifact_sha256"],
+            persistent["correctness"]["artifact_sha256"],
+        )
+        self.assertEqual(
+            [sample["sample_id"] for sample in reference["samples"]],
+            [sample["sample_id"] for sample in persistent["samples"]],
+        )
+        self.assertEqual(
+            [sample["units"] for sample in persistent["samples"]],
+            [32, 32],
+        )
+
     def test_workload_digest_depends_on_fixed_inputs(self) -> None:
         first = build_workload(
             "tokenize",
