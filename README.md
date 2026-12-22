@@ -296,6 +296,9 @@ decode TPOT did not improve.
 The first real NVIDIA result, a 12.97× TTFT reduction from vLLM prefix caching
 on a shared 1.5k-token prefix with 6/6 exact token matches, is recorded in
 [`benchmarks/2026-12-21-kaggle-t4-vllm-prefix-cache.md`](benchmarks/2026-12-21-kaggle-t4-vllm-prefix-cache.md).
+The request-to-token pipeline, including the per-stage optimization map and
+`lifecycle-audit` command, is documented in
+[`docs/request-lifecycle.md`](docs/request-lifecycle.md).
 
 ## Known limits
 

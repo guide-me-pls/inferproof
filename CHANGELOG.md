@@ -14,6 +14,11 @@
   BF16-versus-INT4 results: 99.375% mean recovery, -0.55 percentage points mean
   difference, and a worst regression of -1.35 points on GPQA Diamond. This is
   reference evidence because the 55.6 GB BF16 model does not fit T4 x2.
+- Add a 32-stage request-to-token lifecycle catalog with per-stage metrics,
+  diagnostics, optimization levers and guardrails.
+- Add `inferproof lifecycle-audit` to rank stage budgets, identify the Pareto
+  set covering 80% of time and distinguish host/queue limits from an
+  accelerator-budgeted workload.
 
 ## 0.3.20
 

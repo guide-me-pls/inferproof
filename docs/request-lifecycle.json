@@ -1,0 +1,474 @@
+{
+  "schema_version": "0.1",
+  "title": "LLM request-to-token lifecycle",
+  "objective": "Maximize SLO-qualified goodput while the accelerator is genuinely busy, not merely reported as 100% utilized.",
+  "control_metrics": [
+    "gpu_busy_ratio",
+    "gpu_idle_gap_ms_per_s",
+    "sm_active_ratio",
+    "tensor_core_utilization",
+    "hbm_bandwidth_utilization",
+    "queue_delay_p95_ms",
+    "ttft_p95_ms",
+    "itl_p95_ms",
+    "goodput_tokens_per_second_at_slo",
+    "running_sequences",
+    "waiting_sequences",
+    "scheduled_tokens_per_step",
+    "prefill_decode_token_ratio",
+    "kv_cache_utilization",
+    "prefix_cache_hit_tokens",
+    "cpu_overhead_ms_per_token",
+    "pcie_or_nvlink_bytes_per_step"
+  ],
+  "stages": [
+    {
+      "id": "client_request_build",
+      "label": "Client prompt, template and payload assembly",
+      "layer": "client",
+      "scope": "request",
+      "metric": "client preparation p50/p95; payload bytes; image bytes",
+      "diagnostic": "Compare the client send timestamp with the server receive timestamp.",
+      "optimizations": [
+        "Reuse persistent HTTP/2 or gRPC connections and preassembled system prompts.",
+        "Move stable tokenizer/template work to the client only when tokenizer revision and prompt bytes remain identical.",
+        "Avoid base64 image inflation and duplicate uploads; stream or reference large media."
+      ],
+      "guardrail": "Client-side shortcuts must preserve exact prompt text, template version and ordered media inputs."
+    },
+    {
+      "id": "network_ingress",
+      "label": "TLS, network and ingress proxy",
+      "layer": "edge",
+      "scope": "request",
+      "metric": "TCP/TLS setup, request RTT, proxy-added latency, retransmits",
+      "diagnostic": "Use edge timestamps and packet traces to separate RTT from application processing.",
+      "optimizations": [
+        "Keep connections alive and terminate TLS at the nearest region.",
+        "Remove unnecessary proxy hops and disable response buffering for streaming endpoints.",
+        "Use HTTP/2 or gRPC multiplexing instead of one cold connection per request."
+      ],
+      "guardrail": "Do not weaken authentication, TLS policy or request integrity for latency."
+    },
+    {
+      "id": "request_parse_auth",
+      "label": "JSON parse, authentication, rate limit and schema validation",
+      "layer": "edge",
+      "scope": "request",
+      "metric": "handler CPU time; auth cache hit rate; rejection count",
+      "diagnostic": "Separate middleware time from tokenizer and scheduler time in the access trace.",
+      "optimizations": [
+        "Use a fast JSON parser and avoid repeated schema validation on trusted internal hops.",
+        "Cache short-lived auth decisions and keep quota accounting off the hot path.",
+        "Reject invalid context length and sampling combinations before tokenization."
+      ],
+      "guardrail": "Never bypass authorization, quota enforcement or cancellation semantics."
+    },
+    {
+      "id": "chat_template",
+      "label": "Chat-template rendering",
+      "layer": "cpu_input",
+      "scope": "request",
+      "metric": "template CPU time; temporary allocations; rendered bytes",
+      "diagnostic": "Profile template rendering separately from tokenizer initialization.",
+      "optimizations": [
+        "Precompile templates and cache rendered system-prompt prefixes.",
+        "Avoid repeated string concatenation and full-buffer copies for long conversations.",
+        "Pin the template revision so cached prompts remain reusable."
+      ],
+      "guardrail": "Rendered bytes and role ordering must match the reference template exactly."
+    },
+    {
+      "id": "tokenize",
+      "label": "Prompt tokenization",
+      "layer": "cpu_input",
+      "scope": "request",
+      "metric": "input tokens/s; p95 CPU time; tokenizer queue delay",
+      "diagnostic": "Compare tokenizer wall time with prefill kernel time and total TTFT.",
+      "optimizations": [
+        "Use a fast Rust tokenizer with parallel encoding for long prompts.",
+        "Cache token ids for stable system prompts and shared prefixes.",
+        "Avoid Python detokenize/retokenize round trips and unnecessary special-token scans."
+      ],
+      "guardrail": "Tokenizer revision and resulting token ids must be identical to the reference."
+    },
+    {
+      "id": "multimodal_preprocess",
+      "label": "Image/audio/video decode and preprocessing",
+      "layer": "cpu_gpu_input",
+      "scope": "request",
+      "metric": "media decode time; resize/crop time; encoder token count",
+      "diagnostic": "Split codec decode, GPU resize, patch extraction and encoder prefill.",
+      "optimizations": [
+        "Use GPU codec/decode paths such as nvJPEG or DALI and fuse resize/crop/normalize.",
+        "Deduplicate identical media by content hash and cache vision embeddings.",
+        "Bound frames and pixels before preprocessing; reject oversized media early."
+      ],
+      "guardrail": "Pixel transforms and media hashes must produce the same model-visible inputs."
+    },
+    {
+      "id": "admission_limit",
+      "label": "Context, output and capability admission",
+      "layer": "cpu_input",
+      "scope": "request",
+      "metric": "admission CPU time; reject rate; admitted prompt tokens",
+      "diagnostic": "Measure early rejection separately from the scheduler wait queue.",
+      "optimizations": [
+        "Use O(1) token-count checks and explicit per-request token budgets.",
+        "Apply credit-based admission so long prompts cannot monopolize the waiting queue.",
+        "Reserve output-token headroom before admitting a request."
+      ],
+      "guardrail": "Admission must not starve short requests or admit work that cannot fit the KV budget."
+    },
+    {
+      "id": "scheduler_queue",
+      "label": "Waiting queue and continuous-batching admission",
+      "layer": "scheduler",
+      "scope": "request",
+      "metric": "queue delay p50/p95; waiting requests; waiting prompt tokens",
+      "diagnostic": "Plot queue delay against running sequences and GPU busy ratio.",
+      "optimizations": [
+        "Use continuous batching and admit decode work as soon as a slot frees.",
+        "Use length-aware priority classes to avoid head-of-line blocking.",
+        "Keep a small latency lane for short TTFT-sensitive requests."
+      ],
+      "guardrail": "Throughput tuning must not violate starvation bounds or the declared TTFT SLO."
+    },
+    {
+      "id": "routing_dispatch",
+      "label": "Replica and worker routing",
+      "layer": "scheduler",
+      "scope": "request",
+      "metric": "queue imbalance; prefix locality; dispatch RTT",
+      "diagnostic": "Compare per-replica waiting tokens, KV utilization and prefix hit rate.",
+      "optimizations": [
+        "Route by least outstanding tokens rather than round-robin request count.",
+        "Use prefix-aware routing so repeated system prompts land on the same KV owner.",
+        "Keep a hot replica for latency-sensitive traffic and spill only background work."
+      ],
+      "guardrail": "Avoid hot spots, cache-affinity loops and routing that crosses unavailable KV state."
+    },
+    {
+      "id": "batch_build",
+      "label": "Scheduler batch construction and metadata preparation",
+      "layer": "scheduler",
+      "scope": "step",
+      "metric": "CPU time per model step; batch size; scheduled prefill/decode tokens",
+      "diagnostic": "Measure host time between GPU steps and count launch gaps.",
+      "optimizations": [
+        "Persist request metadata and use vectorized batch structures instead of rebuilding dictionaries.",
+        "Match graph buckets to common batch shapes and avoid per-step dynamic allocation.",
+        "Overlap host batch construction for step N+1 with GPU execution of step N."
+      ],
+      "guardrail": "Scheduling metadata must preserve request order, token positions and KV block ownership."
+    },
+    {
+      "id": "prefix_cache_lookup",
+      "label": "Prefix-cache block lookup and reuse",
+      "layer": "kv_cache",
+      "scope": "request",
+      "metric": "cached prompt tokens; lookup microseconds; cache hit rate",
+      "diagnostic": "Record cached tokens per request and compare prefill tokens with TTFT.",
+      "optimizations": [
+        "Use block hashes or a radix tree over immutable token ids.",
+        "Route shared system prompts to the replica that owns the prefix.",
+        "Use cache salts or tenant boundaries when state isolation is required."
+      ],
+      "guardrail": "A cache hit must not change output token ids; tenant boundaries must be preserved."
+    },
+    {
+      "id": "kv_block_allocate",
+      "label": "Paged KV block allocation",
+      "layer": "kv_cache",
+      "scope": "request_or_step",
+      "metric": "allocator nanoseconds; fragmentation; free blocks; allocation failures",
+      "diagnostic": "Correlate allocator stalls with GPU idle gaps and OOM retries.",
+      "optimizations": [
+        "Use paged blocks and a preallocated slab with per-sequence block tables.",
+        "Tune block size against prefix hit rate, fragmentation and attention-kernel efficiency.",
+        "Recycle blocks asynchronously after the final token is committed."
+      ],
+      "guardrail": "No use-after-free, cross-request KV sharing or silent context truncation."
+    },
+    {
+      "id": "kv_evict_offload",
+      "label": "KV eviction, swap and tiering",
+      "layer": "kv_cache",
+      "scope": "step",
+      "metric": "evicted blocks; swapped bytes; copy stall time; recompute tokens",
+      "diagnostic": "Track evictions per second and time added to prefill or decode.",
+      "optimizations": [
+        "Evict cold unique prefixes before hot shared system prompts.",
+        "Avoid swap for contexts that can be recomputed cheaply; use tiering only when transfer beats recompute.",
+        "Reserve KV headroom for decode growth and admission bursts."
+      ],
+      "guardrail": "Eviction must not corrupt attention state or exceed the declared context contract."
+    },
+    {
+      "id": "prefill_embedding",
+      "label": "Prefill embedding lookup and input normalization",
+      "layer": "gpu_prefill",
+      "scope": "request",
+      "metric": "kernel time; HBM bytes; launch count",
+      "diagnostic": "Use a GPU timeline to separate embedding, projection and attention kernels.",
+      "optimizations": [
+        "Fuse embedding lookup with scale or normalization where numerically safe.",
+        "Use quantized or sharded embedding tables when memory-bound.",
+        "Reduce kernel launches by fusing adjacent elementwise operations."
+      ],
+      "guardrail": "Embedding indices and normalization semantics must match the reference model."
+    },
+    {
+      "id": "prefill_qkv_projection",
+      "label": "Prefill QKV and output projections",
+      "layer": "gpu_prefill",
+      "scope": "request",
+      "metric": "GEMM TFLOPs; tensor-core utilization; HBM bandwidth; kernel time",
+      "diagnostic": "Compare each GEMM against its roofline and check shape bucketing.",
+      "optimizations": [
+        "Use tensor-core-appropriate FP16/BF16/FP8/INT4 kernels and fused QKV projection.",
+        "Bucket prompt shapes to avoid skinny GEMMs and tail effects.",
+        "Choose CUTLASS or vendor kernels by measured shape, not reputation."
+      ],
+      "guardrail": "Quantization and fusion must pass the exact or declared tolerance gate."
+    },
+    {
+      "id": "prefill_attention",
+      "label": "Prefill attention and KV write",
+      "layer": "gpu_prefill",
+      "scope": "request",
+      "metric": "attention TFLOPs; HBM bytes; KV bytes written; kernel time",
+      "diagnostic": "Separate attention from projection time for both short and long prompts.",
+      "optimizations": [
+        "Use FlashAttention or FlashInfer kernels appropriate to the head layout and device.",
+        "Exploit GQA/MQA, sliding windows or block sparsity when the model allows it.",
+        "Use chunked prefill to overlap long prompts with decode work."
+      ],
+      "guardrail": "Attention masks, positions, causal boundaries and KV writes must remain exact."
+    },
+    {
+      "id": "prefill_mlp_moe_gdn",
+      "label": "Prefill MLP, MoE and GDN/linear-attention blocks",
+      "layer": "gpu_prefill",
+      "scope": "request",
+      "metric": "kernel time; expert imbalance; activation bytes; fusion count",
+      "diagnostic": "Break down per-layer execution and identify the slowest kernel family.",
+      "optimizations": [
+        "Use grouped GEMM for MoE and fuse activation/quantization where valid.",
+        "Balance expert routing and avoid all-to-all amplification.",
+        "Use a measured GDN/linear-attention kernel configuration instead of unbounded autotune."
+      ],
+      "guardrail": "Top-k routing, expert assignment and recurrent-state math must remain deterministic."
+    },
+    {
+      "id": "prefill_collectives",
+      "label": "Prefill tensor/expert-parallel collectives",
+      "layer": "interconnect",
+      "scope": "request",
+      "metric": "all-reduce/all-to-all time; bytes per token; overlap ratio",
+      "diagnostic": "Compare collective time with compute time per layer.",
+      "optimizations": [
+        "Prefer NVLink/NVSwitch topologies and topology-aware rank placement.",
+        "Fuse all-reduce with residual/norm operations when supported.",
+        "Overlap communication with independent compute or reduce TP width when communication dominates."
+      ],
+      "guardrail": "Collective ordering and numerical reduction semantics must be preserved."
+    },
+    {
+      "id": "prefill_lm_head",
+      "label": "Prefill LM-head projection",
+      "layer": "gpu_prefill",
+      "scope": "request",
+      "metric": "vocabulary GEMM time; logits bytes; tensor-core efficiency",
+      "diagnostic": "Check whether LM-head projection is a material fraction of TTFT.",
+      "optimizations": [
+        "Tensor-parallelize or shard the vocabulary projection.",
+        "Materialize only logits needed by sampling or constrained decoding.",
+        "Fuse the LM head with sampling where the backend supports it."
+      ],
+      "guardrail": "Sampling must see the same logits or a mathematically equivalent reduction."
+    },
+    {
+      "id": "first_token_sample",
+      "label": "First-token logits processing and sampling",
+      "layer": "gpu_sampling",
+      "scope": "request",
+      "metric": "sampling time; CPU/GPU synchronization; kernel launches",
+      "diagnostic": "Measure the gap between LM-head completion and first token availability.",
+      "optimizations": [
+        "Use a fused GPU sampling kernel and a greedy fast path when temperature is zero.",
+        "Avoid copying full logits to CPU; keep penalties and filters on device.",
+        "Batch structured-output masks instead of synchronizing per request."
+      ],
+      "guardrail": "Random seed, temperature, top-k/top-p and reproducibility contract must hold."
+    },
+    {
+      "id": "first_token_detokenize",
+      "label": "First-token detokenization",
+      "layer": "cpu_output",
+      "scope": "request",
+      "metric": "detokenize microseconds; UTF-8 boundary handling; CPU queue delay",
+      "diagnostic": "Separate token emission from text rendering in the output trace.",
+      "optimizations": [
+        "Use an incremental detokenizer that retains only the active byte/character state.",
+        "Skip special-token and full-output rescans on every token.",
+        "Run detokenization outside the GPU scheduling thread."
+      ],
+      "guardrail": "Streamed text must join to the same final UTF-8 output as batch decoding."
+    },
+    {
+      "id": "first_token_stream",
+      "label": "First-token SSE/WebSocket write",
+      "layer": "network_output",
+      "scope": "request",
+      "metric": "flush latency; response bytes; proxy buffering",
+      "diagnostic": "Compare token-ready timestamp with client receipt timestamp.",
+      "optimizations": [
+        "Disable proxy buffering and flush the first event immediately.",
+        "Use HTTP/2 or gRPC streaming with token ids and text in one framed event.",
+        "Keep response serialization off the scheduler thread."
+      ],
+      "guardrail": "Token order, request id and error framing must remain correct."
+    },
+    {
+      "id": "decode_step_schedule",
+      "label": "Decode-step scheduling and batch refresh",
+      "layer": "scheduler",
+      "scope": "step_or_token",
+      "metric": "host step time; scheduled sequence count; GPU idle gaps",
+      "diagnostic": "Measure scheduler CPU time between adjacent GPU decode kernels.",
+      "optimizations": [
+        "Persist decode batches and update only changed sequence metadata.",
+        "Use multi-step scheduling and graph-safe batch shapes.",
+        "Overlap CPU scheduling of step N+1 with GPU execution of step N."
+      ],
+      "guardrail": "No stale request metadata, double-free or out-of-order KV access."
+    },
+    {
+      "id": "decode_qkv_attention",
+      "label": "Decode QKV, KV read and attention",
+      "layer": "gpu_decode",
+      "scope": "token",
+      "metric": "ITL contribution; HBM bandwidth; batch efficiency; kernel time",
+      "diagnostic": "Use a per-step GPU timeline with batch size and context length.",
+      "optimizations": [
+        "Use paged-attention decode kernels and graph-captured launch shapes.",
+        "Use GQA/MQA and FP8/INT4 KV only when the correctness gate passes.",
+        "Raise decode batch size until HBM or latency SLO becomes binding."
+      ],
+      "guardrail": "KV precision, positions and attention masks must preserve output token ids or declared tolerance."
+    },
+    {
+      "id": "decode_mlp_moe_gdn",
+      "label": "Decode MLP, MoE and GDN/linear-attention blocks",
+      "layer": "gpu_decode",
+      "scope": "token",
+      "metric": "kernel time; launch overhead; expert imbalance; HBM bytes",
+      "diagnostic": "Rank layers by per-token time and separate compute-bound from bandwidth-bound kernels.",
+      "optimizations": [
+        "Fuse residual, norm, activation and quantization where numerically safe.",
+        "Use persistent or CUDA-graph kernels to cut launch overhead.",
+        "Use expert parallelism or capacity factors that keep all experts busy."
+      ],
+      "guardrail": "Routing, recurrent state and quantization semantics must remain valid."
+    },
+    {
+      "id": "decode_collectives",
+      "label": "Decode tensor-parallel collectives",
+      "layer": "interconnect",
+      "scope": "token",
+      "metric": "collective time per token; communication fraction of ITL",
+      "diagnostic": "Correlate per-layer collective time with TP/EP width and topology.",
+      "optimizations": [
+        "Use NVLink and fused all-reduce for decode-sized messages.",
+        "Overlap communication with independent dense or expert compute.",
+        "Reduce TP width or use replica parallelism when collectives dominate."
+      ],
+      "guardrail": "No deadlocks, rank skew or nondeterministic reductions outside the contract."
+    },
+    {
+      "id": "decode_lm_head_sample",
+      "label": "Decode LM-head projection and sampling",
+      "layer": "gpu_sampling",
+      "scope": "token",
+      "metric": "LM-head GEMM; sampling kernel; synchronization per token",
+      "diagnostic": "Measure how much of ITL is logits and sampling rather than attention.",
+      "optimizations": [
+        "Fuse LM-head projection with top-k/top-p or greedy sampling.",
+        "Use vocabulary sharding and avoid full-logit host copies.",
+        "Use speculative decoding or MTP only when verification preserves the output contract."
+      ],
+      "guardrail": "Sampling distribution, RNG state and exact output requirements must be preserved."
+    },
+    {
+      "id": "decode_detokenize",
+      "label": "Incremental decode detokenization",
+      "layer": "cpu_output",
+      "scope": "token",
+      "metric": "CPU microseconds per token; queue backlog; GIL contention",
+      "diagnostic": "Compare token-ready timestamps with stream-write timestamps.",
+      "optimizations": [
+        "Use a dedicated incremental detokenizer worker with a bounded queue.",
+        "Batch detokenization across active requests without adding output latency.",
+        "Avoid rescanning the full generated string for every token."
+      ],
+      "guardrail": "UTF-8 boundaries, special-token policy and final text must remain exact."
+    },
+    {
+      "id": "decode_stream",
+      "label": "Per-token streaming and client backpressure",
+      "layer": "network_output",
+      "scope": "token",
+      "metric": "flush interval; bytes per token; slow-client backlog; dropped chunks",
+      "diagnostic": "Measure server write readiness and client acknowledgement separately.",
+      "optimizations": [
+        "Send token ids and text as compact framed events; avoid per-token JSON allocation.",
+        "Coalesce only in throughput mode where ITL measurement remains honest.",
+        "Apply bounded backpressure and cancellation on disconnected clients."
+      ],
+      "guardrail": "Never infer token count from SSE chunks; preserve token ids and event order."
+    },
+    {
+      "id": "finish_cleanup",
+      "label": "Finish, cancellation and KV cleanup",
+      "layer": "runtime",
+      "scope": "request",
+      "metric": "cleanup latency; leaked blocks; cancellation completion time",
+      "diagnostic": "Track free-block recovery after completion and cancelled requests.",
+      "optimizations": [
+        "Release KV blocks asynchronously after the final consumer releases them.",
+        "Use idempotent cancellation and disconnect handlers.",
+        "Recycle request objects and buffers instead of allocating per request."
+      ],
+      "guardrail": "No double-free, leaked KV, use-after-free or late token emission."
+    },
+    {
+      "id": "observability_overhead",
+      "label": "Tracing, metrics and profiler overhead",
+      "layer": "runtime",
+      "scope": "step_or_token",
+      "metric": "CPU/GPU overhead; allocation count; export backlog",
+      "diagnostic": "Run with tracing off, sampled and full to measure observer effect.",
+      "optimizations": [
+        "Default to sampled tracing and async ring-buffer export.",
+        "Never synchronize CUDA or flush network logs per token.",
+        "Keep full traces for benchmark windows and sampled traces for production."
+      ],
+      "guardrail": "A sampled trace must still preserve request boundaries and token ids."
+    },
+    {
+      "id": "client_receive_render",
+      "label": "Client token receipt and rendering",
+      "layer": "client",
+      "scope": "token",
+      "metric": "client inter-token latency; render latency; dropped tokens",
+      "diagnostic": "Compare server token-ready timestamps with client render timestamps.",
+      "optimizations": [
+        "Use incremental rendering and avoid rebuilding the full DOM or string per token.",
+        "Use binary/protobuf framing for high-rate token streams.",
+        "Apply client-side backpressure instead of letting queues grow unbounded."
+      ],
+      "guardrail": "Rendering must not reorder, duplicate or drop tokens."
+    }
+  ]
+}

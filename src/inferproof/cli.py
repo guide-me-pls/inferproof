@@ -21,6 +21,14 @@ from inferproof.comparison import (
     write_comparison,
 )
 from inferproof.decision import decide_from_files
+from inferproof.lifecycle import (
+    DEFAULT_LIFECYCLE,
+    LifecycleError,
+    audit_stage_budget,
+    load_stage_catalog,
+    load_stage_timing,
+    write_lifecycle_audit,
+)
 from inferproof.probe import write_probe
 from inferproof.quality import (
     QualityError,
@@ -188,6 +196,20 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     report_parser.add_argument("--comparison", required=True, type=Path)
     report_parser.add_argument("--out", required=True, type=Path)
+
+    lifecycle_parser = subparsers.add_parser(
+        "lifecycle-audit",
+        help="find the dominant stages in a request-to-token stage budget",
+    )
+    lifecycle_parser.add_argument("--timings", required=True, type=Path)
+    lifecycle_parser.add_argument(
+        "--catalog",
+        type=Path,
+        default=DEFAULT_LIFECYCLE,
+    )
+    lifecycle_parser.add_argument("--gpu-busy-ns", type=int)
+    lifecycle_parser.add_argument("--gpu-busy-target", type=float, default=0.90)
+    lifecycle_parser.add_argument("--out", required=True, type=Path)
     return parser
 
 
@@ -329,6 +351,40 @@ def main(argv: Sequence[str] | None = None) -> int:
             parser.error(str(exc))
         destination = write_report(comparison, args.out)
         print(f"decision: {comparison['decision']}")
+        print(f"report: {destination}")
+        return 0
+
+    if args.command == "lifecycle-audit":
+        try:
+            timings = load_stage_timing(args.timings)
+            stages = load_stage_catalog(args.catalog)
+            gpu_busy_ns = (
+                args.gpu_busy_ns
+                if args.gpu_busy_ns is not None
+                else timings["gpu_busy_ns"]
+            )
+            report = audit_stage_budget(
+                timings["stage_ns"],
+                gpu_busy_ns=gpu_busy_ns,
+                stages=stages,
+                gpu_busy_target=args.gpu_busy_target,
+            )
+        except (LifecycleError, TypeError, json.JSONDecodeError) as exc:
+            parser.error(str(exc))
+        report["request_id"] = timings["request_id"]
+        destination = write_lifecycle_audit(report, args.out)
+        print(f"diagnosis: {report['diagnosis']}")
+        if report["gpu_busy_ratio"] is not None:
+            print(f"gpu busy: {report['gpu_busy_ratio']:.1%}")
+        print(
+            "80% of the budget is in "
+            f"{report['pareto_stage_count_for_80_percent']} stages"
+        )
+        for stage in report["top_stages"][:3]:
+            print(
+                f"{stage['share_percent']:5.1f}% "
+                f"{stage['id']}: {stage['next_optimization']}"
+            )
         print(f"report: {destination}")
         return 0
 

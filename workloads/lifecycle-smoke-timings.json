@@ -1,0 +1,31 @@
+{
+  "schema_version": "0.1",
+  "synthetic": true,
+  "request_id": "synthetic-lifecycle-smoke",
+  "gpu_busy_ns": 70000000,
+  "stage_ns": {
+    "client_request_build": 1000000,
+    "network_ingress": 2000000,
+    "request_parse_auth": 1000000,
+    "chat_template": 1000000,
+    "tokenize": 8000000,
+    "admission_limit": 1000000,
+    "scheduler_queue": 10000000,
+    "routing_dispatch": 1000000,
+    "batch_build": 3000000,
+    "prefix_cache_lookup": 1000000,
+    "kv_block_allocate": 1000000,
+    "prefill_attention": 20000000,
+    "prefill_mlp_moe_gdn": 10000000,
+    "first_token_sample": 1000000,
+    "first_token_detokenize": 1000000,
+    "first_token_stream": 1000000,
+    "decode_step_schedule": 2000000,
+    "decode_qkv_attention": 20000000,
+    "decode_mlp_moe_gdn": 10000000,
+    "decode_lm_head_sample": 2000000,
+    "decode_detokenize": 1000000,
+    "decode_stream": 1000000,
+    "finish_cleanup": 1000000
+  }
+}
