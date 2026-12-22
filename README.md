@@ -290,6 +290,9 @@ That includes a corrected 27B result: the apparent SM75 "deadlock" was a cold
 GDN Triton autotune sweep. vLLM 0.35's force-first-config switch makes the
 INT4 checkpoint initialize on two T4s with output-identical tokens to the
 default-autotune run.
+The same host also showed that prefix caching a 1,045-token shared prompt cut
+median TTFT from 4.1803 s to 1.0922 s (3.83x) with 6/6 exact token-id matches;
+decode TPOT did not improve.
 The first real NVIDIA result, a 12.97× TTFT reduction from vLLM prefix caching
 on a shared 1.5k-token prefix with 6/6 exact token matches, is recorded in
 [`benchmarks/2026-12-21-kaggle-t4-vllm-prefix-cache.md`](benchmarks/2026-12-21-kaggle-t4-vllm-prefix-cache.md).

@@ -156,6 +156,31 @@ original precision, which is why this is the least capability-damaging option;
 the recovery table above is Red Hat's published BF16 comparison, not a local
 bit-exact claim.
 
+#### 27B prefix-cache A/B on T4 x2
+
+After the model initializes, test the optimization that helps repeated
+system-prompt or RAG workloads:
+
+```bash
+python -m eval.prefix_eval \
+    --model RedHatAI/Qwen3.8-27B-INT4 \
+    --prefix-tokens 1024 \
+    --max-new-tokens 16 \
+    --max-model-len 2048 \
+    --tensor-parallel-size 2 \
+    --kv-cache-dtype float16 \
+    --skip-mm-profiling \
+    --triton-force-first-config \
+    --enforce-eager \
+    --output-name prefix-cache-qwen3.8-27b-int4.json \
+    --out-dir results/qwen3.8-27b-int4-prefix
+```
+
+The committed T4 x2 result reduced median TTFT after the first request from
+4.1803 s to 1.0922 s (3.83x) with 6/6 exact token-id matches. Decode TPOT was
+not improved. See
+[`../benchmarks/2026-12-22-qwen3.8-27b-int4-capability-speed.md`](../benchmarks/2026-12-22-qwen3.8-27b-int4-capability-speed.md).
+
 ## Run from a Kaggle notebook
 
 Enable **Phone verification** first. Kaggle disables GPU/TPU and Internet until
@@ -166,11 +191,7 @@ results is:
 
 ```bash
 !pip install --no-cache-dir --no-deps vllm==0.35.0
-!pip install --no-cache-dir -U transformers==5.22.0
-!pip install --no-cache-dir --only-binary=:all: \
-    flashinfer-python==0.7.6.post1
-!pip install --no-cache-dir compressed-tensors pybase64 msgspec cbor2 \
-    openai-harmony model-hosting-container-standards
+!pip install --no-cache-dir -r eval/kaggle_requirements.txt
 ```
 
 ```bash

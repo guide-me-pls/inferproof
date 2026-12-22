@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import unittest
 from pathlib import Path
 
@@ -13,6 +14,27 @@ from inferproof.quality import evaluate_quality_files
 
 
 class CommittedBenchmarkTest(unittest.TestCase):
+    def test_27b_prefix_cache_comparison_is_exact_and_faster(self) -> None:
+        result = (
+            Path(__file__).resolve().parents[1]
+            / "benchmarks"
+            / "results"
+            / "2026-12-22-kaggle-t4-27b-prefix"
+            / "prefix-cache-qwen3.8-27b-int4.json"
+        )
+        document = json.loads(result.read_text(encoding="utf-8"))
+        comparison = document["comparison"]
+
+        self.assertEqual(comparison["exact_token_matches"], 6)
+        self.assertEqual(comparison["request_count"], 6)
+        self.assertTrue(comparison["output_tokens_identical"])
+        self.assertGreater(comparison["ttft_speedup"], 3.8)
+        self.assertEqual(
+            document["runs"]["prefix_cache"]["summary"]["cached_tokens"]["median"],
+            832,
+        )
+        self.assertTrue(document["workload"]["triton_force_first_config"])
+
     def test_mlx_baseline_results_remain_consistent(self) -> None:
         results = Path(__file__).resolve().parents[1] / "benchmarks" / "results"
         reference = load_run_document(

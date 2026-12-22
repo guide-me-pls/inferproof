@@ -3,6 +3,25 @@
 Only optimizations that passed the project's correctness gate are listed here.
 Rejected experiments remain in the benchmark notes and result files.
 
+## 2026-12-22: vLLM prefix cache for Qwen3.8-27B INT4 on T4 x2
+
+Claim: on `RedHatAI/Qwen3.8-27B-INT4` with TP=2, six requests
+sharing a 1,045-token prefix reported a median of 832 cached prompt tokens.
+Median TTFT after the first request fell from 4.1803 s to 1.0922 s (3.83x,
+73.9% lower), and all six output token-id sequences matched the no-cache run
+exactly. Median end-to-end latency fell from 6.7234 s to 3.7624 s.
+
+This is a prefill/prefix-reuse result. Decode TPOT was 0.1702 s without cache
+and 0.1772 s with cache, so no decode-speed improvement is claimed.
+
+Evidence:
+
+- [Capability and speed note](../benchmarks/2026-12-22-qwen3.8-27b-int4-capability-speed.md)
+- [Raw result](../benchmarks/results/2026-12-22-kaggle-t4-27b-prefix/prefix-cache-qwen3.8-27b-int4.json)
+
+Reversal: reject if any output token ids diverge, if a repeat loses the TTFT
+reduction, or if prefix-cache memory pressure removes required context headroom.
+
 ## 2026-12-21: vLLM prefix cache on a Kaggle T4
 
 Claim: on a Tesla T4 running vLLM 0.35 with `Qwen3-4B-Instruct-2507` in FP16,
