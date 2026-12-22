@@ -117,7 +117,7 @@ baseline.
 
 ## Available probes
 
-The first code-anchored probe covers three CPU input stages:
+The first code-anchored probe covers four CPU stages:
 
 ```bash
 PYTHONPATH=src python3 -m eval.stage_probe \
@@ -135,6 +135,12 @@ PYTHONPATH=src python3 -m eval.stage_probe \
   --model Qwen/Qwen3-0.6B \
   --exact-cache \
   --out results/stage-tokenize-cache.json
+
+PYTHONPATH=src python3 -m eval.stage_probe \
+  --stage prefix_cache_lookup \
+  --model Qwen/Qwen3-0.6B \
+  --prefix-index-impl block \
+  --out results/stage-prefix-cache-lookup.json
 ```
 
 The probe:
@@ -151,6 +157,11 @@ serialized tokenizer fingerprint, so a model revision or tokenizer change
 misses instead of silently reusing stale ids. The result is a steady-state
 hit-path measurement, not a unique-prompt or end-to-end TTFT claim.
 
+`prefix_cache_lookup` compares a token-by-token linear scan with a
+parent-linked block index. The correctness artifact includes every matched
+prefix token. It measures only the host lookup decision, not KV materialization
+or GPU prefill.
+
 The committed first calibration and negative control are recorded in
 [`../benchmarks/2026-12-22-cpu-stage-self-baseline.md`](../benchmarks/2026-12-22-cpu-stage-self-baseline.md).
 It rejected two apparent wins that were smaller than each stage's measured
@@ -161,9 +172,10 @@ its probe actually crosses that stage's code boundary.
 
 ## Suggested rollout
 
-1. `chat_template`, `tokenize` and `tokenize_cache` - CPU probes, no GPU
+1. `chat_template`, `tokenize` and `tokenize_cache` - CPU input probes, no GPU
    needed.
-2. `prefix_cache_lookup` - block-hash microbenchmark plus exact cached tokens.
+2. `prefix_cache_lookup` - CPU block-hash microbenchmark plus exact cached
+   tokens.
 3. `batch_build` and `decode_step_schedule` - host step-time probes.
 4. `prefill_qkv_projection`, `prefill_attention`, `decode_qkv_attention` -
    GPU kernel probes using backend profiling hooks.

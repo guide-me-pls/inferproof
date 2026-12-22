@@ -3,6 +3,30 @@
 Only optimizations that passed the project's correctness gate are listed here.
 Rejected experiments remain in the benchmark notes and result files.
 
+## 2026-12-22: Parent-linked block index for prefix lookup
+
+Claim: on 16 cached sequences and 16 queries with 1,296-1,536-token shared
+prefixes, a 16-token parent-linked block index reduced
+`prefix_cache_lookup` p50 from 231.083 us to 52.750 us (4.38x, 77.17% lower)
+and p95 from 453.125 us to 57.833 us (87.24% lower). All 144 sample ids,
+matched lengths and matched-prefix token artifacts were identical.
+
+The four-run linear-scan self-noise required a 9.54% p50 gain. The candidate
+cleared it, while the unchanged-run negative control remained `unchanged`
+(`+4.92%` p50). This is a host lookup-stage result; it does not include KV
+materialization, prefill kernels or end-to-end TTFT.
+
+Evidence:
+
+- [Experiment note](../benchmarks/2026-12-22-prefix-cache-lookup-block-index.md)
+- [Self-comparison](../benchmarks/stage-comparisons/prefix-cache-block-index.json)
+- [Self-noise calibration](../benchmarks/stage-noise/prefix_cache_lookup.json)
+- [Accepted self-baseline](../benchmarks/stage-baselines/prefix_cache_lookup.json)
+
+Reversal: any matched-prefix mismatch, changed block boundaries, a regression
+under a larger cache/concurrency workload, loss of the calibrated gain, or tail
+regression beyond the calibrated band.
+
 ## 2026-12-22: Exact tokenization cache hit path
 
 Claim: for repeated, byte-identical rendered prompts, a bounded cache keyed by
