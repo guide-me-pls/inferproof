@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import unittest
 
-from eval.capability_eval import grade_answer, strip_markdown_code
+from eval.capability_eval import (
+    compare_capability_reports,
+    grade_answer,
+    strip_markdown_code,
+)
 
 
 class CapabilityEvalTest(unittest.TestCase):
@@ -37,3 +41,34 @@ class ThinkBlockFilterTest(unittest.TestCase):
     def test_ignores_think_block_when_extracting_answer(self) -> None:
         text = "<think>Let me compute 100 * 2... maybe 200</think>\nThe answer is 703."
         self.assertTrue(grade_answer("arithmetic", text, "703"))
+
+
+class CapabilityComparisonTest(unittest.TestCase):
+    def test_detects_regressions_improvements_and_exact_tokens(self) -> None:
+        ref = {
+            "label": "bf16",
+            "total_passed": 2,
+            "details": [
+                {"category": "json", "index": 0, "prompt": "p1", "passed": True, "output": '{"a":1}', "token_ids": [1, 2]},
+                {"category": "code", "index": 0, "prompt": "p2", "passed": True, "output": "def f(): pass", "token_ids": [3, 4]},
+                {"category": "arithmetic", "index": 0, "prompt": "p3", "passed": False, "output": "3", "token_ids": [5]},
+            ],
+        }
+        cand = {
+            "label": "int4",
+            "total_passed": 2,
+            "details": [
+                {"category": "json", "index": 0, "prompt": "p1", "passed": True, "output": '{"a":1}', "token_ids": [1, 2]},
+                {"category": "code", "index": 0, "prompt": "p2", "passed": False, "output": "bad", "token_ids": [9]},
+                {"category": "arithmetic", "index": 0, "prompt": "p3", "passed": True, "output": "4", "token_ids": [5]},
+            ],
+        }
+        comp = compare_capability_reports(ref, cand)
+        self.assertEqual(comp["passed_delta"], 0)
+        self.assertEqual(comp["exact_token_matches"], 2)
+        self.assertAlmostEqual(comp["exact_token_rate"], 2 / 3, places=4)
+        self.assertEqual(len(comp["regressions"]), 1)
+        self.assertEqual(comp["regressions"][0]["category"], "code")
+        self.assertEqual(len(comp["improvements"]), 1)
+        self.assertEqual(comp["improvements"][0]["category"], "arithmetic")
+        self.assertEqual(comp["by_category"]["code"]["candidate_passed"], 0)

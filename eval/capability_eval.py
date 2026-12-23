@@ -178,6 +178,8 @@ def call_endpoint(
     prompt: str,
     max_tokens: int,
     timeout_s: float = 180.0,
+    *,
+    disable_thinking: bool = True,
 ) -> tuple[str, list[int]]:
     payload = {
         "model": model,
@@ -185,8 +187,9 @@ def call_endpoint(
         "temperature": 0.0,
         "max_tokens": max_tokens,
         "return_token_ids": True,
-        "chat_template_kwargs": {"enable_thinking": False},
     }
+    if disable_thinking:
+        payload["chat_template_kwargs"] = {"enable_thinking": False}
     req = urllib.request.Request(
         f"{base_url.rstrip('/')}/v1/chat/completions",
         data=json.dumps(payload).encode(),
@@ -221,6 +224,7 @@ def run_capability_suite(
     model: str,
     label: str,
     concurrency: int = 12,
+    disable_thinking: bool = True,
 ) -> dict[str, Any]:
     jobs = build_jobs()
     started = time.perf_counter()
@@ -228,7 +232,13 @@ def run_capability_suite(
     def run_one(job: tuple[str, int, str, Any, int]) -> dict[str, Any]:
         cat, idx, prompt, expected, max_tokens = job
         try:
-            text, ids = call_endpoint(base_url, model, prompt, max_tokens)
+            text, ids = call_endpoint(
+                base_url,
+                model,
+                prompt,
+                max_tokens,
+                disable_thinking=disable_thinking,
+            )
             passed = grade_answer(cat, text, expected)
             return {
                 "category": cat,
@@ -272,24 +282,132 @@ def run_capability_suite(
         "total_count": total_count,
         "accuracy_pct": round(total_passed / total_count * 100, 2),
         "categories": categories,
+        "disable_thinking": disable_thinking,
         "details": details,
+    }
+
+
+def compare_capability_reports(
+    reference: dict[str, Any],
+    candidate: dict[str, Any],
+) -> dict[str, Any]:
+    """Compare two capability runs item-by-item for regressions and exact tokens."""
+    ref_by_key = {
+        (item["category"], item["index"]): item for item in reference["details"]
+    }
+    cand_by_key = {
+        (item["category"], item["index"]): item for item in candidate["details"]
+    }
+    keys = sorted(ref_by_key.keys() & cand_by_key.keys())
+    categories = sorted({key[0] for key in keys})
+
+    regressions: list[dict[str, Any]] = []
+    improvements: list[dict[str, Any]] = []
+    by_category: dict[str, dict[str, int]] = {}
+    exact_matches = 0
+
+    for cat in categories:
+        cat_keys = [key for key in keys if key[0] == cat]
+        by_category[cat] = {
+            "reference_passed": sum(ref_by_key[k]["passed"] for k in cat_keys),
+            "candidate_passed": sum(cand_by_key[k]["passed"] for k in cat_keys),
+            "exact_token_matches": sum(
+                ref_by_key[k].get("token_ids")
+                == cand_by_key[k].get("token_ids")
+                for k in cat_keys
+            ),
+            "total": len(cat_keys),
+        }
+
+    for key in keys:
+        ref = ref_by_key[key]
+        cand = cand_by_key[key]
+        if ref.get("token_ids") == cand.get("token_ids"):
+            exact_matches += 1
+        if ref["passed"] and not cand["passed"]:
+            regressions.append(
+                {
+                    "category": ref["category"],
+                    "index": ref["index"],
+                    "prompt": ref["prompt"],
+                    "reference_output": ref.get("output", ""),
+                    "candidate_output": cand.get("output", ""),
+                    "candidate_error": cand.get("error"),
+                }
+            )
+        elif not ref["passed"] and cand["passed"]:
+            improvements.append(
+                {
+                    "category": cand["category"],
+                    "index": cand["index"],
+                    "prompt": cand["prompt"],
+                    "candidate_output": cand.get("output", ""),
+                }
+            )
+
+    return {
+        "schema_version": "0.1",
+        "kind": "capability_comparison",
+        "reference_label": reference.get("label"),
+        "candidate_label": candidate.get("label"),
+        "reference_passed": reference["total_passed"],
+        "candidate_passed": candidate["total_passed"],
+        "total_count": len(keys),
+        "passed_delta": candidate["total_passed"] - reference["total_passed"],
+        "exact_token_matches": exact_matches,
+        "exact_token_rate": (
+            round(exact_matches / len(keys), 4) if keys else 0.0
+        ),
+        "by_category": by_category,
+        "regressions": regressions,
+        "improvements": improvements,
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base-url", required=True)
-    parser.add_argument("--model", required=True)
-    parser.add_argument("--label", required=True)
+    parser.add_argument("--base-url")
+    parser.add_argument("--model")
+    parser.add_argument("--label")
     parser.add_argument("--concurrency", type=int, default=12)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument(
+        "--no-disable-thinking",
+        action="store_true",
+        help="Do not pass enable_thinking=False to the chat template.",
+    )
+    parser.add_argument(
+        "--compare",
+        type=Path,
+        nargs=2,
+        metavar=("REFERENCE_JSON", "CANDIDATE_JSON"),
+        help="Compare two saved capability JSON files without an endpoint.",
+    )
     args = parser.parse_args()
+
+    if args.compare:
+        ref = json.loads(args.compare[0].read_text(encoding="utf-8"))
+        cand = json.loads(args.compare[1].read_text(encoding="utf-8"))
+        comparison = compare_capability_reports(ref, cand)
+        rendered = json.dumps(comparison, indent=2, ensure_ascii=False)
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(rendered + "\n", encoding="utf-8")
+        print(rendered)
+        return 0
+
+    if not (args.base_url and args.model and args.label and args.out):
+        parser.error(
+            "--base-url, --model, --label and --out are required unless "
+            "--compare is given"
+        )
 
     report = run_capability_suite(
         base_url=args.base_url,
         model=args.model,
         label=args.label,
         concurrency=args.concurrency,
+        disable_thinking=not args.no_disable_thinking,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

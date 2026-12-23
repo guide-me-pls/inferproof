@@ -65,7 +65,13 @@ def build_workload(
     requests_per_pass: int = 32,
     max_new_tokens: int = 32,
     shared_prefix: str = SHARED_DOCUMENT,
+    shared_prefix_repeats: int = 1,
 ) -> dict[str, Any]:
+    prefix_text = (
+        shared_prefix * shared_prefix_repeats
+        if shared_prefix_repeats != 1
+        else shared_prefix
+    )
     requests = []
     for pass_index in range(max(1, requests_per_pass // len(QUESTIONS))):
         for q_index, question in enumerate(QUESTIONS):
@@ -85,7 +91,7 @@ def build_workload(
         "name": name,
         "model": model,
         "seed": 0,
-        "shared_prefix": shared_prefix,
+        "shared_prefix": prefix_text,
         "requests": requests,
     }
 
@@ -372,12 +378,14 @@ def _write_workload(
     name: str,
     requests_per_pass: int,
     max_new_tokens: int,
+    shared_prefix_repeats: int = 1,
 ) -> Path:
     workload = build_workload(
         model,
         name=name,
         requests_per_pass=requests_per_pass,
         max_new_tokens=max_new_tokens,
+        shared_prefix_repeats=shared_prefix_repeats,
     )
     path.write_text(json.dumps(workload, indent=2) + "\n", encoding="utf-8")
     return path
@@ -404,6 +412,12 @@ def main() -> int:
     )
     parser.add_argument("--requests-per-cell", type=int, default=32)
     parser.add_argument("--max-new-tokens", type=int, default=32)
+    parser.add_argument(
+        "--shared-prefix-repeats",
+        type=int,
+        default=1,
+        help="Multiply the default shared document this many times.",
+    )
     parser.add_argument("--warmup-runs", type=int, default=2)
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--cprofile", action="store_true")
@@ -540,6 +554,7 @@ def main() -> int:
         "concurrency_levels": args.concurrency_levels,
         "requests_per_cell": args.requests_per_cell,
         "max_new_tokens": args.max_new_tokens,
+        "shared_prefix_repeats": args.shared_prefix_repeats,
         "repeats": args.repeats,
         "tuple_return_compat": manifest_compat,
         "runs": [],
@@ -590,6 +605,7 @@ def main() -> int:
                         ),
                         requests_per_pass=args.requests_per_cell,
                         max_new_tokens=args.max_new_tokens,
+                        shared_prefix_repeats=args.shared_prefix_repeats,
                     )
                     workload_path = (
                         args.out_dir
