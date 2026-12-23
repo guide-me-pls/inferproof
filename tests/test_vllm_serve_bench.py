@@ -129,3 +129,9 @@ class KvCacheDtypeArgTest(unittest.TestCase):
         source = Path(__file__).resolve().parents[1].joinpath("eval/vllm_serve_bench.py").read_text(encoding="utf-8")
         self.assertIn('parser.add_argument("--kv-cache-dtype", default="auto")', source)
         self.assertIn('"--kv-cache-dtype",', source)
+
+
+class EngineMetricsFetchTest(unittest.TestCase):
+    def test_unreachable_metrics_returns_empty_dict(self) -> None:
+        from eval.vllm_serve_bench import fetch_engine_stats
+        self.assertEqual(fetch_engine_stats("http://127.0.0.1:1"), {})

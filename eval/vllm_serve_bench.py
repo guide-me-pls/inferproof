@@ -139,6 +139,41 @@ def summarize_run(document: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+ENGINE_METRICS = (
+    "vllm:num_requests_running",
+    "vllm:num_requests_waiting",
+    "vllm:kv_cache_usage_perc",
+    "vllm:gpu_cache_usage_perc",
+    "vllm:num_preemptions_total",
+)
+
+
+def fetch_engine_stats(base_url: str) -> dict[str, float]:
+    out: dict[str, float] = {}
+    try:
+        with urllib.request.urlopen(
+            f"{base_url.rstrip('/')}/metrics", timeout=3
+        ) as resp:
+            text = resp.read().decode("utf-8", errors="replace")
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return out
+    for line in text.splitlines():
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) < 2:
+            continue
+        metric_name = parts[0].split("{", 1)[0]
+        if metric_name not in ENGINE_METRICS:
+            continue
+        try:
+            value = float(parts[1])
+        except ValueError:
+            continue
+        out[metric_name] = max(out.get(metric_name, 0.0), value)
+    return out
+
+
 def run_cell(
     *,
     workload_path: Path,
@@ -379,6 +414,14 @@ def main() -> int:
         help="extra flag passed to `vllm serve` (repeatable)",
     )
     parser.add_argument(
+        "--fresh-compile-cache",
+        action="store_true",
+        help=(
+            "Use a dedicated fresh cache_dir under --out-dir so stale AOT "
+            "artifacts from earlier runs cannot be loaded into a new model/config."
+        ),
+    )
+    parser.add_argument(
         "--compilation-config",
         default=DEFAULT_COMPILATION_CONFIG,
         help=(
@@ -466,6 +509,10 @@ def main() -> int:
         server_cmd.append("--enable-chunked-prefill")
     if args.enforce_eager:
         server_cmd.append("--enforce-eager")
+    if args.fresh_compile_cache and not args.enforce_eager:
+        cache_dir = (args.out_dir / f"vllm-compile-cache-{args.label}").resolve()
+        env["VLLM_CACHE_ROOT"] = str(cache_dir)
+        args.compilation_config = args.compilation_config or json.dumps({"cache_dir": str(cache_dir)})
     if args.compilation_config and not args.enforce_eager:
         server_cmd.extend(["--compilation-config", args.compilation_config])
     server_cmd.extend(args.extra_server_arg)
@@ -565,6 +612,7 @@ def main() -> int:
                         out_path=out_path,
                     )
                     summary = summarize_run(document)
+                    summary["engine_metrics_after"] = fetch_engine_stats(base_url)
                     manifest["runs"].append(
                         {
                             "concurrency": level,
