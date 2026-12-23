@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import inspect
 import operator
+import os
 import sys
 
 import torch
@@ -80,6 +81,14 @@ def _split_module_with_tuple_return(*args, **kwargs):
 
 
 if not _supports_tuple_return:
+    # Isolate AOT compile caches produced with the tuple_return shim so they
+    # never collide with caches built against a different graph convention.
+    default_root = os.path.expanduser("~/.cache/vllm")
+    current_root = os.environ.get("VLLM_CACHE_ROOT", default_root)
+    if not current_root.endswith("vllm-tuple-return-shim"):
+        os.environ["VLLM_CACHE_ROOT"] = os.path.join(
+            current_root, "tuple-return-shim"
+        )
     _split_module_mod.split_module = _split_module_with_tuple_return
     # In PyTorch 2.11 `torch.fx.passes.split_module` package exports the function
     # as its package-level attribute, while the submodule is
