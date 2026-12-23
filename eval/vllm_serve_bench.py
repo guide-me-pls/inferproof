@@ -148,6 +148,13 @@ def run_cell(
     warmup_runs: int,
     out_path: Path,
 ) -> dict[str, Any]:
+    if warmup_runs > 0:
+        _warmup_prefix(
+            workload_path=workload_path,
+            base_url=base_url,
+            model=model,
+            warmup_requests=warmup_runs,
+        )
     env = os.environ.copy()
     src_dir = str(Path(__file__).resolve().parents[1] / "src")
     env["PYTHONPATH"] = (
@@ -171,13 +178,48 @@ def run_cell(
         "--concurrency",
         str(concurrency),
         "--warmup-runs",
-        str(warmup_runs),
+        "0",
         "--out",
         str(out_path),
     ]
     subprocess.run(command, check=True, env=env)
     document = json.loads(out_path.read_text(encoding="utf-8"))
     return document
+
+
+def _warmup_prefix(
+    *,
+    workload_path: Path,
+    base_url: str,
+    model: str,
+    warmup_requests: int,
+) -> None:
+    """Warm up with the unmodified prompt so shared-prefix KV blocks persist.
+
+    `inferproof run --warmup-runs N` prepends `[warmup i]` to the prompt,
+    which changes the very first KV block and defeats prefix-cache warmup.
+    """
+    import httpx
+
+    workload = json.loads(workload_path.read_text(encoding="utf-8"))
+    prompt = (
+        workload.get("shared_prefix", "")
+        + "\n\n"
+        + workload["requests"][0]["prompt"]
+    )
+    payload = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "max_tokens": 8,
+        "temperature": 0,
+        "ignore_eos": True,
+    }
+    with httpx.Client(timeout=httpx.Timeout(120.0)) as client:
+        for _ in range(warmup_requests):
+            response = client.post(
+                f"{base_url}/v1/chat/completions", json=payload
+            )
+            response.raise_for_status()
 
 
 def compare_documents(
