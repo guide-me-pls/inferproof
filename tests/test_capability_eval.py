@@ -31,3 +31,9 @@ class CapabilityEvalTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThinkBlockFilterTest(unittest.TestCase):
+    def test_ignores_think_block_when_extracting_answer(self) -> None:
+        text = "<think>Let me compute 100 * 2... maybe 200</think>\nThe answer is 703."
+        self.assertTrue(grade_answer("arithmetic", text, "703"))

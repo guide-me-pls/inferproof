@@ -92,13 +92,23 @@ CODE_TASKS = [
 ]
 
 
+def strip_think_blocks(text: str) -> str:
+    # Remove completed thinking blocks; if unclosed, drop everything before it
+    cleaned = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL)
+    if "<think>" in cleaned:
+        cleaned = cleaned.split("<think>", 1)[0]
+    return cleaned.strip()
+
+
 def extract_last_int(text: str) -> str | None:
+    text = strip_think_blocks(text)
     cleaned = text.replace(",", "").replace("$", " ")
     nums = re.findall(r"-?\d+", cleaned)
     return nums[-1] if nums else None
 
 
 def extract_first_bool_word(text: str) -> str | None:
+    text = strip_think_blocks(text)
     words = re.findall(r"[a-z]+", text.lower())
     for word in words[:4]:
         if word in ("yes", "no"):
@@ -107,6 +117,7 @@ def extract_first_bool_word(text: str) -> str | None:
 
 
 def extract_json_object(text: str) -> Any:
+    text = strip_think_blocks(text)
     cleaned = text.strip()
     fence = re.search(r"```(?:json)?\s*(.*?)```", cleaned, re.DOTALL)
     if fence:
@@ -122,6 +133,7 @@ def extract_json_object(text: str) -> Any:
 
 
 def strip_markdown_code(text: str) -> str:
+    text = strip_think_blocks(text)
     cleaned = text.strip()
     fence = re.search(r"```(?:python)?\s*(.*?)```", cleaned, re.DOTALL)
     if fence:
@@ -173,6 +185,7 @@ def call_endpoint(
         "temperature": 0.0,
         "max_tokens": max_tokens,
         "return_token_ids": True,
+        "chat_template_kwargs": {"enable_thinking": False},
     }
     req = urllib.request.Request(
         f"{base_url.rstrip('/')}/v1/chat/completions",
