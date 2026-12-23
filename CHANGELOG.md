@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.3.27
+
+- Fix `vllm serve` startup on Kaggle's pre-installed `torch 2.11.0` with
+  `vllm==0.35.0`. vLLM 0.35 calls `split_module(..., tuple_return=True)` during
+  AOT `torch.compile`, which fails on `torch < 2.14`.
+- Add `eval/torch_compat/sitecustomize.py`: an exact FX-level `tuple_return`
+  shim that wraps single-output subgraph outputs in 1-tuples and unpacks them
+  via `operator.getitem` in the parent graph. It activates automatically via
+  `PYTHONPATH` in `eval/vllm_serve_bench.py` and isolates its `VLLM_CACHE_ROOT`
+  to prevent cross-shim AOT cache collisions.
+- Document measured deployment evidence on Tesla T4: switching from
+  `mode=1` (where vLLM disables CUDA graphs, yielding 13.68 tok/s at c=1 and
+  25.0 tok/s at c=8) to shim-enabled native `VLLM_COMPILE` (piecewise + full
+  CUDA graphs) improves TTFT p50 at c=1 from 1045.2 ms to 103.6 ms (10.1x) and
+  c=8 throughput from 25.0 to 91.5 tok/s (3.66x).
+- Expand `eval/vllm_scheduler_probe.py` to instrument EngineCore / EngineCoreProc
+  stages (`execute_model_submit`, `sample_tokens_submit`, `wait_gpu_output`,
+  `process_input_queue`) in addition to `Scheduler`, and capture clean,
+  non-overlapping steady-state cProfile windows via a flag file so timing
+  baselines are never contaminated by cProfile overhead.
+- Fix warmup in `eval/vllm_serve_bench.py` to send the unmodified prompt so
+  prefix-cache warmup retains shared KV blocks instead of prepending a
+  `[warmup i]` tag that invalidates the first cache block. Surface server log
+  tails in startup failures. Add `eval/vllm_patch.py` for exact-text reversible
+  upstream patches. See `benchmarks/2026-12-23-vllm-serve-t4-torch211-compile.md`.
 ## 0.3.26
 
 - Add a `batch_build` stage covering continuous-batching plan construction.

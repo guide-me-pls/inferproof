@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -68,10 +67,11 @@ class VLLMServeBenchTest(unittest.TestCase):
         self.assertIn(PROBE_MARKER, PROBE_SNIPPET)
         self.assertIn("INFERPROOF_SCHED_PROBE", PROBE_SNIPPET)
 
-    def test_default_compilation_config_avoids_fx_split_module(self) -> None:
-        config = json.loads(DEFAULT_COMPILATION_CONFIG)
-        self.assertEqual(config["mode"], 1)
-        self.assertEqual(config["cudagraph_mode"], "FULL_DECODE_ONLY")
+    def test_default_compilation_config_uses_native_vllm_compile(self) -> None:
+        # Native default keeps VLLM_COMPILE and CUDA graphs enabled; the
+        # torch_compat/sitecustomize.py shim handles split_module(tuple_return=True)
+        # on torch < 2.14 without disabling CUDA graphs.
+        self.assertEqual(DEFAULT_COMPILATION_CONFIG, "")
 
     def test_tail_text_reads_end_of_log(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

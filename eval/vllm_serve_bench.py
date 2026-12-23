@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_MODEL = "Qwen/Qwen3-4B-Instruct-2507"
-DEFAULT_COMPILATION_CONFIG = '{"mode":1,"cudagraph_mode":"FULL_DECODE_ONLY"}'
+DEFAULT_COMPILATION_CONFIG = ""
 SHARED_DOCUMENT = (
     "You are analyzing a production language-model inference cluster. "
     "The cluster uses continuous batching, paged KV cache blocks, chunked "
@@ -381,9 +381,10 @@ def main() -> int:
         "--compilation-config",
         default=DEFAULT_COMPILATION_CONFIG,
         help=(
-            "vLLM compilation-config JSON. Default uses stock torch.compile "
-            "(mode=1) with decode-only full CUDA graphs to avoid FX "
-            "split_module(tuple_return=True) failures on torch<2.13."
+            "Optional vLLM compilation-config JSON override. By default "
+            "vLLM's native VLLM_COMPILE + CUDA graphs are kept enabled; "
+            "eval/torch_compat/sitecustomize.py supplies tuple_return on "
+            "torch<2.14."
         ),
     )
     parser.add_argument("--startup-timeout-s", type=float, default=900.0)
