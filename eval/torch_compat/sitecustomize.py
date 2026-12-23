@@ -20,6 +20,13 @@ import torch
 import torch.fx.passes.split_module as _sm_pkg_attr
 from torch.fx.passes import split_module as _split_module_mod
 
+
+def isolated_cache_root(current_root: str | None) -> str:
+    default_root = current_root or os.path.expanduser("~/.cache/vllm")
+    if os.path.basename(os.path.normpath(default_root)) == "tuple-return-shim":
+        return default_root
+    return os.path.join(default_root, "tuple-return-shim")
+
 _orig_split_module = _split_module_mod.split_module
 _support_mod = sys.modules.get("torch.fx.passes.split_module")
 if _support_mod is not None:
@@ -83,12 +90,9 @@ def _split_module_with_tuple_return(*args, **kwargs):
 if not _supports_tuple_return:
     # Isolate AOT compile caches produced with the tuple_return shim so they
     # never collide with caches built against a different graph convention.
-    default_root = os.path.expanduser("~/.cache/vllm")
-    current_root = os.environ.get("VLLM_CACHE_ROOT", default_root)
-    if not current_root.endswith("vllm-tuple-return-shim"):
-        os.environ["VLLM_CACHE_ROOT"] = os.path.join(
-            current_root, "tuple-return-shim"
-        )
+    os.environ["VLLM_CACHE_ROOT"] = isolated_cache_root(
+        os.environ.get("VLLM_CACHE_ROOT")
+    )
     _split_module_mod.split_module = _split_module_with_tuple_return
     # In PyTorch 2.11 `torch.fx.passes.split_module` package exports the function
     # as its package-level attribute, while the submodule is
