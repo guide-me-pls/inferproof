@@ -52,7 +52,7 @@ class _InferProofScheduleProbe:
         self._steps_since_flush = 0
         self._seen_executors = set()
         self._core_wrapped = False
-        self._pes_attached = False
+        self._wrapped_target_cls = None
         self.init_errors = {}
 
         self._wrap_stage(Scheduler, "schedule", "schedule")
@@ -77,20 +77,21 @@ class _InferProofScheduleProbe:
             pass
 
     def _wrap_core_lazy(self):
-        if self._core_wrapped and self._pes_attached:
-            return
-        self._core_wrapped = True
         try:
             import vllm.v1.engine.core as _ip_core_mod
-            has_pes = hasattr(_ip_core_mod.EngineCore, "_process_engine_step")
-            self._wrap_stage(_ip_core_mod.EngineCore, "step", "engine_step")
+            target_cls = getattr(_ip_core_mod, "EngineCoreProc", None) or target_cls
+            if self._core_wrapped and target_cls is self._wrapped_target_cls:
+                return
+            self._core_wrapped = True
+            self._wrapped_target_cls = target_cls
+            self._wrap_stage(target_cls, "step", "engine_step")
             self._wrap_stage(
-                _ip_core_mod.EngineCore, "_wait_for_output", "wait_gpu_output"
+                target_cls, "_wait_for_output", "wait_gpu_output"
             )
             self._wrap_stage(
-                _ip_core_mod.EngineCore, "_process_input_queue", "process_input_queue"
+                target_cls, "_process_input_queue", "process_input_queue"
             )
-            orig_pes = _ip_core_mod.EngineCore._process_engine_step
+            orig_pes = target_cls._process_engine_step
             self._pes_attached = True
             probe = self
 
@@ -108,9 +109,9 @@ class _InferProofScheduleProbe:
                             probe._steps_since_flush = 0
                             probe.dump()
 
-            _ip_core_mod.EngineCore._process_engine_step = timed_pes
+            target_cls._process_engine_step = timed_pes
 
-            orig_bq = getattr(_ip_core_mod.EngineCore, "step_with_batch_queue", None)
+            orig_bq = getattr(target_cls, "step_with_batch_queue", None)
             if orig_bq is not None:
                 def wrapped_bq(engine_self, *args, **kwargs):
                     probe._wrap_executor_instance(engine_self)
@@ -129,7 +130,7 @@ class _InferProofScheduleProbe:
                                 probe._steps_since_flush = 0
                                 probe.dump()
 
-                _ip_core_mod.EngineCore.step_with_batch_queue = wrapped_bq
+                target_cls.step_with_batch_queue = wrapped_bq
         except Exception as _exc:
             import traceback as _tb
             self.init_errors["engine_core"] = repr(_exc) + chr(10) + _tb.format_exc()
