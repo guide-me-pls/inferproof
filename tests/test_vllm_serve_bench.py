@@ -122,3 +122,10 @@ class TorchCompatCacheRootTest(unittest.TestCase):
         self.assertEqual(root, "/tmp/vllm/tuple-return-shim")
         self.assertEqual(ns["isolated_cache_root"](root), root)
         self.assertNotIn("torch", ns)
+
+
+class KvCacheDtypeArgTest(unittest.TestCase):
+    def test_kv_cache_dtype_flag_is_accepted_in_parser_source(self) -> None:
+        source = Path(__file__).resolve().parents[1].joinpath("eval/vllm_serve_bench.py").read_text(encoding="utf-8")
+        self.assertIn('parser.add_argument("--kv-cache-dtype", default="auto")', source)
+        self.assertIn('"--kv-cache-dtype",', source)

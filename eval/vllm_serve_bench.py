@@ -352,6 +352,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--dtype", default="float16")
+    parser.add_argument("--kv-cache-dtype", default="auto")
     parser.add_argument("--max-model-len", type=int, default=4096)
     parser.add_argument("--max-num-seqs", type=int, default=32)
     parser.add_argument("--max-num-batched-tokens", type=int, default=2048)
@@ -443,6 +444,8 @@ def main() -> int:
         str(port),
         "--dtype",
         args.dtype,
+        "--kv-cache-dtype",
+        args.kv_cache_dtype,
         "--max-model-len",
         str(args.max_model_len),
         "--max-num-seqs",
@@ -481,6 +484,8 @@ def main() -> int:
     manifest: dict[str, Any] = {
         "label": args.label,
         "model": args.model,
+        "dtype": args.dtype,
+        "kv_cache_dtype": args.kv_cache_dtype,
         "server_command": server_cmd,
         "compilation_config": (
             None if args.enforce_eager else args.compilation_config
