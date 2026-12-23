@@ -13,6 +13,7 @@
 - Reuse thread-local HTTP keep-alive `httpx.Client` connections in
   `VLLMBackend` (recorded as `http_connection_pool: thread_local_keepalive`) so
   TTFT measurements no longer pay per-request TCP handshake overhead.
+- Add `--fresh-compile-cache` isolation and `fetch_engine_stats()` Prometheus sampling to `eval/vllm_serve_bench.py`.
 - Add homologous `Qwen3-8B` vs `Qwen3-8B` W4A16 results on Tesla T4:
   on a 36-item strict gate (`enable_thinking=False`), FP16 TP=2 scored 32/36
   while W4A16 INT4 scored 34/36 (TP=1 and TP=2) and INT4 + `int8_per_token_head`

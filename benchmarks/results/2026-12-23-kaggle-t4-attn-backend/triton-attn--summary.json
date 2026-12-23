@@ -1,0 +1,155 @@
+{
+  "ready_s": 198.1,
+  "backend": "TRITON_ATTN",
+  "runs": {
+    "c1": [
+      {
+        "run_id": "triton-attn-c1-r0-18f3d2f53b235b30",
+        "concurrency": 1,
+        "success_count": 32,
+        "request_count": 32,
+        "output_tokens": 1024,
+        "wall_time_s": 41.879256817,
+        "output_tokens_per_second": 24.45124574379574,
+        "ttft_p50_ms": 96.422052,
+        "ttft_p95_ms": 147.136628,
+        "tpot_p50_ms": 38.246245967741935,
+        "tpot_p95_ms": 41.89921929032258,
+        "mean_request_tpot_ms": 38.71439214818548,
+        "itl_p50_ms": 38.641502,
+        "itl_p95_ms": 42.5517867,
+        "end_to_end_p50_ms": 1293.58952,
+        "peak_memory_gb_max": null,
+        "exact_matches": 32,
+        "exact_total": 32
+      },
+      {
+        "run_id": "triton-attn-c1-r1-18f3d2ff4366b26a",
+        "concurrency": 1,
+        "success_count": 32,
+        "request_count": 32,
+        "output_tokens": 1024,
+        "wall_time_s": 42.768070602,
+        "output_tokens_per_second": 23.943095528656226,
+        "ttft_p50_ms": 94.654566,
+        "ttft_p95_ms": 101.305394,
+        "tpot_p50_ms": 39.617728096774194,
+        "tpot_p95_ms": 42.670429935483874,
+        "mean_request_tpot_ms": 40.00094011693548,
+        "itl_p50_ms": 39.819255,
+        "itl_p95_ms": 44.067053900000005,
+        "end_to_end_p50_ms": 1322.674586,
+        "peak_memory_gb_max": null,
+        "exact_matches": 32,
+        "exact_total": 32
+      }
+    ],
+    "c8": [
+      {
+        "run_id": "triton-attn-c8-r0-18f3d30192b62601",
+        "concurrency": 8,
+        "success_count": 32,
+        "request_count": 32,
+        "output_tokens": 1024,
+        "wall_time_s": 8.618944248,
+        "output_tokens_per_second": 118.8080547379821,
+        "ttft_p50_ms": 268.8466,
+        "ttft_p95_ms": 580.023703,
+        "tpot_p50_ms": 58.15145809677419,
+        "tpot_p95_ms": 60.33585961290322,
+        "mean_request_tpot_ms": 58.57152925201613,
+        "itl_p50_ms": 57.2707745,
+        "itl_p95_ms": 61.586960749999996,
+        "end_to_end_p50_ms": 2068.297206,
+        "peak_memory_gb_max": null,
+        "exact_matches": 32,
+        "exact_total": 32
+      },
+      {
+        "run_id": "triton-attn-c8-r1-18f3d3039e3258c8",
+        "concurrency": 8,
+        "success_count": 32,
+        "request_count": 32,
+        "output_tokens": 1024,
+        "wall_time_s": 8.461422553,
+        "output_tokens_per_second": 121.01983958205,
+        "ttft_p50_ms": 274.214288,
+        "ttft_p95_ms": 528.444368,
+        "tpot_p50_ms": 57.32915487096774,
+        "tpot_p95_ms": 60.057678645161296,
+        "mean_request_tpot_ms": 57.96142480947581,
+        "itl_p50_ms": 57.6010475,
+        "itl_p95_ms": 60.36843075,
+        "end_to_end_p50_ms": 2054.064449,
+        "peak_memory_gb_max": null,
+        "exact_matches": 32,
+        "exact_total": 32
+      }
+    ],
+    "c32": [
+      {
+        "run_id": "triton-attn-c32-r0-18f3d3063de57de6",
+        "concurrency": 32,
+        "success_count": 64,
+        "request_count": 64,
+        "output_tokens": 2048,
+        "wall_time_s": 9.980889128000001,
+        "output_tokens_per_second": 205.19214007243303,
+        "ttft_p50_ms": 780.832462,
+        "ttft_p95_ms": 1637.992459,
+        "tpot_p50_ms": 124.57794612903226,
+        "tpot_p95_ms": 131.6453061612903,
+        "mean_request_tpot_ms": 125.00771367288307,
+        "itl_p50_ms": 122.464029,
+        "itl_p95_ms": 141.24565579999998,
+        "end_to_end_p50_ms": 4465.870823,
+        "peak_memory_gb_max": null,
+        "exact_matches": 64,
+        "exact_total": 64
+      },
+      {
+        "run_id": "triton-attn-c32-r1-18f3d308b5d30671",
+        "concurrency": 32,
+        "success_count": 64,
+        "request_count": 64,
+        "output_tokens": 2048,
+        "wall_time_s": 10.032986682999999,
+        "output_tokens_per_second": 204.12665387766864,
+        "ttft_p50_ms": 753.945709,
+        "ttft_p95_ms": 1699.256513,
+        "tpot_p50_ms": 122.44613390322581,
+        "tpot_p95_ms": 132.82271848387097,
+        "mean_request_tpot_ms": 126.28095944102823,
+        "itl_p50_ms": 123.723668,
+        "itl_p95_ms": 129.28698409999998,
+        "end_to_end_p50_ms": 4553.245663,
+        "peak_memory_gb_max": null,
+        "exact_matches": 64,
+        "exact_total": 64
+      }
+    ]
+  },
+  "capability": {
+    "total_passed": 32,
+    "total_count": 36,
+    "accuracy_pct": 88.89,
+    "categories": {
+      "arithmetic": {
+        "passed": 9,
+        "total": 12
+      },
+      "reasoning": {
+        "passed": 11,
+        "total": 12
+      },
+      "json": {
+        "passed": 6,
+        "total": 6
+      },
+      "code": {
+        "passed": 6,
+        "total": 6
+      }
+    }
+  }
+}
