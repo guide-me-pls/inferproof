@@ -82,15 +82,17 @@ class VLLMSchedulerProbeTest(unittest.TestCase):
                 for _ in range(5):
                     instance.schedule()
                 flag_path.unlink()
-                for _ in range(26):
+                for _ in range(31):
                     instance.schedule()
 
                 files = list(out_dir.glob("scheduler-*.json"))
                 self.assertEqual(len(files), 1)
                 summary = json.loads(files[0].read_text(encoding="utf-8"))
-                self.assertEqual(summary["schedule_calls"], 27)
-                self.assertGreater(summary["method_totals_ms"]["allocate_slots_calls"], 0)
-                prof_files = list(out_dir.glob("cprofile-*.txt"))
+                self.assertEqual(summary["schedule_calls"], 32)
+                self.assertGreater(
+                    summary["method_totals_ms"]["allocate_slots_calls"], 0
+                )
+                prof_files = list(out_dir.glob("cprofile-window-*.json"))
                 self.assertEqual(len(prof_files), 1)
             finally:
                 for key, value in saved_modules.items():

@@ -23,21 +23,18 @@ import os as _ip_os
 import pstats as _ip_pstats
 import signal as _ip_signal
 import time as _ip_time
+import types as _ip_types
+
+
+def _ip_pct(sorted_vals, frac):
+    if not sorted_vals:
+        return 0.0
+    idx = min(len(sorted_vals) - 1, int(len(sorted_vals) * frac))
+    return sorted_vals[idx] / 1e6
 
 
 class _InferProofScheduleProbe:
     def __init__(self):
-        self.schedule_ns = []
-        self.method_ns = {
-            "allocate_slots": 0,
-            "allocate_slots_calls": 0,
-            "get_computed_blocks": 0,
-            "get_computed_blocks_calls": 0,
-            "make_cached_request_data": 0,
-            "make_cached_request_data_calls": 0,
-            "update_from_output": 0,
-            "update_from_output_calls": 0,
-        }
         self.enabled = _ip_os.environ.get("INFERPROOF_SCHED_PROBE") == "1"
         self.profile_enabled = (
             _ip_os.environ.get("INFERPROOF_SCHED_CPROFILE") == "1"
@@ -46,89 +43,71 @@ class _InferProofScheduleProbe:
             "INFERPROOF_SCHED_CPROFILE_FLAG", ""
         )
         self.profiler = _ip_cProfile.Profile() if self.profile_enabled else None
+        self._flag_active = False
+        self._window_index = 0
         self.out_dir = _ip_os.environ.get(
             "INFERPROOF_SCHED_PROBE_DIR", "/tmp/inferproof-sched"
         )
-        self._orig_schedule = Scheduler.schedule
-        self._orig_update_from_output = Scheduler.update_from_output
+        self.hists = {}
+        self.batch_queue_lens = []
         self._steps_since_flush = 0
+        self._seen_executors = set()
 
-        def wrap_method(owner, name, metric):
-            original = getattr(owner, name, None)
-            if original is None:
-                return
-
-            def wrapped(*args, **kwargs):
-                started = _ip_time.perf_counter_ns()
-                try:
-                    return original(*args, **kwargs)
-                finally:
-                    elapsed = _ip_time.perf_counter_ns() - started
-                    if not self._profiling_now():
-                        self.method_ns[metric] += elapsed
-                        self.method_ns[metric + "_calls"] += 1
-
-            setattr(owner, name, wrapped)
+        self._wrap_stage(Scheduler, "schedule", "schedule")
+        self._wrap_stage(Scheduler, "update_from_output", "update_from_output")
+        self._wrap_stage(Scheduler, "_make_cached_request_data", "make_cached_request_data")
+        self._wrap_stage(Scheduler, "get_grammar_bitmask", "get_grammar_bitmask")
+        self._wrap_stage(Scheduler, "_update_after_schedule", "update_after_schedule")
 
         from vllm.v1.core import kv_cache_manager as _ip_kcm
+        self._wrap_stage(_ip_kcm.KVCacheManager, "allocate_slots", "allocate_slots")
+        self._wrap_stage(_ip_kcm.KVCacheManager, "get_computed_blocks", "get_computed_blocks")
 
-        wrap_method(
-            _ip_kcm.KVCacheManager, "allocate_slots", "allocate_slots"
-        )
-        wrap_method(
-            _ip_kcm.KVCacheManager,
-            "get_computed_blocks",
-            "get_computed_blocks",
-        )
-        wrap_method(
-            Scheduler,
-            "_make_cached_request_data",
-            "make_cached_request_data",
-        )
+        try:
+            import vllm.v1.engine.core as _ip_core_mod
+            self._wrap_stage(_ip_core_mod.EngineCore, "step", "engine_step")
+            self._wrap_stage(
+                _ip_core_mod.EngineCore, "_wait_for_output", "wait_gpu_output"
+            )
+            self._wrap_stage(
+                _ip_core_mod.EngineCore, "_process_input_queue", "process_input_queue"
+            )
+            orig_pes = _ip_core_mod.EngineCore._process_engine_step
+            probe = self
 
-        probe = self
+            def timed_pes(engine_self, *args, **kwargs):
+                probe._wrap_executor_instance(engine_self)
+                started = _ip_time.perf_counter_ns()
+                try:
+                    return orig_pes(engine_self, *args, **kwargs)
+                finally:
+                    if not probe._in_profile():
+                        elapsed = _ip_time.perf_counter_ns() - started
+                        probe.hists.setdefault("process_engine_step", []).append(elapsed)
 
-        def timed_schedule(scheduler_self, *args, **kwargs):
-            prof = None
-            if probe.profile_enabled:
-                prof = probe.profiler
-            elif probe.profile_flag_path and _ip_os.path.exists(
-                probe.profile_flag_path
-            ):
-                if probe.profiler is None:
-                    probe.profiler = _ip_cProfile.Profile()
-                prof = probe.profiler
-            if prof is not None:
-                prof.enable()
-            started = _ip_time.perf_counter_ns()
-            try:
-                return probe._orig_schedule(scheduler_self, *args, **kwargs)
-            finally:
-                elapsed = _ip_time.perf_counter_ns() - started
-                if prof is not None:
-                    prof.disable()
-                if prof is None:
-                    probe.schedule_ns.append(elapsed)
-                probe._steps_since_flush += 1
-                if probe._steps_since_flush >= 32:
-                    probe._steps_since_flush = 0
-                    probe.dump()
+            _ip_core_mod.EngineCore._process_engine_step = timed_pes
 
-        def timed_update(scheduler_self, *args, **kwargs):
-            started = _ip_time.perf_counter_ns()
-            try:
-                return probe._orig_update_from_output(
-                    scheduler_self, *args, **kwargs
-                )
-            finally:
-                if not probe._profiling_now():
-                    probe.method_ns["update_from_output"] += (
-                        _ip_time.perf_counter_ns() - started
-                    )
-                    probe.method_ns["update_from_output_calls"] += 1
+            orig_bq = _ip_core_mod.EngineCore.step_with_batch_queue
+            if orig_bq is not None:
+                def wrapped_bq(engine_self, *args, **kwargs):
+                    probe._wrap_executor_instance(engine_self)
+                    bq = getattr(engine_self, "batch_queue", None)
+                    if bq is not None and not probe._in_profile():
+                        probe.batch_queue_lens.append(len(bq))
+                    started = _ip_time.perf_counter_ns()
+                    try:
+                        return orig_bq(engine_self, *args, **kwargs)
+                    finally:
+                        if not probe._in_profile():
+                            elapsed = _ip_time.perf_counter_ns() - started
+                            probe.hists.setdefault(
+                                "engine_step_batch_queue", []
+                            ).append(elapsed)
 
-        Scheduler.schedule = timed_schedule
-        Scheduler.update_from_output = timed_update
+                _ip_core_mod.EngineCore.step_with_batch_queue = wrapped_bq
+        except Exception:
+            pass
+
         _ip_atexit.register(self.dump)
 
         def _on_term(signum, frame):
@@ -140,36 +119,166 @@ class _InferProofScheduleProbe:
         except ValueError:
             pass
 
-    def _profiling_now(self) -> bool:
-        return bool(
-            self.profile_flag_path
-            and _ip_os.path.exists(self.profile_flag_path)
+    def _wrap_executor_instance(self, engine_self):
+        executor = getattr(engine_self, "model_executor", None)
+        if executor is None or id(executor) in self._seen_executors:
+            return
+        self._seen_executors.add(id(executor))
+        probe = self
+        for attr, metric in (
+            ("execute_model", "execute_model_submit"),
+            ("sample_tokens", "sample_tokens_submit"),
+        ):
+            original = getattr(executor, attr, None)
+            if original is None:
+                continue
+
+            def make_wrapped(fn, metric_name):
+                def wrapped(*args, **kwargs):
+                    started = _ip_time.perf_counter_ns()
+                    try:
+                        return fn(*args, **kwargs)
+                    finally:
+                        if not probe._in_profile():
+                            elapsed = _ip_time.perf_counter_ns() - started
+                            probe.hists.setdefault(metric_name, []).append(elapsed)
+                return wrapped
+
+            setattr(executor, attr, make_wrapped(original, metric))
+
+    def _in_profile(self):
+        return self._sync_profiler() is not None
+
+    def _sync_profiler(self):
+        if self.profile_enabled:
+            return self.profiler
+        if not self.profile_flag_path:
+            return None
+        active = _ip_os.path.exists(self.profile_flag_path)
+        if active and not self._flag_active:
+            if self.profiler is None:
+                self.profiler = _ip_cProfile.Profile()
+            self.profiler.clear()
+            self._flag_active = True
+        elif not active and self._flag_active:
+            self._flush_window()
+            self._flag_active = False
+        return self.profiler if self._flag_active else None
+
+    def _wrap_stage(self, owner, attr, metric):
+        original = getattr(owner, attr, None)
+        if original is None:
+            return
+        probe = self
+
+        def wrapped(*args, **kwargs):
+            prof = probe._sync_profiler() if metric == "schedule" else None
+            if prof is not None:
+                prof.enable()
+            started = _ip_time.perf_counter_ns()
+            try:
+                return original(*args, **kwargs)
+            finally:
+                elapsed = _ip_time.perf_counter_ns() - started
+                if prof is not None:
+                    prof.disable()
+                if not probe._in_profile():
+                    bucket = probe.hists.setdefault(metric, [])
+                    bucket.append(elapsed)
+                    if metric in ("schedule", "engine_step", "engine_step_batch_queue"):
+                        probe._steps_since_flush += 1
+                        if probe._steps_since_flush >= 32:
+                            probe._steps_since_flush = 0
+                            probe.dump()
+
+        setattr(owner, attr, wrapped)
+
+    def _flush_window(self):
+        if self.profiler is None:
+            return
+        self.profiler.disable()
+        self._window_index += 1
+        _ip_os.makedirs(self.out_dir, exist_ok=True)
+        stats = _ip_pstats.Stats(self.profiler)
+        rows = []
+        for (file_name, line_no, func_name), (
+            cc, nc, tt, ct, _callers,
+        ) in stats.stats.items():
+            if "/vllm/" not in file_name and "inferproof" not in file_name:
+                continue
+            rows.append({
+                "file": file_name,
+                "line": line_no,
+                "func": func_name,
+                "calls": nc,
+                "primitive_calls": cc,
+                "tottime_ms": tt * 1000.0,
+                "cumtime_ms": ct * 1000.0,
+            })
+        rows.sort(key=lambda r: r["tottime_ms"], reverse=True)
+        target = _ip_os.path.join(
+            self.out_dir,
+            f"cprofile-window-{ _ip_os.getpid() }-{ self._window_index }.json",
         )
+        with open(target, "w", encoding="utf-8") as handle:
+            _ip_json.dump({
+                "pid": _ip_os.getpid(),
+                "window": self._window_index,
+                "total_calls": stats.total_calls,
+                "total_tt_ms": stats.total_tt * 1000.0,
+                "vllm_functions": rows[:80],
+            }, handle, indent=2)
+        self.profiler.clear()
 
     def dump(self):
-        if not self.enabled or not self.schedule_ns:
+        if not self.enabled or not self.hists:
             return
         _ip_os.makedirs(self.out_dir, exist_ok=True)
-        ordered = sorted(self.schedule_ns)
-        count = len(ordered)
+        hist_stats = {}
+        method_totals = {}
+        for name, values in self.hists.items():
+            ordered = sorted(values)
+            n = len(ordered)
+            if not n:
+                continue
+            total_ms = sum(ordered) / 1e6
+            method_totals[name] = total_ms
+            method_totals[name + "_calls"] = n
+            hist_stats[name] = {
+                "calls": n,
+                "total_ms": total_ms,
+                "p50_ms": _ip_pct(ordered, 0.50),
+                "p95_ms": _ip_pct(ordered, 0.95),
+                "p99_ms": _ip_pct(ordered, 0.99),
+            }
+        sched = hist_stats.get("schedule", {})
         summary = {
             "pid": _ip_os.getpid(),
-            "schedule_calls": count,
-            "schedule_total_ms": sum(ordered) / 1e6,
-            "schedule_p50_ms": ordered[count // 2] / 1e6,
-            "schedule_p95_ms": ordered[min(count - 1, int(count * 0.95))] / 1e6,
-            "schedule_p99_ms": ordered[min(count - 1, int(count * 0.99))] / 1e6,
-            "method_totals_ms": {
-                key: value / 1e6
-                for key, value in self.method_ns.items()
-            },
+            "schedule_calls": sched.get("calls", 0),
+            "schedule_total_ms": sched.get("total_ms", 0.0),
+            "schedule_p50_ms": sched.get("p50_ms", 0.0),
+            "schedule_p95_ms": sched.get("p95_ms", 0.0),
+            "schedule_p99_ms": sched.get("p99_ms", 0.0),
+            "stage_stats": hist_stats,
+            "method_totals_ms": method_totals,
+            "batch_queue": (
+                {
+                    "samples": len(self.batch_queue_lens),
+                    "mean": sum(self.batch_queue_lens) / len(self.batch_queue_lens),
+                    "max": max(self.batch_queue_lens),
+                }
+                if self.batch_queue_lens
+                else None
+            ),
         }
         target = _ip_os.path.join(
             self.out_dir, f"scheduler-{ _ip_os.getpid() }.json"
         )
-        with open(target, "w", encoding="utf-8") as handle:
+        tmp_target = target + ".tmp"
+        with open(tmp_target, "w", encoding="utf-8") as handle:
             _ip_json.dump(summary, handle, indent=2)
-        if self.profiler is not None:
+        _ip_os.replace(tmp_target, target)
+        if self.profiler is not None and self.profile_enabled:
             stats = _ip_pstats.Stats(self.profiler)
             prof_target = _ip_os.path.join(
                 self.out_dir, f"cprofile-{ _ip_os.getpid() }.txt"
@@ -181,7 +290,10 @@ class _InferProofScheduleProbe:
 
 
 _inferproof_probe = _InferProofScheduleProbe()
+
 '''
+
+
 
 
 def scheduler_path() -> Path:

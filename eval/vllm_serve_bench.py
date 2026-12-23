@@ -234,6 +234,78 @@ def _tail_text(path: Path, max_bytes: int = 16000) -> str:
     return raw[-max_bytes:].decode("utf-8", errors="replace")
 
 
+def run_profile_window(
+    *,
+    base_url: str,
+    model: str,
+    out_dir: Path,
+    concurrency: int,
+    requests_per_cell: int,
+    max_new_tokens: int,
+) -> dict[str, Any]:
+    flag_path = out_dir / "cprofile.flag"
+    if flag_path.exists():
+        flag_path.unlink()
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    warmup_doc = run_cell(
+        workload_path=_write_workload(
+            out_dir / "profile-warmup-workload.json",
+            model=model,
+            name="profile-warmup",
+            requests_per_pass=requests_per_cell,
+            max_new_tokens=max_new_tokens,
+        ),
+        base_url=base_url,
+        model=model,
+        concurrency=concurrency,
+        warmup_runs=2,
+        out_path=out_dir / "profile-warmup-result.json",
+    )
+
+    flag_path.write_text("1", encoding="utf-8")
+    try:
+        profile_doc = run_cell(
+            workload_path=_write_workload(
+                out_dir / "profile-window-workload.json",
+                model=model,
+                name="profile-window",
+                requests_per_pass=requests_per_cell,
+                max_new_tokens=max_new_tokens,
+            ),
+            base_url=base_url,
+            model=model,
+            concurrency=concurrency,
+            warmup_runs=0,
+            out_path=out_dir / "profile-window-result.json",
+        )
+    finally:
+        flag_path.unlink(missing_ok=True)
+    time.sleep(1.0)
+    return {
+        "clean": summarize_run(warmup_doc),
+        "profiled_window": summarize_run(profile_doc),
+    }
+
+
+def _write_workload(
+    path: Path,
+    *,
+    model: str,
+    name: str,
+    requests_per_pass: int,
+    max_new_tokens: int,
+) -> Path:
+    workload = build_workload(
+        model,
+        name=name,
+        requests_per_pass=requests_per_pass,
+        max_new_tokens=max_new_tokens,
+    )
+    path.write_text(json.dumps(workload, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=DEFAULT_MODEL)
@@ -273,9 +345,32 @@ def main() -> int:
         ),
     )
     parser.add_argument("--startup-timeout-s", type=float, default=900.0)
-    parser.add_argument("--out-dir", type=Path, required=True)
+    parser.add_argument("--out-dir", type=Path)
+    parser.add_argument("--profile-base-url")
+    parser.add_argument("--profile-concurrency", type=int, default=16)
+    parser.add_argument("--profile-requests", type=int, default=128)
+    parser.add_argument("--profile-max-new-tokens", type=int, default=32)
     parser.add_argument("--label", default="baseline")
     args = parser.parse_args()
+
+    if args.profile_base_url:
+        out_dir = args.out_dir or Path("/tmp/inferproof-profile")
+        result = run_profile_window(
+            base_url=args.profile_base_url,
+            model=args.model,
+            out_dir=out_dir,
+            concurrency=args.profile_concurrency,
+            requests_per_cell=args.profile_requests,
+            max_new_tokens=args.profile_max_new_tokens,
+        )
+        (out_dir / "profile-window-summary.json").write_text(
+            json.dumps(result, indent=2) + "\n", encoding="utf-8"
+        )
+        print(json.dumps(result, indent=2), flush=True)
+        return 0
+
+    if args.out_dir is None:
+        parser.error("--out-dir is required unless --profile-base-url is set")
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     probe_dir = args.out_dir / f"scheduler-probe-{args.label}"
