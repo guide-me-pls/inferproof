@@ -52,6 +52,7 @@ class _InferProofScheduleProbe:
         self._steps_since_flush = 0
         self._seen_executors = set()
         self._core_wrapped = False
+        self._pes_attached = False
         self.init_errors = {}
 
         self._wrap_stage(Scheduler, "schedule", "schedule")
@@ -76,11 +77,12 @@ class _InferProofScheduleProbe:
             pass
 
     def _wrap_core_lazy(self):
-        if self._core_wrapped:
+        if self._core_wrapped and self._pes_attached:
             return
         self._core_wrapped = True
         try:
             import vllm.v1.engine.core as _ip_core_mod
+            has_pes = hasattr(_ip_core_mod.EngineCore, "_process_engine_step")
             self._wrap_stage(_ip_core_mod.EngineCore, "step", "engine_step")
             self._wrap_stage(
                 _ip_core_mod.EngineCore, "_wait_for_output", "wait_gpu_output"
@@ -89,6 +91,7 @@ class _InferProofScheduleProbe:
                 _ip_core_mod.EngineCore, "_process_input_queue", "process_input_queue"
             )
             orig_pes = _ip_core_mod.EngineCore._process_engine_step
+            self._pes_attached = True
             probe = self
 
             def timed_pes(engine_self, *args, **kwargs):
