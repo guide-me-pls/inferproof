@@ -424,6 +424,17 @@ def main() -> int:
         server_cmd.extend(["--compilation-config", args.compilation_config])
     server_cmd.extend(args.extra_server_arg)
 
+    compat_dir = Path(__file__).resolve().parent / "torch_compat"
+    if compat_dir.is_dir():
+        existing_pp = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = (
+            str(compat_dir)
+            + (os.pathsep + existing_pp if existing_pp else "")
+        )
+        manifest_compat = True
+    else:
+        manifest_compat = False
+
     manifest: dict[str, Any] = {
         "label": args.label,
         "model": args.model,
@@ -435,6 +446,7 @@ def main() -> int:
         "requests_per_cell": args.requests_per_cell,
         "max_new_tokens": args.max_new_tokens,
         "repeats": args.repeats,
+        "tuple_return_compat": manifest_compat,
         "runs": [],
     }
 
