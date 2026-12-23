@@ -1,0 +1,209 @@
+{
+  "label": "int4-tp2",
+  "model": "RedHatAI/Qwen3-4B-Instruct-2507-quantized.w4a16",
+  "categories": {
+    "math": {
+      "passed": 6,
+      "total": 10
+    },
+    "reasoning": {
+      "passed": 4,
+      "total": 8
+    },
+    "json": {
+      "passed": 4,
+      "total": 4
+    },
+    "code": {
+      "passed": 4,
+      "total": 4
+    }
+  },
+  "details": [
+    {
+      "cat": "math",
+      "idx": 0,
+      "passed": true,
+      "prompt": "What is 37 * 19? Answer with only the final integer, no explanation.",
+      "output": "703"
+    },
+    {
+      "cat": "math",
+      "idx": 1,
+      "passed": true,
+      "prompt": "Compute 128 + 356. Answer with only the final integer, no explanation.",
+      "output": "484"
+    },
+    {
+      "cat": "math",
+      "idx": 2,
+      "passed": false,
+      "prompt": "Compute 91 * 8 - 45. Answer with only the final integer, no explanation.",
+      "output": "723"
+    },
+    {
+      "cat": "math",
+      "idx": 3,
+      "passed": false,
+      "prompt": "What is 17 * 23? Answer with only the final integer, no explanation.",
+      "output": "401"
+    },
+    {
+      "cat": "math",
+      "idx": 4,
+      "passed": true,
+      "prompt": "Compute (84 - 19) * 3. Answer with only the final integer, no explanation.",
+      "output": "65 * 3 = 195"
+    },
+    {
+      "cat": "math",
+      "idx": 5,
+      "passed": true,
+      "prompt": "Compute 1024 / 16. Answer with only the final integer, no explanation.",
+      "output": "64"
+    },
+    {
+      "cat": "math",
+      "idx": 6,
+      "passed": false,
+      "prompt": "What is 45 * 22 + 13? Answer with only the final integer, no explanation.",
+      "output": "1013"
+    },
+    {
+      "cat": "math",
+      "idx": 7,
+      "passed": false,
+      "prompt": "Compute 315 % 7. Answer with only the final integer, no explanation.",
+      "output": "5"
+    },
+    {
+      "cat": "math",
+      "idx": 8,
+      "passed": true,
+      "prompt": "Compute 12 * 12 - 44. Answer with only the final integer, no explanation.",
+      "output": "144 - 44 = 100"
+    },
+    {
+      "cat": "math",
+      "idx": 9,
+      "passed": true,
+      "prompt": "Compute 500 - 137. Answer with only the final integer, no explanation.",
+      "output": "363"
+    },
+    {
+      "cat": "reasoning",
+      "idx": 0,
+      "passed": true,
+      "prompt": "A train travels 120 km in 2 hours. What is its average speed in km/h? Answer wit",
+      "output": "60"
+    },
+    {
+      "cat": "reasoning",
+      "idx": 1,
+      "passed": false,
+      "prompt": "Tom has 3 apples. He buys 4 boxes with 5 apples each, then gives away 7. How man",
+      "output": "10"
+    },
+    {
+      "cat": "reasoning",
+      "idx": 2,
+      "passed": true,
+      "prompt": "If all Bloops are Razzies and all Razzies are Lazzies, are all Bloops Lazzies? A",
+      "output": "Yes"
+    },
+    {
+      "cat": "reasoning",
+      "idx": 3,
+      "passed": true,
+      "prompt": "A rectangle is 8 cm wide and 5 cm long. What is its area in square cm? Answer wi",
+      "output": "40"
+    },
+    {
+      "cat": "reasoning",
+      "idx": 4,
+      "passed": false,
+      "prompt": "A shop sells pens at $3 each. Alice buys 6 and pays with $50. How much change in",
+      "output": "12"
+    },
+    {
+      "cat": "reasoning",
+      "idx": 5,
+      "passed": false,
+      "prompt": "Serial numbers start at 10 and increment by 3. What is the 5th serial number? An",
+      "output": "16"
+    },
+    {
+      "cat": "reasoning",
+      "idx": 6,
+      "passed": false,
+      "prompt": "If 5 workers build 5 chairs in 5 hours, how many chairs do 10 workers build in 1",
+      "output": "100"
+    },
+    {
+      "cat": "reasoning",
+      "idx": 7,
+      "passed": true,
+      "prompt": "Alice is taller than Bob. Bob is taller than Carol. Is Carol taller than Alice? ",
+      "output": "No"
+    },
+    {
+      "cat": "json",
+      "idx": 0,
+      "passed": true,
+      "prompt": "Extract name and city from: 'Bob Chen lives in Beijing.' Return ONLY a JSON obje",
+      "output": "{\"name\": \"Bob Chen\", \"city\": \"Beijing\"}"
+    },
+    {
+      "cat": "json",
+      "idx": 1,
+      "passed": true,
+      "prompt": "Extract port and enabled from: 'Listen on port 8080, enabled=true'. Return ONLY ",
+      "output": "{\"port\":8080,\"enabled\":true}"
+    },
+    {
+      "cat": "json",
+      "idx": 2,
+      "passed": true,
+      "prompt": "Return ONLY a JSON object representing the list [3, 1, 4] sorted ascending under",
+      "output": "{\"sorted\": [1, 3, 4]}"
+    },
+    {
+      "cat": "json",
+      "idx": 3,
+      "passed": true,
+      "prompt": "Extract 'Alice: 30' into JSON with keys 'name' (string) and 'age' (integer). Ret",
+      "output": "{\"name\": \"Alice\", \"age\": 30}"
+    },
+    {
+      "cat": "code",
+      "idx": 0,
+      "passed": true,
+      "prompt": "Write a Python function `add(a, b)` that returns the sum of a and b. Return only",
+      "output": "def add(a, b):\n    return a + b"
+    },
+    {
+      "cat": "code",
+      "idx": 1,
+      "passed": true,
+      "prompt": "Write a Python function `is_even(n)` that returns True if n is even else False. ",
+      "output": "def is_even(n):\n    return n % 2 == 0"
+    },
+    {
+      "cat": "code",
+      "idx": 2,
+      "passed": true,
+      "prompt": "Write a Python function `max_list(xs)` that returns the largest integer in a non",
+      "output": "```python\ndef max_list(xs):\n    return max(xs)\n```"
+    },
+    {
+      "cat": "code",
+      "idx": 3,
+      "passed": true,
+      "prompt": "Write a Python function `count_vowels(s)` that counts lowercase vowels aeiou in ",
+      "output": "```python\ndef count_vowels(s):\n    vowels = \"aeiou\"\n    count = 0\n    for char in s:\n        if char in vowels:\n            count += 1\n    return count\n```"
+    }
+  ],
+  "total_passed": 18,
+  "total_count": 26,
+  "accuracy_pct": 69.23
+}

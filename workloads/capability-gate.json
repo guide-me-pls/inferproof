@@ -1,0 +1,118 @@
+{
+  "schema_version": "0.1",
+  "name": "capability-gate",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "seed": 0,
+  "requests": [
+    {
+      "id": "math-1",
+      "prompt": "What is 37 * 19? Answer with only the final integer.",
+      "max_new_tokens": 128
+    },
+    {
+      "id": "math-2",
+      "prompt": "Compute 128 + 356. Answer with only the final integer.",
+      "max_new_tokens": 128
+    },
+    {
+      "id": "math-3",
+      "prompt": "Compute 91 * 8 - 45. Answer with only the final integer.",
+      "max_new_tokens": 128
+    },
+    {
+      "id": "math-4",
+      "prompt": "What is 17 * 23? Answer with only the final integer.",
+      "max_new_tokens": 128
+    },
+    {
+      "id": "math-5",
+      "prompt": "Compute (84 - 19) * 3. Answer with only the final integer.",
+      "max_new_tokens": 128
+    },
+    {
+      "id": "math-6",
+      "prompt": "Compute 1024 / 16. Answer with only the final integer.",
+      "max_new_tokens": 128
+    },
+    {
+      "id": "math-7",
+      "prompt": "What is 45 * 22 + 13? Answer with only the final integer.",
+      "max_new_tokens": 128
+    },
+    {
+      "id": "math-8",
+      "prompt": "Compute 315 mod 7 (remainder of 315 divided by 7). Answer with only the final integer.",
+      "max_new_tokens": 128
+    },
+    {
+      "id": "reason-1",
+      "prompt": "A train travels 120 km in 2 hours. What is its average speed in km/h? Answer with only the final integer.",
+      "max_new_tokens": 128
+    },
+    {
+      "id": "reason-2",
+      "prompt": "Tom has 3 apples. He buys 4 boxes with 5 apples each, then gives away 7 apples. How many apples does he have? Answer with only the final integer.",
+      "max_new_tokens": 128
+    },
+    {
+      "id": "reason-3",
+      "prompt": "If all Bloops are Razzies and all Razzies are Lazzies, are all Bloops Lazzies? Answer only yes or no.",
+      "max_new_tokens": 64
+    },
+    {
+      "id": "reason-4",
+      "prompt": "A rectangle is 8 cm wide and 5 cm long. What is its area in square cm? Answer with only the final integer.",
+      "max_new_tokens": 128
+    },
+    {
+      "id": "reason-5",
+      "prompt": "Pens cost $3 each. Alice buys 6 pens and pays with $50. How many dollars change does she get? Answer with only the final integer.",
+      "max_new_tokens": 128
+    },
+    {
+      "id": "reason-6",
+      "prompt": "Serial numbers start at 10 and increase by 3. What is the 5th serial number? Answer with only the final integer.",
+      "max_new_tokens": 128
+    },
+    {
+      "id": "reason-7",
+      "prompt": "Alice is taller than Bob. Bob is taller than Carol. Is Carol taller than Alice? Answer only yes or no.",
+      "max_new_tokens": 64
+    },
+    {
+      "id": "json-1",
+      "prompt": "Extract name and city from: 'Bob Chen lives in Beijing.' Return ONLY a JSON object with keys name and city.",
+      "max_new_tokens": 64
+    },
+    {
+      "id": "json-2",
+      "prompt": "Extract port and enabled from: 'Listen on port 8080, enabled=true'. Return ONLY a JSON object with integer port and boolean enabled.",
+      "max_new_tokens": 64
+    },
+    {
+      "id": "json-3",
+      "prompt": "Return ONLY a JSON object with key 'sorted' equal to the list [3, 1, 4] sorted ascending.",
+      "max_new_tokens": 64
+    },
+    {
+      "id": "code-1",
+      "prompt": "Write a Python function `add(a, b)` that returns a + b. Return ONLY valid Python source code, NO markdown code fences, NO ```.",
+      "max_new_tokens": 96
+    },
+    {
+      "id": "code-2",
+      "prompt": "Write a Python function `is_even(n)` returning True for even integers and False for odd. Return ONLY valid Python source code, NO markdown code fences, NO ```.",
+      "max_new_tokens": 96
+    },
+    {
+      "id": "code-3",
+      "prompt": "Write a Python function `max_list(xs)` returning the maximum integer in list xs. Return ONLY valid Python source code, NO markdown code fences, NO ```.",
+      "max_new_tokens": 96
+    },
+    {
+      "id": "code-4",
+      "prompt": "Write a Python function `count_vowels(s)` counting lowercase vowels a, e, i, o, u in s. Return ONLY valid Python source code, NO markdown code fences, NO ```.",
+      "max_new_tokens": 96
+    }
+  ]
+}

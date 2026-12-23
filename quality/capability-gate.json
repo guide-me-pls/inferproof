@@ -1,0 +1,125 @@
+{
+  "schema_version": "0.1",
+  "name": "capability-gate-quality",
+  "case_sensitive": false,
+  "requests": [
+    {
+      "request_id": "math-1",
+      "regex": "\\b703\\b\\s*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "math-2",
+      "regex": "\\b484\\b\\s*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "math-3",
+      "regex": "\\b683\\b\\s*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "math-4",
+      "regex": "\\b391\\b\\s*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "math-5",
+      "regex": "\\b195\\b\\s*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "math-6",
+      "regex": "\\b64\\b\\s*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "math-7",
+      "regex": "\\b1003\\b\\s*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "math-8",
+      "regex": "\\b0\\b\\s*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "reason-1",
+      "regex": "\\b60\\b\\s*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "reason-2",
+      "regex": "\\b16\\b\\s*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "reason-3",
+      "regex": "\\byes\\b[^\\n.!?]*[.\\s]*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "reason-4",
+      "regex": "\\b40\\b\\s*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "reason-5",
+      "regex": "\\b32\\b\\s*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "reason-6",
+      "regex": "\\b22\\b\\s*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "reason-7",
+      "regex": "\\bno\\b[^\\n.!?]*[.\\s]*$",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "json-1",
+      "regex": "\"name\"\\s*:\\s*\"Bob Chen\"\\s*,\\s*\"city\"\\s*:\\s*\"Beijing\"|\"city\"\\s*:\\s*\"Beijing\"\\s*,\\s*\"name\"\\s*:\\s*\"Bob Chen\"",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "json-2",
+      "regex": "\"port\"\\s*:\\s*8080.*\"enabled\"\\s*:\\s*true|\"enabled\"\\s*:\\s*true.*\"port\"\\s*:\\s*8080",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "json-3",
+      "regex": "\"sorted\"\\s*:\\s*\\[\\s*1\\s*,\\s*3\\s*,\\s*4\\s*\\]",
+      "must_not_contain": []
+    },
+    {
+      "request_id": "code-1",
+      "regex": "def\\s+add\\s*\\(\\s*a\\s*,\\s*b\\s*\\)\\s*:\\s*[\\s\\S]*return\\s+a\\s*\\+\\s*b",
+      "must_not_contain": [
+        "Traceback"
+      ]
+    },
+    {
+      "request_id": "code-2",
+      "regex": "def\\s+is_even\\s*\\(",
+      "must_not_contain": [
+        "Traceback"
+      ]
+    },
+    {
+      "request_id": "code-3",
+      "regex": "def\\s+max_list\\s*\\(",
+      "must_not_contain": [
+        "Traceback"
+      ]
+    },
+    {
+      "request_id": "code-4",
+      "regex": "def\\s+count_vowels\\s*\\(",
+      "must_not_contain": [
+        "Traceback"
+      ]
+    }
+  ]
+}
