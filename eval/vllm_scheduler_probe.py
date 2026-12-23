@@ -23,7 +23,6 @@ import os as _ip_os
 import pstats as _ip_pstats
 import signal as _ip_signal
 import time as _ip_time
-import types as _ip_types
 
 
 def _ip_pct(sorted_vals, frac):
@@ -52,6 +51,7 @@ class _InferProofScheduleProbe:
         self.batch_queue_lens = []
         self._steps_since_flush = 0
         self._seen_executors = set()
+        self._core_wrapped = False
         self.init_errors = {}
 
         self._wrap_stage(Scheduler, "schedule", "schedule")
@@ -64,6 +64,21 @@ class _InferProofScheduleProbe:
         self._wrap_stage(_ip_kcm.KVCacheManager, "allocate_slots", "allocate_slots")
         self._wrap_stage(_ip_kcm.KVCacheManager, "get_computed_blocks", "get_computed_blocks")
 
+        _ip_atexit.register(self.dump)
+
+        def _on_term(signum, frame):
+            self.dump()
+            _ip_os._exit(0)
+
+        try:
+            _ip_signal.signal(_ip_signal.SIGTERM, _on_term)
+        except ValueError:
+            pass
+
+    def _wrap_core_lazy(self):
+        if self._core_wrapped:
+            return
+        self._core_wrapped = True
         try:
             import vllm.v1.engine.core as _ip_core_mod
             self._wrap_stage(_ip_core_mod.EngineCore, "step", "engine_step")
@@ -85,10 +100,14 @@ class _InferProofScheduleProbe:
                     if not probe._in_profile():
                         elapsed = _ip_time.perf_counter_ns() - started
                         probe.hists.setdefault("process_engine_step", []).append(elapsed)
+                        probe._steps_since_flush += 1
+                        if probe._steps_since_flush >= 32:
+                            probe._steps_since_flush = 0
+                            probe.dump()
 
             _ip_core_mod.EngineCore._process_engine_step = timed_pes
 
-            orig_bq = _ip_core_mod.EngineCore.step_with_batch_queue
+            orig_bq = getattr(_ip_core_mod.EngineCore, "step_with_batch_queue", None)
             if orig_bq is not None:
                 def wrapped_bq(engine_self, *args, **kwargs):
                     probe._wrap_executor_instance(engine_self)
@@ -101,24 +120,16 @@ class _InferProofScheduleProbe:
                     finally:
                         if not probe._in_profile():
                             elapsed = _ip_time.perf_counter_ns() - started
-                            probe.hists.setdefault(
-                                "engine_step_batch_queue", []
-                            ).append(elapsed)
+                            probe.hists.setdefault("engine_step_batch_queue", []).append(elapsed)
+                            probe._steps_since_flush += 1
+                            if probe._steps_since_flush >= 32:
+                                probe._steps_since_flush = 0
+                                probe.dump()
 
                 _ip_core_mod.EngineCore.step_with_batch_queue = wrapped_bq
         except Exception as _exc:
             import traceback as _tb
             self.init_errors["engine_core"] = repr(_exc) + chr(10) + _tb.format_exc()
-        _ip_atexit.register(self.dump)
-
-        def _on_term(signum, frame):
-            self.dump()
-            _ip_os._exit(0)
-
-        try:
-            _ip_signal.signal(_ip_signal.SIGTERM, _on_term)
-        except ValueError:
-            pass
 
     def _wrap_executor_instance(self, engine_self):
         executor = getattr(engine_self, "model_executor", None)
@@ -129,6 +140,7 @@ class _InferProofScheduleProbe:
         for attr, metric in (
             ("execute_model", "execute_model_submit"),
             ("sample_tokens", "sample_tokens_submit"),
+            ("collective_rpc", "collective_rpc"),
         ):
             original = getattr(executor, attr, None)
             if original is None:
@@ -173,6 +185,8 @@ class _InferProofScheduleProbe:
         probe = self
 
         def wrapped(*args, **kwargs):
+            if metric == "schedule":
+                probe._wrap_core_lazy()
             prof = probe._sync_profiler() if metric == "schedule" else None
             if prof is not None:
                 prof.enable()
@@ -186,7 +200,7 @@ class _InferProofScheduleProbe:
                 if not probe._in_profile():
                     bucket = probe.hists.setdefault(metric, [])
                     bucket.append(elapsed)
-                    if metric in ("schedule", "process_engine_step"):
+                    if metric in ("schedule", "engine_step"):
                         probe._steps_since_flush += 1
                         if probe._steps_since_flush >= 32:
                             probe._steps_since_flush = 0
@@ -221,7 +235,8 @@ class _InferProofScheduleProbe:
             self.out_dir,
             f"cprofile-window-{ _ip_os.getpid() }-{ self._window_index }.json",
         )
-        with open(target, "w", encoding="utf-8") as handle:
+        tmp_target = target + ".tmp"
+        with open(tmp_target, "w", encoding="utf-8") as handle:
             _ip_json.dump({
                 "pid": _ip_os.getpid(),
                 "window": self._window_index,
@@ -229,6 +244,7 @@ class _InferProofScheduleProbe:
                 "total_tt_ms": stats.total_tt * 1000.0,
                 "vllm_functions": rows[:80],
             }, handle, indent=2)
+        _ip_os.replace(tmp_target, target)
         self.profiler.clear()
 
     def dump(self):
