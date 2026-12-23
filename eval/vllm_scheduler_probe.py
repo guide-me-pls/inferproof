@@ -52,6 +52,7 @@ class _InferProofScheduleProbe:
         self.batch_queue_lens = []
         self._steps_since_flush = 0
         self._seen_executors = set()
+        self.init_errors = {}
 
         self._wrap_stage(Scheduler, "schedule", "schedule")
         self._wrap_stage(Scheduler, "update_from_output", "update_from_output")
@@ -105,9 +106,9 @@ class _InferProofScheduleProbe:
                             ).append(elapsed)
 
                 _ip_core_mod.EngineCore.step_with_batch_queue = wrapped_bq
-        except Exception:
-            pass
-
+        except Exception as _exc:
+            import traceback as _tb
+            self.init_errors["engine_core"] = repr(_exc) + chr(10) + _tb.format_exc()
         _ip_atexit.register(self.dump)
 
         def _on_term(signum, frame):
@@ -185,7 +186,7 @@ class _InferProofScheduleProbe:
                 if not probe._in_profile():
                     bucket = probe.hists.setdefault(metric, [])
                     bucket.append(elapsed)
-                    if metric in ("schedule", "engine_step", "engine_step_batch_queue"):
+                    if metric in ("schedule", "process_engine_step"):
                         probe._steps_since_flush += 1
                         if probe._steps_since_flush >= 32:
                             probe._steps_since_flush = 0
@@ -261,6 +262,7 @@ class _InferProofScheduleProbe:
             "schedule_p99_ms": sched.get("p99_ms", 0.0),
             "stage_stats": hist_stats,
             "method_totals_ms": method_totals,
+            "init_errors": self.init_errors,
             "batch_queue": (
                 {
                     "samples": len(self.batch_queue_lens),
