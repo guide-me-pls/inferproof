@@ -1,9 +1,17 @@
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from eval.vllm_scheduler_probe import PROBE_MARKER, PROBE_SNIPPET
-from eval.vllm_serve_bench import build_workload, compare_documents
+from eval.vllm_serve_bench import (
+    DEFAULT_COMPILATION_CONFIG,
+    _tail_text,
+    build_workload,
+    compare_documents,
+)
 
 
 class VLLMServeBenchTest(unittest.TestCase):
@@ -59,6 +67,17 @@ class VLLMServeBenchTest(unittest.TestCase):
     def test_probe_snippet_is_opt_in_for_metrics(self) -> None:
         self.assertIn(PROBE_MARKER, PROBE_SNIPPET)
         self.assertIn("INFERPROOF_SCHED_PROBE", PROBE_SNIPPET)
+
+    def test_default_compilation_config_avoids_fx_split_module(self) -> None:
+        config = json.loads(DEFAULT_COMPILATION_CONFIG)
+        self.assertEqual(config["mode"], 1)
+        self.assertEqual(config["cudagraph_mode"], "FULL_DECODE_ONLY")
+
+    def test_tail_text_reads_end_of_log(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "server.log"
+            log.write_bytes(("x" * 100 + "root cause\n").encode("utf-8"))
+            self.assertIn("root cause", _tail_text(log, max_bytes=20))
 
 
 if __name__ == "__main__":

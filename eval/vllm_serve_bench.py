@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_MODEL = "Qwen/Qwen3-4B-Instruct-2507"
+DEFAULT_COMPILATION_CONFIG = '{"mode":1,"cudagraph_mode":"FULL_DECODE_ONLY"}'
 SHARED_DOCUMENT = (
     "You are analyzing a production language-model inference cluster. "
     "The cluster uses continuous batching, paged KV cache blocks, chunked "
@@ -225,6 +226,14 @@ def _scheduler_summary(probe_dir: Path) -> dict[str, Any]:
     return {"files": [str(p) for p in files], "summaries": summaries}
 
 
+def _tail_text(path: Path, max_bytes: int = 16000) -> str:
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return f"(could not read {path})"
+    return raw[-max_bytes:].decode("utf-8", errors="replace")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=DEFAULT_MODEL)
@@ -253,6 +262,15 @@ def main() -> int:
         action="append",
         default=[],
         help="extra flag passed to `vllm serve` (repeatable)",
+    )
+    parser.add_argument(
+        "--compilation-config",
+        default=DEFAULT_COMPILATION_CONFIG,
+        help=(
+            "vLLM compilation-config JSON. Default uses stock torch.compile "
+            "(mode=1) with decode-only full CUDA graphs to avoid FX "
+            "split_module(tuple_return=True) failures on torch<2.13."
+        ),
     )
     parser.add_argument("--startup-timeout-s", type=float, default=900.0)
     parser.add_argument("--out-dir", type=Path, required=True)
@@ -307,12 +325,17 @@ def main() -> int:
         server_cmd.append("--enable-chunked-prefill")
     if args.enforce_eager:
         server_cmd.append("--enforce-eager")
+    if args.compilation_config and not args.enforce_eager:
+        server_cmd.extend(["--compilation-config", args.compilation_config])
     server_cmd.extend(args.extra_server_arg)
 
     manifest: dict[str, Any] = {
         "label": args.label,
         "model": args.model,
         "server_command": server_cmd,
+        "compilation_config": (
+            None if args.enforce_eager else args.compilation_config
+        ),
         "concurrency_levels": args.concurrency_levels,
         "requests_per_cell": args.requests_per_cell,
         "max_new_tokens": args.max_new_tokens,
@@ -334,7 +357,9 @@ def main() -> int:
                 if process.poll() is not None:
                     raise RuntimeError(
                         f"vllm serve exited with code {process.returncode}; "
-                        f"see {server_log_path}"
+                        f"see {server_log_path}\n"
+                        f"--- server log tail ---\n"
+                        f"{_tail_text(server_log_path)}"
                     )
                 if _http_ok(f"{base_url}/v1/models"):
                     break
@@ -342,7 +367,9 @@ def main() -> int:
             else:
                 raise RuntimeError(
                     f"vllm serve did not become ready within "
-                    f"{args.startup_timeout_s}s; see {server_log_path}"
+                    f"{args.startup_timeout_s}s; see {server_log_path}\n"
+                    f"--- server log tail ---\n"
+                    f"{_tail_text(server_log_path)}"
                 )
             manifest["server_ready_s"] = round(
                 args.startup_timeout_s
