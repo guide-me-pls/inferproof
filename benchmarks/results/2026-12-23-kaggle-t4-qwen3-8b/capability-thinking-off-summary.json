@@ -1,0 +1,94 @@
+{
+  "fp16-tp2": {
+    "total_passed": 32,
+    "total_count": 36,
+    "accuracy_pct": 88.89,
+    "categories": {
+      "arithmetic": {
+        "passed": 9,
+        "total": 12
+      },
+      "reasoning": {
+        "passed": 11,
+        "total": 12
+      },
+      "json": {
+        "passed": 6,
+        "total": 6
+      },
+      "code": {
+        "passed": 6,
+        "total": 6
+      }
+    }
+  },
+  "int4-tp1": {
+    "total_passed": 34,
+    "total_count": 36,
+    "accuracy_pct": 94.44,
+    "categories": {
+      "arithmetic": {
+        "passed": 10,
+        "total": 12
+      },
+      "reasoning": {
+        "passed": 12,
+        "total": 12
+      },
+      "json": {
+        "passed": 6,
+        "total": 6
+      },
+      "code": {
+        "passed": 6,
+        "total": 6
+      }
+    }
+  },
+  "int4-tp1-int8kv": {
+    "total_passed": 33,
+    "total_count": 36,
+    "accuracy_pct": 91.67,
+    "categories": {
+      "arithmetic": {
+        "passed": 10,
+        "total": 12
+      },
+      "reasoning": {
+        "passed": 11,
+        "total": 12
+      },
+      "json": {
+        "passed": 6,
+        "total": 6
+      },
+      "code": {
+        "passed": 6,
+        "total": 6
+      }
+    }
+  },
+  "int4-tp2": {
+    "total_passed": 34,
+    "total_count": 36,
+    "accuracy_pct": 94.44,
+    "categories": {
+      "arithmetic": {
+        "passed": 10,
+        "total": 12
+      },
+      "reasoning": {
+        "passed": 12,
+        "total": 12
+      },
+      "json": {
+        "passed": 6,
+        "total": 6
+      },
+      "code": {
+        "passed": 6,
+        "total": 6
+      }
+    }
+  }
+}

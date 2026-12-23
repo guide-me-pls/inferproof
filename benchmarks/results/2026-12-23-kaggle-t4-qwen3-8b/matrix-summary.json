@@ -1,0 +1,354 @@
+{
+  "fp16-tp2": {
+    "ready_s": 288.1,
+    "kv_lines": [
+      "(Worker_TP0 pid=874) INFO 12-23 06:04:13 [gpu_worker.py:866] Available KV cache memory: 5.2 GiB",
+      "(EngineCore pid=846) INFO 12-23 06:04:41 [kv_cache_utils.py:1218] GPU KV cache size: 56,320 tokens, Maximum concurrency for 8,192 tokens per request: 6.88x"
+    ],
+    "capability": {
+      "total_passed": 1,
+      "total_count": 36,
+      "accuracy_pct": 2.78,
+      "categories": {
+        "arithmetic": {
+          "passed": 1,
+          "total": 12
+        },
+        "reasoning": {
+          "passed": 0,
+          "total": 12
+        },
+        "json": {
+          "passed": 0,
+          "total": 6
+        },
+        "code": {
+          "passed": 0,
+          "total": 6
+        }
+      }
+    },
+    "runs": {
+      "c1": [
+        {
+          "tok_s": 24.2,
+          "ttft": 151.5,
+          "tpot": 39.2,
+          "exact": "32/32"
+        },
+        {
+          "tok_s": 24.3,
+          "ttft": 149.7,
+          "tpot": 39.78,
+          "exact": "32/32"
+        }
+      ],
+      "c8": [
+        {
+          "tok_s": 125.1,
+          "ttft": 290.6,
+          "tpot": 59.0,
+          "exact": "32/32"
+        },
+        {
+          "tok_s": 124.0,
+          "ttft": 395.8,
+          "tpot": 58.54,
+          "exact": "32/32"
+        }
+      ],
+      "c32": [
+        {
+          "tok_s": 221.7,
+          "ttft": 1325.5,
+          "tpot": 124.34,
+          "exact": "64/64"
+        },
+        {
+          "tok_s": 223.3,
+          "ttft": 1329.4,
+          "tpot": 124.16,
+          "exact": "64/64"
+        }
+      ],
+      "c64": [
+        {
+          "tok_s": 274.6,
+          "ttft": 2350.3,
+          "tpot": 196.17,
+          "exact": "128/128"
+        },
+        {
+          "tok_s": 279.6,
+          "ttft": 2043.6,
+          "tpot": 198.21,
+          "exact": "128/128"
+        }
+      ]
+    }
+  },
+  "int4-tp1": {
+    "ready_s": 183.0,
+    "kv_lines": [
+      "(EngineCore pid=1975) INFO 12-23 06:12:49 [gpu_worker.py:866] Available KV cache memory: 6.09 GiB",
+      "(EngineCore pid=1975) INFO 12-23 06:13:20 [kv_cache_utils.py:1218] GPU KV cache size: 42,496 tokens, Maximum concurrency for 8,192 tokens per request: 5.19x"
+    ],
+    "capability": {
+      "total_passed": 0,
+      "total_count": 36,
+      "accuracy_pct": 0.0,
+      "categories": {
+        "arithmetic": {
+          "passed": 0,
+          "total": 12
+        },
+        "reasoning": {
+          "passed": 0,
+          "total": 12
+        },
+        "json": {
+          "passed": 0,
+          "total": 6
+        },
+        "code": {
+          "passed": 0,
+          "total": 6
+        }
+      }
+    },
+    "runs": {
+      "c1": [
+        {
+          "tok_s": 30.7,
+          "ttft": 100.0,
+          "tpot": 31.06,
+          "exact": "3/32"
+        },
+        {
+          "tok_s": 31.4,
+          "ttft": 99.2,
+          "tpot": 30.81,
+          "exact": "3/32"
+        }
+      ],
+      "c8": [
+        {
+          "tok_s": 120.7,
+          "ttft": 365.2,
+          "tpot": 61.33,
+          "exact": "3/32"
+        },
+        {
+          "tok_s": 121.2,
+          "ttft": 293.3,
+          "tpot": 61.72,
+          "exact": "3/32"
+        }
+      ],
+      "c32": [
+        {
+          "tok_s": 168.4,
+          "ttft": 1658.2,
+          "tpot": 169.82,
+          "exact": "7/64"
+        },
+        {
+          "tok_s": 168.6,
+          "ttft": 1559.4,
+          "tpot": 166.89,
+          "exact": "7/64"
+        }
+      ],
+      "c64": [
+        {
+          "tok_s": 186.8,
+          "ttft": 3196.9,
+          "tpot": 297.32,
+          "exact": "15/128"
+        },
+        {
+          "tok_s": 189.3,
+          "ttft": 2866.4,
+          "tpot": 296.23,
+          "exact": "15/128"
+        }
+      ]
+    }
+  },
+  "int4-tp1-int8kv": {
+    "ready_s": 144.0,
+    "kv_lines": [
+      "(EngineCore pid=2667) INFO 12-23 06:20:40 [gpu_worker.py:866] Available KV cache memory: 6.09 GiB",
+      "(EngineCore pid=2667) INFO 12-23 06:21:11 [kv_cache_utils.py:1218] GPU KV cache size: 82,368 tokens, Maximum concurrency for 8,192 tokens per request: 10.05x"
+    ],
+    "capability": {
+      "total_passed": 1,
+      "total_count": 36,
+      "accuracy_pct": 2.78,
+      "categories": {
+        "arithmetic": {
+          "passed": 0,
+          "total": 12
+        },
+        "reasoning": {
+          "passed": 1,
+          "total": 12
+        },
+        "json": {
+          "passed": 0,
+          "total": 6
+        },
+        "code": {
+          "passed": 0,
+          "total": 6
+        }
+      }
+    },
+    "runs": {
+      "c1": [
+        {
+          "tok_s": 30.6,
+          "ttft": 100.1,
+          "tpot": 31.16,
+          "exact": "3/32"
+        },
+        {
+          "tok_s": 31.3,
+          "ttft": 99.4,
+          "tpot": 30.91,
+          "exact": "3/32"
+        }
+      ],
+      "c8": [
+        {
+          "tok_s": 120.4,
+          "ttft": 377.1,
+          "tpot": 60.93,
+          "exact": "3/32"
+        },
+        {
+          "tok_s": 120.6,
+          "ttft": 374.9,
+          "tpot": 60.93,
+          "exact": "3/32"
+        }
+      ],
+      "c32": [
+        {
+          "tok_s": 167.6,
+          "ttft": 1767.2,
+          "tpot": 166.12,
+          "exact": "7/64"
+        },
+        {
+          "tok_s": 169.6,
+          "ttft": 1486.0,
+          "tpot": 166.73,
+          "exact": "7/64"
+        }
+      ],
+      "c64": [
+        {
+          "tok_s": 188.3,
+          "ttft": 2541.1,
+          "tpot": 304.02,
+          "exact": "15/128"
+        },
+        {
+          "tok_s": 186.5,
+          "ttft": 3205.5,
+          "tpot": 299.62,
+          "exact": "15/128"
+        }
+      ]
+    }
+  },
+  "int4-tp2": {
+    "ready_s": 159.0,
+    "kv_lines": [
+      "(Worker_TP0 pid=3922) INFO 12-23 06:28:50 [gpu_worker.py:866] Available KV cache memory: 9.99 GiB",
+      "(EngineCore pid=3851) INFO 12-23 06:29:19 [kv_cache_utils.py:1218] GPU KV cache size: 125,952 tokens, Maximum concurrency for 8,192 tokens per request: 15.38x"
+    ],
+    "capability": {
+      "total_passed": 0,
+      "total_count": 36,
+      "accuracy_pct": 0.0,
+      "categories": {
+        "arithmetic": {
+          "passed": 0,
+          "total": 12
+        },
+        "reasoning": {
+          "passed": 0,
+          "total": 12
+        },
+        "json": {
+          "passed": 0,
+          "total": 6
+        },
+        "code": {
+          "passed": 0,
+          "total": 6
+        }
+      }
+    },
+    "runs": {
+      "c1": [
+        {
+          "tok_s": 52.0,
+          "ttft": 124.6,
+          "tpot": 17.44,
+          "exact": "3/32"
+        },
+        {
+          "tok_s": 51.5,
+          "ttft": 120.4,
+          "tpot": 17.69,
+          "exact": "3/32"
+        }
+      ],
+      "c8": [
+        {
+          "tok_s": 198.0,
+          "ttft": 370.4,
+          "tpot": 35.2,
+          "exact": "3/32"
+        },
+        {
+          "tok_s": 199.9,
+          "ttft": 322.5,
+          "tpot": 34.88,
+          "exact": "3/32"
+        }
+      ],
+      "c32": [
+        {
+          "tok_s": 283.9,
+          "ttft": 1038.8,
+          "tpot": 95.6,
+          "exact": "7/64"
+        },
+        {
+          "tok_s": 283.7,
+          "ttft": 1094.3,
+          "tpot": 95.2,
+          "exact": "7/64"
+        }
+      ],
+      "c64": [
+        {
+          "tok_s": 313.0,
+          "ttft": 2223.0,
+          "tpot": 168.7,
+          "exact": "15/128"
+        },
+        {
+          "tok_s": 313.5,
+          "ttft": 2128.4,
+          "tpot": 170.8,
+          "exact": "14/128"
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.28
+
+- Add `eval/capability_eval.py`: a strict 36-item capability grader covering
+  integer arithmetic, reasoning, exact JSON object equality, and Python code
+  compiled and tested against assertions. Disables Qwen3 thinking mode via
+  `chat_template_kwargs` and strips `<think>` blocks so evaluation measures the
+  final answer, not unfinished chain-of-thought.
+- Add `--kv-cache-dtype` passthrough and manifest recording to
+  `eval/vllm_serve_bench.py` so FP16, INT8, and FP8 KV cache configurations are
+  first-class recorded parameters.
+- Reuse thread-local HTTP keep-alive `httpx.Client` connections in
+  `VLLMBackend` (recorded as `http_connection_pool: thread_local_keepalive`) so
+  TTFT measurements no longer pay per-request TCP handshake overhead.
+- Add homologous `Qwen3-8B` vs `Qwen3-8B` W4A16 results on Tesla T4:
+  on a 36-item strict gate (`enable_thinking=False`), FP16 TP=2 scored 32/36
+  while W4A16 INT4 scored 34/36 (TP=1 and TP=2) and INT4 + `int8_per_token_head`
+  KV scored 33/36, indicating no systematic INT4 regression at 8B scale.
+  Two-card INT4 TP=2 achieved 283.8 tok/s (+27.5%) at c=32 over FP16 TP=2's
+  222.5 tok/s, while single-card INT4 reached 121 tok/s at c=8 on one card
+  (97% of two-card FP16 throughput on half the hardware). Evidence in
+  `benchmarks/2026-12-23-qwen3-8b-t4-int4-vs-fp16-capability.md`.
 ## 0.3.27
 
 - Fix `vllm serve` startup on Kaggle's pre-installed `torch 2.11.0` with
