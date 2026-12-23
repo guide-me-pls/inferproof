@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
 from collections.abc import Iterable
 from importlib.metadata import PackageNotFoundError, version
@@ -68,6 +69,31 @@ class VLLMBackend:
         self._ignore_eos = ignore_eos
         self._chat_template = chat_template
         self._enable_thinking = enable_thinking
+        self._thread_local = threading.local()
+        self._clients_lock = threading.Lock()
+        self._all_clients: list[Any] = []
+
+    def _get_client(self) -> Any:
+        client = getattr(self._thread_local, "client", None)
+        if client is None:
+            timeout = self._httpx.Timeout(self._timeout_s)
+            limits = self._httpx.Limits(
+                max_connections=32,
+                max_keepalive_connections=32,
+                keepalive_expiry=60.0,
+            )
+            client = self._httpx.Client(timeout=timeout, limits=limits)
+            self._thread_local.client = client
+            with self._clients_lock:
+                self._all_clients.append(client)
+        return client
+
+    def close(self) -> None:
+        with self._clients_lock:
+            clients = list(self._all_clients)
+            self._all_clients.clear()
+        for client in clients:
+            client.close()
 
     @property
     def config(self) -> dict[str, Any]:
@@ -79,6 +105,7 @@ class VLLMBackend:
             "chat_template": self._chat_template,
             "enable_thinking": self._enable_thinking,
             "token_count_source": "return_token_ids",
+            "http_connection_pool": "thread_local_keepalive",
             "libraries": {
                 "httpx": _package_version("httpx"),
             },
@@ -96,28 +123,28 @@ class VLLMBackend:
             headers["Authorization"] = f"Bearer {self._api_key}"
 
         started_ns = clock.now_ns()
-        timeout = self._httpx.Timeout(self._timeout_s)
+        client = self._get_client()
+        with client.stream(
+                "POST",
+                f"{self._base_url}{endpoint}",
+                json=payload,
+                headers=headers,
+            ) as response:
+                if response.status_code >= 400:
+                    body = response.read().decode("utf-8", errors="replace")
+                    raise BackendError(
+                        f"vLLM returned HTTP {response.status_code}: {body[:1000]}"
+                    )
 
-        with self._httpx.Client(timeout=timeout) as client, client.stream(
-            "POST",
-            f"{self._base_url}{endpoint}",
-            json=payload,
-            headers=headers,
-        ) as response:
-            if response.status_code >= 400:
-                body = response.read().decode("utf-8", errors="replace")
-                raise BackendError(
-                    f"vLLM returned HTTP {response.status_code}: {body[:1000]}"
+                return self._trace_from_sse_lines(
+                    response.iter_lines(),
+                    request=request,
+                    clock=clock,
+                    started_ns=started_ns,
                 )
 
-            return self._trace_from_sse_lines(
-                response.iter_lines(),
-                request=request,
-                clock=clock,
-                started_ns=started_ns,
-            )
-
-        raise AssertionError("unreachable")
+    def __del__(self) -> None:
+        self.close()
 
     def probe(self) -> dict[str, Any]:
         started = time.perf_counter()

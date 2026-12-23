@@ -88,3 +88,16 @@ class VLLMBackendTest(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
+
+
+class ConnectionPoolTest(unittest.TestCase):
+    def test_client_is_reused_per_thread(self) -> None:
+        backend = VLLMBackend(timeout_s=5)
+        try:
+            c1 = backend._get_client()
+            c2 = backend._get_client()
+            self.assertIs(c1, c2)
+            self.assertEqual(backend.config["http_connection_pool"], "thread_local_keepalive")
+        finally:
+            backend.close()
+        self.assertEqual(backend._all_clients, [])
