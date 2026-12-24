@@ -2,9 +2,9 @@
   "schema_version": "0.1",
   "kind": "stage_eval",
   "stage_id": "batch_build",
-  "run_id": "batch_build-18f38b936ebf3d00",
+  "run_id": "batch_build-18f40e1ba1c06160",
   "code": {
-    "revision": "5e5a006dfd49c4452a941c2a73e47a2e7034ebf2",
+    "revision": "ec3a54a-clone-ai-tuned",
     "paths": [
       "src/inferproof/batch_schedule.py::PersistentBatchBuilder.run",
       "src/inferproof/batch_schedule.py::ReferenceBatchBuilder.run"
@@ -38,7 +38,7 @@
     "python": "3.12.10",
     "platform": "macOS-27.0.1-arm64-arm-64bit",
     "machine": "arm64",
-    "transformers": "5.22.0",
+    "transformers": "5.27.1",
     "tokenizers": "0.23.3",
     "torch": null
   },
@@ -46,47 +46,47 @@
   "samples": [
     {
       "sample_id": "trace:000",
-      "duration_ns": 2200875,
+      "duration_ns": 989166,
       "units": 512
     },
     {
       "sample_id": "trace:001",
-      "duration_ns": 2231584,
+      "duration_ns": 1002208,
       "units": 512
     },
     {
       "sample_id": "trace:002",
-      "duration_ns": 2212416,
+      "duration_ns": 1020709,
       "units": 512
     },
     {
       "sample_id": "trace:003",
-      "duration_ns": 2250916,
+      "duration_ns": 1013083,
       "units": 512
     },
     {
       "sample_id": "trace:004",
-      "duration_ns": 2252000,
+      "duration_ns": 1020667,
       "units": 512
     },
     {
       "sample_id": "trace:005",
-      "duration_ns": 2222292,
+      "duration_ns": 1023334,
       "units": 512
     },
     {
       "sample_id": "trace:006",
-      "duration_ns": 2192417,
+      "duration_ns": 999625,
       "units": 512
     },
     {
       "sample_id": "trace:007",
-      "duration_ns": 2190833,
+      "duration_ns": 970375,
       "units": 512
     },
     {
       "sample_id": "trace:008",
-      "duration_ns": 2221458,
+      "duration_ns": 1002042,
       "units": 512
     }
   ]

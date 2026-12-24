@@ -139,77 +139,110 @@ class PersistentBatchBuilder:
         requests: Sequence[RequestInput],
         config: BatchConfig,
     ) -> None:
-        self._requests = tuple(requests)
         self._config = config
-        self._ids = tuple(request.request_id for request in self._requests)
-        self._arrival = tuple(request.arrival_step for request in self._requests)
-        self._priority = tuple(request.priority for request in self._requests)
-        self._prompt = tuple(request.prompt_tokens for request in self._requests)
-        self._output = tuple(request.output_tokens for request in self._requests)
-        self._processed = [0] * len(self._requests)
-        self._decoded = [0] * len(self._requests)
-        self._active = [True] * len(self._requests)
-        self._order = tuple(
+        request_tuple = tuple(requests)
+        count = len(request_tuple)
+        ids = [request.request_id for request in request_tuple]
+        arrival = [request.arrival_step for request in request_tuple]
+        priority = [request.priority for request in request_tuple]
+        self._prompt_remaining = [
+            request.prompt_tokens for request in request_tuple
+        ]
+        self._decode_remaining = [
+            request.output_tokens for request in request_tuple
+        ]
+        order = tuple(
             sorted(
-                range(len(self._requests)),
+                range(count),
                 key=lambda index: (
-                    -self._priority[index],
-                    self._arrival[index],
-                    self._ids[index],
+                    -priority[index],
+                    arrival[index],
+                    ids[index],
                 ),
             )
+        )
+        self._order = order
+        # Bucket arrival ranks by step; ranks are already ascending inside
+        # each bucket because we walk the static order once.
+        events_by_step: dict[int, list[int]] = {}
+        for rank, index in enumerate(order):
+            events_by_step.setdefault(arrival[index], []).append(rank)
+        self._arrival_events = tuple(
+            (step, tuple(ranks))
+            for step, ranks in sorted(events_by_step.items())
         )
 
     def run(self, steps: int) -> tuple[BatchPlanStep, ...]:
         if steps <= 0:
             raise ValueError("steps must be positive")
+        from bisect import insort
+
         trace = []
         order = self._order
-        arrival = self._arrival
-        prompt = self._prompt
-        output = self._output
-        processed = self._processed
-        decoded = self._decoded
-        active = self._active
+        prompt_remaining = self._prompt_remaining
+        decode_remaining = self._decode_remaining
         config = self._config
+        max_batch_tokens = config.max_batch_tokens
+        max_num_seqs = config.max_num_seqs
+        prefill_chunk_tokens = config.prefill_chunk_tokens
+        events = self._arrival_events
+        event_count = len(events)
+        event_pos = 0
+        eligible: list[int] = []
+        plan_step_cls = BatchPlanStep
 
         for step in range(steps):
-            budget = config.max_batch_tokens
+            while event_pos < event_count and events[event_pos][0] <= step:
+                for rank in events[event_pos][1]:
+                    if decode_remaining[order[rank]] > 0:
+                        insort(eligible, rank)
+                event_pos += 1
+
+            budget = max_batch_tokens
             plan_indices = []
             plan_prefill = []
             plan_decode = []
-            for index in order:
-                if len(plan_indices) >= config.max_num_seqs or budget <= 0:
-                    break
-                if not active[index] or arrival[index] > step:
-                    continue
-                prompt_remaining = prompt[index] - processed[index]
-                prefill = 0
-                decode = 0
-                if prompt_remaining > 0:
-                    prefill = min(
-                        prompt_remaining,
-                        config.prefill_chunk_tokens,
+            append_index = plan_indices.append
+            append_prefill = plan_prefill.append
+            append_decode = plan_decode.append
+            pos = 0
+            eligible_count = len(eligible)
+            selected = 0
+            while (
+                pos < eligible_count
+                and selected < max_num_seqs
+                and budget > 0
+            ):
+                index = order[eligible[pos]]
+                prefill_left = prompt_remaining[index]
+                if prefill_left > 0:
+                    prefill_left = min(
+                        prefill_left,
+                        prefill_chunk_tokens,
                         budget,
                     )
-                elif decoded[index] < output[index]:
-                    decode = 1
+                    prefill = prefill_left
+                    prompt_remaining[index] -= prefill
+                    append_index(index)
+                    append_prefill(prefill)
+                    append_decode(0)
+                    budget -= prefill
+                    pos += 1
                 else:
-                    active[index] = False
-                    continue
-                processed[index] += prefill + decode
-                decoded[index] += decode
-                if (
-                    processed[index]
-                    >= prompt[index] + output[index]
-                ):
-                    active[index] = False
-                budget -= prefill + decode
-                plan_indices.append(index)
-                plan_prefill.append(prefill)
-                plan_decode.append(decode)
+                    left = decode_remaining[index] - 1
+                    decode_remaining[index] = left
+                    append_index(index)
+                    append_prefill(0)
+                    append_decode(1)
+                    budget -= 1
+                    if left == 0:
+                        eligible.pop(pos)
+                        eligible_count -= 1
+                    else:
+                        pos += 1
+                selected += 1
             trace.append(
-                BatchPlanStep(
+                plan_step_cls(
                     tuple(plan_indices),
                     tuple(plan_prefill),
                     tuple(plan_decode),

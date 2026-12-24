@@ -137,7 +137,13 @@ class BlockPrefixIndex:
 
 
 class FastBlockPrefixIndex:
-    """Block index using Python's hash with an exact-prefix fallback guard."""
+    """Exact block trie keyed directly by block tuples at each node.
+
+    Using nested dictionaries keyed by the block tuple itself makes Python's
+    dictionary equality check the exact block contents, so hash collisions can
+    never produce an unverified match. No parent-key hashing or final prefix
+    verification pass is needed on lookup.
+    """
 
     def __init__(
         self,
@@ -148,79 +154,38 @@ class FastBlockPrefixIndex:
         if block_size <= 0:
             raise ValueError("block_size must be positive")
         self._block_size = block_size
-        self._sequences = tuple(tuple(sequence) for sequence in sequences)
-        self._fallback = LinearPrefixIndex(
-            self._sequences,
-            block_size=block_size,
-        )
-        self._blocks: dict[
-            tuple[int, int],
-            tuple[tuple[int, ...], int, int]
-            | list[tuple[tuple[int, ...], int, int]],
-        ] = {}
-        root = (0, 0)
-        for sequence_id, tokens in enumerate(self._sequences):
-            parent = root
+        root: dict[tuple[int, ...], dict] = {}
+        self._root = root
+        for sequence in sequences:
+            tokens = tuple(sequence)
+            node = root
             for offset in range(
                 0,
                 len(tokens) - block_size + 1,
                 block_size,
             ):
                 block = tokens[offset : offset + block_size]
-                key = (
-                    hash((0, parent[0], parent[1], block)),
-                    hash((1, parent[0], parent[1], block)),
-                )
-                record = self._blocks.get(key)
-                if record is None:
-                    self._blocks[key] = (
-                        block,
-                        sequence_id,
-                        offset + block_size,
-                    )
-                elif record[0] != block:
-                    # Keep the hit path branch-free for the normal one-record
-                    # case; only a collision upgrades the bucket to a list.
-                    self._blocks[key] = [
-                        record,
-                        (block, sequence_id, offset + block_size),
-                    ]
-                parent = key
+                child = node.get(block)
+                if child is None:
+                    child = {}
+                    node[block] = child
+                node = child
 
     def lookup(self, query: Sequence[int]) -> PrefixMatch:
-        query_tokens = tuple(query)
-        parent = (0, 0)
+        query_tokens = query if isinstance(query, tuple) else tuple(query)
+        block_size = self._block_size
+        node = self._root
         matched = 0
-        sequence_id = -1
         for offset in range(
             0,
-            len(query_tokens) - self._block_size + 1,
-            self._block_size,
+            len(query_tokens) - block_size + 1,
+            block_size,
         ):
-            block = query_tokens[offset : offset + self._block_size]
-            key = (
-                hash((0, parent[0], parent[1], block)),
-                hash((1, parent[0], parent[1], block)),
+            child = node.get(
+                query_tokens[offset : offset + block_size]
             )
-            record = self._blocks.get(key)
-            if record is None:
+            if child is None:
                 break
-            if isinstance(record, list):
-                matching = next(
-                    (item for item in record if item[0] == block),
-                    None,
-                )
-                if matching is None:
-                    break
-                record = matching
-            elif record[0] != block:
-                break
-            parent = key
-            matched = record[2]
-            sequence_id = record[1]
-        if (
-            sequence_id >= 0
-            and self._sequences[sequence_id][:matched] != query_tokens[:matched]
-        ):
-            return self._fallback.lookup(query_tokens)
+            node = child
+            matched += block_size
         return PrefixMatch(matched)

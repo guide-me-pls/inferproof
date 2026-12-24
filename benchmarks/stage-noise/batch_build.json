@@ -3,7 +3,7 @@
   "kind": "stage_noise",
   "stage_id": "batch_build",
   "code": {
-    "revision": "5e5a006dfd49c4452a941c2a73e47a2e7034ebf2",
+    "revision": "pristine-baseline",
     "paths": [
       "src/inferproof/batch_schedule.py::PersistentBatchBuilder.run",
       "src/inferproof/batch_schedule.py::ReferenceBatchBuilder.run"
@@ -17,7 +17,7 @@
     "python": "3.12.10",
     "platform": "macOS-27.0.1-arm64-arm-64bit",
     "machine": "arm64",
-    "transformers": "5.22.0",
+    "transformers": "5.27.1",
     "tokenizers": "0.23.3",
     "torch": null
   },
@@ -36,28 +36,28 @@
   "run_count": 4,
   "runs": [
     {
-      "run_id": "batch_build-18f38b8bfe956b00",
-      "p50_ns": 8727458,
-      "p95_ns": 8819292
+      "run_id": "batch_build-18f40e1b5f293b10",
+      "p50_ns": 2139958,
+      "p95_ns": 2186875
     },
     {
-      "run_id": "batch_build-18f38b8c3f3f2100",
-      "p50_ns": 8855208,
-      "p95_ns": 8947667
+      "run_id": "batch_build-18f40e1b6b7eee28",
+      "p50_ns": 2153083,
+      "p95_ns": 2180417
     },
     {
-      "run_id": "batch_build-18f38b8c94717650",
-      "p50_ns": 9012416,
-      "p95_ns": 10659541
+      "run_id": "batch_build-18f40e1b77a3e4b0",
+      "p50_ns": 2168959,
+      "p95_ns": 2186709
     },
     {
-      "run_id": "batch_build-18f38b8ce9da2998",
-      "p50_ns": 8917625,
-      "p95_ns": 9172416
+      "run_id": "batch_build-18f40e1b83c8c7b0",
+      "p50_ns": 2160584,
+      "p95_ns": 2177750
     }
   ],
-  "p50_noise_percent": 3.2650744351906362,
-  "p95_noise_percent": 20.866176105746355,
-  "recommended_min_improvement_percent": 4.897611652785955,
-  "recommended_max_tail_regression_percent": 31.299264158619533
+  "p50_noise_percent": 1.3552135135362469,
+  "p95_noise_percent": 0.4190104465618184,
+  "recommended_min_improvement_percent": 2.03282027030437,
+  "recommended_max_tail_regression_percent": 5.0
 }

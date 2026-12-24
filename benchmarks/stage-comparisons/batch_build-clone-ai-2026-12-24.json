@@ -1,0 +1,120 @@
+{
+  "schema_version": "0.1",
+  "kind": "stage_comparison",
+  "stage_id": "batch_build",
+  "reference_run_id": "batch_build-18f40e1b9c02ab48",
+  "candidate_run_id": "batch_build-18f40e1ba1c06160",
+  "code": {
+    "reference_revision": "pristine-baseline",
+    "candidate_revision": "ec3a54a-clone-ai-tuned",
+    "paths_same": true,
+    "paths": [
+      "src/inferproof/batch_schedule.py::PersistentBatchBuilder.run",
+      "src/inferproof/batch_schedule.py::ReferenceBatchBuilder.run"
+    ]
+  },
+  "invariants": {
+    "stage_same": true,
+    "workload_same": true,
+    "code_paths_same": true,
+    "sample_set_same": true,
+    "environment_same": true
+  },
+  "correctness": {
+    "passed": true,
+    "artifact_same": true,
+    "reference_artifact_sha256": "7ccae8de8edad0f35572921781c447bd362b17743d15e7f7338f1ed71e3361ea",
+    "candidate_artifact_sha256": "7ccae8de8edad0f35572921781c447bd362b17743d15e7f7338f1ed71e3361ea"
+  },
+  "performance": {
+    "reference": {
+      "sample_count": 9,
+      "total_ns": 19327833,
+      "p50_ns": 2152875,
+      "p95_ns": 2197250,
+      "total_units": 4608.0,
+      "units_per_second": 238412.65598683516
+    },
+    "candidate": {
+      "sample_count": 9,
+      "total_ns": 9041209,
+      "p50_ns": 1002208,
+      "p95_ns": 1023334,
+      "total_units": 4608.0,
+      "units_per_second": 509666.3510377871
+    },
+    "p50_delta_percent": -53.44792428729025,
+    "p95_delta_percent": -53.4266014336102,
+    "p50_speedup": 2.1481319247102397,
+    "throughput_delta_percent": 113.77487236496799
+  },
+  "thresholds": {
+    "min_improvement_percent": 2.03282027030437,
+    "max_tail_regression_percent": 5.0
+  },
+  "calibration": {
+    "schema_version": "0.1",
+    "kind": "stage_noise",
+    "stage_id": "batch_build",
+    "code": {
+      "revision": "pristine-baseline",
+      "paths": [
+        "src/inferproof/batch_schedule.py::PersistentBatchBuilder.run",
+        "src/inferproof/batch_schedule.py::ReferenceBatchBuilder.run"
+      ]
+    },
+    "workload": {
+      "id": "batch_build:Qwen3-0.6B:fixed-v1",
+      "digest": "3743f5b5b0baea17872a9fb034d16fa35de1f967d88ff686e8d311ea010e311d"
+    },
+    "environment": {
+      "python": "3.12.10",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "transformers": "5.27.1",
+      "tokenizers": "0.23.3",
+      "torch": null
+    },
+    "correctness_artifact_sha256": "7ccae8de8edad0f35572921781c447bd362b17743d15e7f7338f1ed71e3361ea",
+    "sample_ids": [
+      "trace:000",
+      "trace:001",
+      "trace:002",
+      "trace:003",
+      "trace:004",
+      "trace:005",
+      "trace:006",
+      "trace:007",
+      "trace:008"
+    ],
+    "run_count": 4,
+    "runs": [
+      {
+        "run_id": "batch_build-18f40e1b5f293b10",
+        "p50_ns": 2139958,
+        "p95_ns": 2186875
+      },
+      {
+        "run_id": "batch_build-18f40e1b6b7eee28",
+        "p50_ns": 2153083,
+        "p95_ns": 2180417
+      },
+      {
+        "run_id": "batch_build-18f40e1b77a3e4b0",
+        "p50_ns": 2168959,
+        "p95_ns": 2186709
+      },
+      {
+        "run_id": "batch_build-18f40e1b83c8c7b0",
+        "p50_ns": 2160584,
+        "p95_ns": 2177750
+      }
+    ],
+    "p50_noise_percent": 1.3552135135362469,
+    "p95_noise_percent": 0.4190104465618184,
+    "recommended_min_improvement_percent": 2.03282027030437,
+    "recommended_max_tail_regression_percent": 5.0
+  },
+  "decision": "improved",
+  "accepted": true
+}
